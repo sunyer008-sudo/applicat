@@ -426,6 +426,16 @@ body:not(.role-teacher) .chip-off { display: none !important; }
 @media (max-width: 1023px) { #home-agenda-calendar.cal-collapsed { display: none; } }
 html.dys body, html.dys body *:not(svg):not(svg *) { font-family: 'Lexend', 'Atkinson Hyperlegible', Verdana, Tahoma, sans-serif !important; letter-spacing: .03em; word-spacing: .1em; }
 html.dys p, html.dys li { line-height: 1.75; }
+/* mides mínimes */
+body .text-xs { font-size: 0.9rem !important; line-height: 1.4 !important; }
+body .text-\[10px\] { font-size: 0.8rem !important; line-height: 1.35 !important; }
+body .text-\[11px\] { font-size: 0.82rem !important; line-height: 1.35 !important; }
+body .text-sm { font-size: 1rem !important; line-height: 1.5 !important; }
+body .tp-m, body .tp-label { font-size: max(0.9rem, 1em); }
+body .font-mono.uppercase { letter-spacing: .06em; }
+/* color dels textos secundaris */
+html:not(.dark) .text-slate-400 { color: #5b6b7f !important; }
+html:not(.dark) .text-slate-500 { color: #475569 !important; }
 html.dark .text-slate-500 { color: #a9b8ca !important; }
 html.dark .text-slate-400 { color: #bccadb !important; }
 html.dark .text-slate-600 { color: #c4d0de !important; }
@@ -766,7 +776,7 @@ html.dark .text-slate-600 { color: #c4d0de !important; }
       <!-- Capçalera del Panell Docent -->
       <div class="tp-head px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <p class="tp-eyebrow">Espai docent · versió 17-12 22:40</p>
+          <p class="tp-eyebrow">Espai docent · versió 17-12 23:05</p>
           <h3 class="tp-title">Panell Docent</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2035,7 +2045,7 @@ function migrarCens_(generarNoves) {
     <section id="view-courses-home" class="animate-fade-in w-full space-y-6">
       <button type="button" id="home-continue" onclick="homeContinueGo()" class="hidden w-full text-left px-4 py-3 rounded-2xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold transition-colors"></button>
       <button type="button" id="home-strip" onclick="document.getElementById('home-agenda-section')?.scrollIntoView({behavior:'smooth',block:'start'})" class="hidden w-full text-left px-4 py-3 rounded-2xl bg-[#C86D51]/10 border border-[#C86D51]/40 text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
-        <span aria-hidden="true">📢</span><span id="home-strip-text" class="min-w-0 flex-1 truncate"></span><span aria-hidden="true" class="text-[#C86D51]">↓</span>
+        <span aria-hidden="true">📢</span><span id="home-strip-text" class="min-w-0 flex-1"></span><span aria-hidden="true" class="text-[#C86D51]">↓</span>
       </button>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1">
         <div class="hidden sm:block">
@@ -2050,7 +2060,7 @@ function migrarCens_(generarNoves) {
             <input type="text" id="home-activity-search-input"
               oninput="handleHomeActivitySearch()"
               onfocus="handleHomeActivitySearch()"
-              placeholder="Cerca activitat (ex.: Mural, Fluïdesa, Pronoms...)"
+              placeholder="Cerca: Mural, Fluïdesa..."
               class="w-full pl-9 pr-8 py-2.5 rounded-2xl border border-[#D5CEC0] dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 shadow-sm focus:outline-none focus:border-[#2C6E7F] transition-colors" />
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none"></i>
             <button aria-label="Esborra la cerca" type="button" id="home-activity-search-clear" onclick="clearHomeActivitySearch()"

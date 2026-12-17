@@ -752,7 +752,7 @@
       <!-- Capçalera del Panell Docent -->
       <div class="tp-head px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <p class="tp-eyebrow">Espai docent · versió 17-12 14:40</p>
+          <p class="tp-eyebrow">Espai docent · versió 17-12 15:05</p>
           <h3 class="tp-title">Panell Docent</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -8764,6 +8764,38 @@ function migrarCens_(generarNoves) {
       if (!yes) return;
       const r = await apiCall('mural_clear', { group: g });
       if (r && r.ok) { showToast('Mural buidat.'); muralBoardRefresh(); } else showToast('No s\'ha pogut buidar: ' + errText(r), true);
+    };
+    // Entre lletres: en encertar, es llig la paraula en veu alta (veu catalana del dispositiu) i hi ha botó per repetir-la.
+    function elCurrentWord() {
+      const lvl = ENTRE_LLETRES_LEVELS.find(l => l.id === elState.levelId) || ENTRE_LLETRES_LEVELS[0];
+      const c = lvl.cards[elState.cardIndex];
+      return c ? c.word : '';
+    }
+    function elSpeakCurrent() {
+      const w = elCurrentWord();
+      if (!w || typeof speakValencianWord !== 'function') return;
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      speakValencianWord(w);
+    }
+    const _elCheckSpeak = checkEntreLletresAnswer;
+    checkEntreLletresAnswer = function () {
+      const was = elState.answered;
+      _elCheckSpeak();
+      if (!was && elState.answered && elState.lastOk) elSpeakCurrent();
+    };
+    const _elRenderSpeak = renderEntreLletresCard;
+    renderEntreLletresCard = function () {
+      _elRenderSpeak();
+      const old = document.getElementById('el-speak-btn');
+      if (old) old.remove();
+      const box = document.getElementById('el-card-container');
+      if (box && elState.answered && elState.lastOk) {
+        const d = document.createElement('div');
+        d.id = 'el-speak-btn';
+        d.className = 'text-center pt-2';
+        d.innerHTML = '<button type="button" onclick="elSpeakCurrent()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">🔊 Escolta la paraula</button>';
+        box.appendChild(d);
+      }
     };
     // --- MÒDUL PRL · EXPRESSIÓ ORAL: "MURAL LECTOR" ---
     const MURAL_SITUATIONS_DATA = [

@@ -1,0 +1,17 @@
+{
+  "name": "Applica'T · Plataforma del Curs",
+  "short_name": "Applica'T",
+  "description": "Plataforma de pràctica de Valencià per a l'alumnat.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EDE8DF",
+  "theme_color": "#183A4A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

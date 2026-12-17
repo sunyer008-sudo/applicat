@@ -752,7 +752,7 @@
       <!-- Capçalera del Panell Docent -->
       <div class="tp-head px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <p class="tp-eyebrow">Espai docent · versió 17-12 17:45</p>
+          <p class="tp-eyebrow">Espai docent · versió 17-12 19:30</p>
           <h3 class="tp-title">Panell Docent</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -1937,6 +1937,11 @@ function migrarCens_(generarNoves) {
       </div>
       </div>
     </div>
+  </div>
+
+  <!-- EL MEU COMPTE (alumnat) -->
+  <div id="my-account" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background:rgba(2,8,16,.6)" onclick="if(event.target===this)closeMyAccount()">
+    <div id="my-account-body" role="dialog" aria-modal="true" aria-label="El meu compte" class="tp-shell w-full max-w-2xl max-h-[88vh] overflow-auto p-6 sm:p-7"></div>
   </div>
 
   <!-- FITXA D'ALUMNE (finestra sobre el panell docent) -->
@@ -8861,6 +8866,33 @@ function migrarCens_(generarNoves) {
     };
     const _vcHome = showCoursesHome;
     showCoursesHome = function () { const r = _vcHome.apply(this, arguments); try { applyCourseVisibility(); } catch (e) {} return r; };
+    // ===== El meu compte (alumnat): estadístiques pròpies, avisos i agenda =====
+    function openMyAccount() {
+      const ov = document.getElementById('my-account'), body = document.getElementById('my-account-body');
+      if (!ov || !body) return;
+      let card = renderStudentCardHtml(currentStudent.name, false);
+      const notices = document.getElementById('home-teacher-notices-list')?.innerHTML || '';
+      const agenda = document.getElementById('home-agenda-calendar')?.innerHTML || '';
+      body.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex justify-end"><button type="button" onclick="closeMyAccount()" class="tp-icon-btn" aria-label="Tanca"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+          ${card}
+          <section class="space-y-2"><h5 class="tp-h text-sm">📢 Avisos del professorat</h5><div class="space-y-3">${notices || '<p class="tp-m text-sm">No hi ha avisos.</p>'}</div></section>
+          <section class="space-y-2"><h5 class="tp-h text-sm">📅 Agenda</h5><div>${agenda || '<p class="tp-m text-sm">No hi ha activitats a l\'agenda.</p>'}</div></section>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="closeMyAccount(); logoutSession()" class="tp-btn-ghost" style="color:#FB7185"><i data-lucide="log-out" class="w-4 h-4"></i><span>Tanca la sessió / canvia d'usuari</span></button>
+          </div>
+        </div>`;
+      ov.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeMyAccount() { document.getElementById('my-account')?.classList.add('hidden'); }
+    const _osmOrig = openStudentModal;
+    openStudentModal = function () {
+      if (currentStudent && !isTeacherAuthenticated) { openMyAccount(); return; }
+      _osmOrig();
+    };
+
     // --- MÒDUL PRL · EXPRESSIÓ ORAL: "MURAL LECTOR" ---
     const MURAL_SITUATIONS_DATA = [
       { id: 's1', emoji: '📖', title: 'Llegir una novel·la al sofà', correct: 'plaer' },

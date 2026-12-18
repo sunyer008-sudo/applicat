@@ -817,6 +817,14 @@ html.dark .act-sub { color: #cfd8e3; }
     .ad2 #ad-feedback .bg-amber-50 { background:#3A2E12 !important; border:2px solid #C79A2B !important; color:#FFF1CC !important; }
     .ad2 .font-mono.uppercase { text-transform:none; font-family:inherit; letter-spacing:0; font-size:16px !important; font-weight:600; }
     .ad2 .space-y-0\.5 > div:first-child { font-size:24px !important; font-weight:700; line-height:1.2; color:var(--a-tx) !important; }
+    .ad2 .ad2-wordrow { justify-content:flex-start !important; gap:8px; flex-wrap:wrap; }
+    .ad2 .ad2-wordrow span.font-bold { font-size:20px !important; }
+    .ad2 .ad2-es { color:#B9A3FF; font-size:17px; font-weight:600; }
+    html:not(.dark) .ad2 .ad2-es { color:#5B3BD6; }
+    .ad2 .ad2-pos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .ad2 .ad2-posbtn { min-height:48px; border-radius:16px; border:2px solid var(--a-bd); background:var(--a-c2); color:var(--a-tx); font-size:16px; font-weight:600; }
+    .ad2 .ad2-posbtn.on { background:#6A47F0; border-color:#6A47F0; color:#fff; }
+    .ad2 .ad2-posbtn:disabled { opacity:.9; }
     .ad2 .select-none .truncate { display:none !important; }
     .ad2 .overflow-y-auto { max-height:none !important; overflow:visible !important; }
     .ad2 .text-slate-900 { color:var(--a-tx) !important; }
@@ -1164,7 +1172,7 @@ html.dark .act-sub { color: #cfd8e3; }
       <!-- Capçalera del Panell Docent -->
       <div class="tp-head px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <p class="tp-eyebrow" id="tp-version">Espai docent · versió 18-12 05:40 · F3</p>
+          <p class="tp-eyebrow" id="tp-version">Espai docent · versió 18-12 05:55 · F4</p>
           <h3 class="tp-title">Panell docent</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -9905,6 +9913,7 @@ function migrarCens_(generarNoves) {
     }
     const AD2_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>';
     const AD2_CROSS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    function adBlauPos(idx, v) { if (adState.answered) return; adState.blauPosSelections[idx] = v; renderALaDerivaStep(); }
     function ad2Label(t) {
       const s = t.replace(/\s+/g, ' ');
       if (/imatge/i.test(s)) return 'Amb imatges';
@@ -9937,7 +9946,7 @@ function migrarCens_(generarNoves) {
         shown = Math.min(total, done + 1);
         if (adState.answered) shown = total;
       } else if (isBuildAll) {
-        total = Math.ceil(lvl.construeixCards.length / 4);
+        total = Math.ceil(lvl.construeixCards.length / 3);
         const pg = adState.answered ? total - 1 : Math.min(adState.blauPage || 0, total - 1);
         done = adState.answered ? total : pg; shown = pg + 1;
       } else {
@@ -9969,21 +9978,33 @@ function migrarCens_(generarNoves) {
         const grid = card.querySelector('.overflow-y-auto');
         if (grid) {
           const rows = Array.from(grid.children);
-          const pages = Math.ceil(rows.length / 4);
+          const pages = Math.ceil(rows.length / 3);
           const pg = Math.min(adState.blauPage || 0, pages - 1);
           grid.classList.remove('max-h-[52vh]', 'overflow-y-auto');
           grid.classList.add('ad2-pg');
-          rows.forEach((r, i) => { if (Math.floor(i / 4) !== pg) r.style.display = 'none'; });
+          rows.forEach((r, i) => { if (Math.floor(i / 3) !== pg) r.style.display = 'none'; });
           const last = card.querySelector('button[onclick*="CHECK_BLAU_POS"]');
           const wrap = last ? last.parentElement : null;
           if (wrap) wrap.style.display = pg === pages - 1 ? '' : 'none';
           const nav = document.createElement('div');
           nav.className = 'ad2-nav';
           nav.innerHTML = (pg > 0 ? '<button type="button" class="ad2-link" onclick="adState.blauPage=' + (pg - 1) + ';renderALaDerivaStep();">Anterior</button>' : '<span></span>') +
-            (pg < pages - 1 ? '<button type="button" class="ad2-next ad2-sm" onclick="adState.blauPage=' + (pg + 1) + ';renderALaDerivaStep();">Següents 4</button>' : '');
+            (pg < pages - 1 ? '<button type="button" class="ad2-next ad2-sm" onclick="adState.blauPage=' + (pg + 1) + ';renderALaDerivaStep();">Següents 3</button>' : '');
           grid.insertAdjacentElement('afterend', nav);
         }
       }
+      // Blau · Construeix: «paraula és un… [Verb][Substantiu]»
+      card.querySelectorAll('select[onchange*="blauPosSelections"]').forEach(sel => {
+        const m = /blauPosSelections\[(\d+)\]/.exec(sel.getAttribute('onchange') || ''); if (!m) return;
+        const idx = +m[1], cur = adState.blauPosSelections[idx] || '', dis = adState.answered;
+        const row = sel.parentElement; row.classList.add('ad2-wordrow');
+        const word = row.querySelector('span');
+        const es = document.createElement('span'); es.className = 'ad2-es'; es.textContent = 'és un…';
+        if (word) word.insertAdjacentElement('afterend', es);
+        const grp = document.createElement('div'); grp.className = 'ad2-pos';
+        grp.innerHTML = ['verb', 'substantiu'].map(v => '<button type="button" ' + (dis ? 'disabled ' : '') + 'class="ad2-posbtn' + (cur === v ? ' on' : '') + '" onclick="adBlauPos(' + idx + ',\'' + v + '\')">' + (v === 'verb' ? 'Verb' : 'Substantiu') + '</button>').join('');
+        row.insertAdjacentElement('afterend', grp); sel.remove();
+      });
       // interruptors i pestanyes
       card.querySelectorAll('button').forEach(b => {
         const oc = b.getAttribute('onclick') || '';

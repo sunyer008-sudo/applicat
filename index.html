@@ -784,8 +784,8 @@ html.dark .act-sub { color: #cfd8e3; }
     .ad2 .ad2-bar { flex:1; height:14px; border-radius:7px; background:var(--a-c2); overflow:hidden; }
     .ad2 .ad2-bar > i { display:block; height:100%; border-radius:7px; transition:width .3s; }
     .ad2 .ad2-n { font-size:15px; font-weight:700; }
-    .ad2 .ad2-chip { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--a-sec); }
-    .ad2 .ad2-dot { width:12px; height:12px; border-radius:50%; flex:none; }
+    .ad2 .ad2-chip { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:600; color:var(--a-sec); }
+    .ad2 .ad2-dot { width:14px; height:14px; border-radius:50%; flex:none; }
     .ad2 .ad2-q { font-size:24px; font-weight:700; line-height:1.2; margin-top:20px; }
     .ad2 .ad2-word { background:var(--a-c1); border:2px solid var(--a-bd); border-radius:28px; padding:22px 14px; text-align:center; font-size:36px; font-weight:700; box-shadow:0 5px 0 var(--a-edge); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
     .ad2 .ad2-emo { font-size:40px; }
@@ -825,6 +825,14 @@ html.dark .act-sub { color: #cfd8e3; }
     .ad2 .ad2-posbtn { min-height:48px; border-radius:16px; border:2px solid var(--a-bd); background:var(--a-c2); color:var(--a-tx); font-size:16px; font-weight:600; }
     .ad2 .ad2-posbtn.on { background:#6A47F0; border-color:#6A47F0; color:#fff; }
     .ad2 .ad2-posbtn:disabled { opacity:.9; }
+    .ad2 .ad2-suf { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .ad2 .ad2-suf span { background:#FFC233; color:#1A1030; font-size:22px; font-weight:700; padding:10px 18px; border-radius:18px; box-shadow:0 4px 0 #B88700; }
+    .ad2 .ad2-wrong { color:#FFC233; font-size:13px; font-style:normal; font-weight:500; }
+    html:not(.dark) .ad2 .ad2-wrong { color:#9A6A00; }
+    .ad2 .ad2-es b { color:var(--a-tx); }
+    .ad2 .ad2-res { font-size:15px; font-weight:600; }
+    .ad2 .ad2-res.ok { color:#7CF0BB; } .ad2 .ad2-res.bad { color:#FFC9BC; }
+    html:not(.dark) .ad2 .ad2-res.ok { color:#0B6B43; } html:not(.dark) .ad2 .ad2-res.bad { color:#9B2C1A; }
     .ad2 .select-none .truncate { display:none !important; }
     .ad2 .overflow-y-auto { max-height:none !important; overflow:visible !important; }
     .ad2 .text-slate-900 { color:var(--a-tx) !important; }
@@ -1172,7 +1180,7 @@ html.dark .act-sub { color: #cfd8e3; }
       <!-- Capçalera del Panell Docent -->
       <div class="tp-head px-5 sm:px-7 py-4 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <p class="tp-eyebrow" id="tp-version">Espai docent · versió 18-12 05:55 · F4</p>
+          <p class="tp-eyebrow" id="tp-version">Espai docent · versió 18-12 07:05 · F7</p>
           <h3 class="tp-title">Panell docent</h3>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -9913,6 +9921,8 @@ function migrarCens_(generarNoves) {
     }
     const AD2_CHECK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>';
     const AD2_CROSS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    function adBlauBatchCheck() { adState.blauChecked = adState.blauChecked || {}; adState.blauChecked[adState.blauPage || 0] = true; renderALaDerivaStep(); }
+    function adBlauNextBatch() { adState.blauPage = (adState.blauPage || 0) + 1; adState.blauStep = 1; renderALaDerivaStep(); try { window.scrollTo({ top: 0 }); } catch (e) {} }
     function adBlauPos(idx, v) { if (adState.answered) return; adState.blauPosSelections[idx] = v; renderALaDerivaStep(); }
     function ad2Label(t) {
       const s = t.replace(/\s+/g, ' ');
@@ -9946,9 +9956,10 @@ function migrarCens_(generarNoves) {
         shown = Math.min(total, done + 1);
         if (adState.answered) shown = total;
       } else if (isBuildAll) {
-        total = Math.ceil(lvl.construeixCards.length / 3);
-        const pg = adState.answered ? total - 1 : Math.min(adState.blauPage || 0, total - 1);
-        done = adState.answered ? total : pg; shown = pg + 1;
+        const nC = lvl.construeixCards.length, nB = Math.ceil(nC / 5), step = adState.blauStep || 1;
+        const bt = Math.min(adState.blauPage || 0, nB - 1), ck = !!(adState.blauChecked && adState.blauChecked[bt]);
+        if (adState.answered) { total = nB; done = nB; shown = nB; }
+        else { total = nB; shown = bt + 1; done = bt + (step === 2 ? 0.5 : 0) + (step === 2 && ck ? 0.5 : 0); }
       } else {
         total = items.length; done = adState.stepIndex + (adState.answered ? 1 : 0); shown = adState.stepIndex + 1;
       }
@@ -9973,31 +9984,11 @@ function migrarCens_(generarNoves) {
       const old = card.firstElementChild;
       if (old && !old.classList.contains('ad2-head')) old.remove();
       card.insertAdjacentHTML('afterbegin', ad2Head(lvl, ph, done, total, shown));
-      // Blau · Construeix: de 4 en 4
-      if (lvl.id === 'blau' && isBuildAll && !adState.answered) {
-        const grid = card.querySelector('.overflow-y-auto');
-        if (grid) {
-          const rows = Array.from(grid.children);
-          const pages = Math.ceil(rows.length / 3);
-          const pg = Math.min(adState.blauPage || 0, pages - 1);
-          grid.classList.remove('max-h-[52vh]', 'overflow-y-auto');
-          grid.classList.add('ad2-pg');
-          rows.forEach((r, i) => { if (Math.floor(i / 3) !== pg) r.style.display = 'none'; });
-          const last = card.querySelector('button[onclick*="CHECK_BLAU_POS"]');
-          const wrap = last ? last.parentElement : null;
-          if (wrap) wrap.style.display = pg === pages - 1 ? '' : 'none';
-          const nav = document.createElement('div');
-          nav.className = 'ad2-nav';
-          nav.innerHTML = (pg > 0 ? '<button type="button" class="ad2-link" onclick="adState.blauPage=' + (pg - 1) + ';renderALaDerivaStep();">Anterior</button>' : '<span></span>') +
-            (pg < pages - 1 ? '<button type="button" class="ad2-next ad2-sm" onclick="adState.blauPage=' + (pg + 1) + ';renderALaDerivaStep();">Següents 3</button>' : '');
-          grid.insertAdjacentElement('afterend', nav);
-        }
-      }
       // Blau · Construeix: «paraula és un… [Verb][Substantiu]»
       card.querySelectorAll('select[onchange*="blauPosSelections"]').forEach(sel => {
         const m = /blauPosSelections\[(\d+)\]/.exec(sel.getAttribute('onchange') || ''); if (!m) return;
         const idx = +m[1], cur = adState.blauPosSelections[idx] || '', dis = adState.answered;
-        const row = sel.parentElement; row.classList.add('ad2-wordrow');
+        const row = sel.parentElement; row.classList.add('ad2-wordrow'); row.parentElement.dataset.idx = idx;
         const word = row.querySelector('span');
         const es = document.createElement('span'); es.className = 'ad2-es'; es.textContent = 'és un…';
         if (word) word.insertAdjacentElement('afterend', es);
@@ -10005,6 +9996,52 @@ function migrarCens_(generarNoves) {
         grp.innerHTML = ['verb', 'substantiu'].map(v => '<button type="button" ' + (dis ? 'disabled ' : '') + 'class="ad2-posbtn' + (cur === v ? ' on' : '') + '" onclick="adBlauPos(' + idx + ',\'' + v + '\')">' + (v === 'verb' ? 'Verb' : 'Substantiu') + '</button>').join('');
         row.insertAdjacentElement('afterend', grp); sel.remove();
       });
+      // Blau · Construeix en microtandes de 5: cada tanda té el pas 1 (classificar) i el pas 2 (derivar)
+      if (lvl.id === 'blau' && isBuildAll && !adState.answered) {
+        const grid = card.querySelector('.overflow-y-auto');
+        const step = adState.blauStep || 1, B = 5;
+        const nC = lvl.construeixCards.length, nB = Math.ceil(nC / B);
+        const bt = Math.min(adState.blauPage || 0, nB - 1);
+        const checked = !!(adState.blauChecked && adState.blauChecked[bt]);
+        const head = card.querySelector('.space-y-1');
+        if (head) {
+          const t = head.querySelector('div'), p = head.querySelector('p');
+          if (t) t.textContent = 'Tanda ' + (bt + 1) + ' de ' + nB + ' · ' + (step === 1 ? 'Pas 1: verb o substantiu?' : 'Pas 2: deriva amb un d\'aquests sufixos');
+          if (p) p.remove();
+          if (step === 2) head.insertAdjacentHTML('beforeend', '<div class="ad2-suf"><span>-dor / -dora</span><span>-ista</span><span>-nt</span></div>');
+        }
+        if (grid) {
+          const rows = Array.from(grid.children);
+          grid.classList.remove('max-h-[52vh]', 'overflow-y-auto'); grid.classList.add('ad2-pg');
+          let missing = 0;
+          rows.forEach((r, i) => {
+            if (Math.floor(i / B) !== bt) { r.style.display = 'none'; return; }
+            const idx = +r.dataset.idx, c = lvl.construeixCards[idx];
+            const inp = r.querySelector('input'), grp = r.querySelector('.ad2-pos'), es = r.querySelector('.ad2-es');
+            if (!adState.blauPosSelections[idx]) missing++;
+            if (step === 1) { if (inp) inp.style.display = 'none'; return; }
+            if (grp) grp.remove();
+            if (c && es) {
+              const mine = adState.blauPosSelections[idx];
+              es.innerHTML = 'és un <b>' + (c.pos === 'verb' ? 'verb' : 'substantiu') + '</b>' + (mine && mine !== c.pos ? ' <i class="ad2-wrong">(havies marcat ' + (mine === 'verb' ? 'verb' : 'substantiu') + ')</i>' : '');
+            }
+            if (checked && inp && c) {
+              const ok = adDerivOk(c, adDerivGet(idx));
+              inp.disabled = true; inp.style.borderColor = ok ? '#2F8F66' : '#C0553F';
+              r.insertAdjacentHTML('beforeend', '<div class="ad2-res ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correcte' : 'Resposta') + ': <b>' + adEsc(c.derived) + '</b></div>');
+            }
+          });
+          const wrap = (card.querySelector('button[onclick*="CHECK_BLAU_POS"]') || {}).parentElement;
+          if (wrap) wrap.style.display = 'none';
+          const nav = document.createElement('div'); nav.className = 'ad2-nav';
+          let left = '<span></span>', right = '';
+          if (step === 1) right = missing ? '<span class="ad2-hint">Et falten ' + missing + ' paraules</span>' : '<button type="button" class="ad2-next ad2-sm" onclick="adState.blauStep=2;renderALaDerivaStep();">Passa al pas 2</button>';
+          else if (!checked) { left = '<button type="button" class="ad2-link" onclick="adState.blauStep=1;renderALaDerivaStep();">Torna al pas 1</button>'; right = '<button type="button" class="ad2-next ad2-sm" onclick="adBlauBatchCheck()">Comprova</button>'; }
+          else right = bt < nB - 1 ? '<button type="button" class="ad2-next ad2-sm" onclick="adBlauNextBatch()">Següent tanda</button>' : '<button type="button" class="ad2-next ad2-sm" onclick="checkALaDerivaAnswer(\'CHECK_BLAU_POS\')">Finalitza</button>';
+          nav.innerHTML = left + right;
+          grid.insertAdjacentElement('afterend', nav);
+        }
+      }
       // interruptors i pestanyes
       card.querySelectorAll('button').forEach(b => {
         const oc = b.getAttribute('onclick') || '';
@@ -10042,7 +10079,7 @@ function migrarCens_(generarNoves) {
       try { ad2Post(); } catch (e) { try { console.warn('ad2', e); } catch (_) {} }
     };
     const _adStart2 = startALaDerivaSession;
-    startALaDerivaSession = function () { adState.blauPage = 0; _adStart2(); };
+    startALaDerivaSession = function () { adState.blauPage = 0; adState.blauStep = 1; adState.blauChecked = {}; _adStart2(); };
     const _adNext2 = nextALaDerivaStep;
     nextALaDerivaStep = function () { adState.blauPage = 0; _adNext2(); try { window.scrollTo({ top: 0 }); } catch (e) {} };
     // --- MÒDUL PRL · EXPRESSIÓ ORAL: "MURAL LECTOR" ---
@@ -10505,8 +10542,7 @@ function migrarCens_(generarNoves) {
           { word: 'ciclisme', pos: 'substantiu', derived: 'ciclista', suffix: '-ista', emoji: '🚴' },
           { word: 'periodisme', pos: 'substantiu', derived: 'periodista', suffix: '-ista', emoji: '📰' },
           { word: 'violí', pos: 'substantiu', derived: 'violinista', suffix: '-ista', emoji: '🎻' },
-          { word: 'piano', pos: 'substantiu', derived: 'pianista', suffix: '-ista', emoji: '🎹' },
-          { word: 'futbol', pos: 'substantiu', derived: 'futbolista', suffix: '-ista', emoji: '⚽' }
+          { word: 'piano', pos: 'substantiu', derived: 'pianista', suffix: '-ista', emoji: '🎹' }
         ],
         // Fase 3. POSA-LA A PROVA: 3 opcions + opció multinivell (escriure a partir de l'arrel)
         provaItems: [

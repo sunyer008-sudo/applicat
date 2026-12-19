@@ -15272,7 +15272,7 @@ function migrarCens_(generarNoves) {
   const _maStyle = document.createElement('style');
   _maStyle.id = 'ma-layout-css';
   _maStyle.textContent = '.ma-wrap{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 130px);max-height:calc(100dvh - 130px);box-sizing:border-box;padding:4px 2px 0}' +
-    '.ma-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto;height:clamp(150px,28dvh,260px)}' +
+    '.ma-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:0 0 auto;height:clamp(130px,22dvh,210px)}' +
     '.ma-box{border-radius:18px;padding:10px;background:rgba(127,127,127,.14);min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}' +
     '.ma-res{overflow:hidden}.ma-av{overflow:hidden}' +
     '#my-account-body{overflow:hidden!important;padding:8px 12px!important}' +
@@ -15304,6 +15304,8 @@ function migrarCens_(generarNoves) {
     '.ma-cal .pt-2{margin-top:6px;position:relative;z-index:1}' +
 
 
+    '.ma-cal>.grid{flex:0 0 auto!important;grid-auto-rows:auto!important}' +
+    '.ma-cal>.grid+.grid{flex:1 1 auto!important;min-height:0!important;grid-auto-rows:minmax(34px,1fr)!important;align-content:space-evenly!important}' +
     '.ma-cal td{height:auto}' +
     '.ma-bot{display:flex;gap:8px;flex:0 0 auto}.ma-bot>button{flex:1;justify-content:center}' +
     '.ma-xrow{height:0;overflow:visible}' +

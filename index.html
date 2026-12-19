@@ -4148,7 +4148,7 @@ function migrarCens_(generarNoves) {
                   ${stuRecs.length ? stuRecs.map(r => `
                     <tr>
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-slate-700 dark:text-slate-200">${esc(r.dateFormatted)}</td>
-                      <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-slate-900 dark:text-white">${esc(r.blockName)}</td>
+                      <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-slate-900 dark:text-white">${esc(axLabel(r.blockName))}</td>
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-slate-700 dark:text-slate-200">${esc(r.detail)}</td>
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">${r.score}/${r.total} (${r.percentage}%)</td>
                     </tr>
@@ -6244,7 +6244,7 @@ function migrarCens_(generarNoves) {
       const empty = (txt) => `<p class="tp-m text-sm py-4">${esc(txt)}</p>`;
       const row = (left, right) => `<li class="py-3 flex items-center justify-between gap-3 text-sm">${left}${right}</li>`;
       const recentResults = results.slice(0, 5).map(r => row(
-        `<span class="min-w-0"><strong class="tp-h">${esc(r.studentName)}</strong> <span class="tp-m">· ${esc(r.studentGroup)} · ${esc(r.blockName)}</span></span>`,
+        `<span class="min-w-0"><strong class="tp-h">${esc(r.studentName)}</strong> <span class="tp-m">· ${esc(r.studentGroup)} · ${esc(axLabel(r.blockName))}</span></span>`,
         `<span class="shrink-0 font-mono font-bold tp-h">${esc(String(r.score))}/${esc(String(r.total))}</span>`)).join('');
       const recentComments = comments.slice(0, 4).map(c => `
         <li class="py-3 text-sm"><strong class="tp-h">${esc(c.studentName)}</strong> <span class="tp-m">· ${esc(c.topic)}</span>
@@ -6503,7 +6503,7 @@ function migrarCens_(generarNoves) {
             <td class="py-2.5 px-3.5 text-xs font-mono text-slate-500">${esc(r.dateFormatted)}</td>
             <td class="py-2.5 px-3.5"><button type="button" onclick="openStudentFile('${escJs(r.studentName)}')" class="font-bold text-slate-900 hover:underline text-left">${esc(r.studentName)}</button></td>
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.studentGroup)}</td>
-            <td class="py-2.5 px-3.5 text-xs font-semibold text-slate-800">${esc(r.blockName)}</td>
+            <td class="py-2.5 px-3.5 text-xs font-semibold text-slate-800">${esc(axLabel(r.blockName))}</td>
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.detail)}</td>
             <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${r.score}/${r.total}</td>
             <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.percentage >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.percentage}%</span></td>
@@ -6560,7 +6560,7 @@ function migrarCens_(generarNoves) {
       const col = (p) => p >= 50 ? '#10B981' : '#F43F5E';
       const stat = (label, value) => `<div class="tp-card" style="padding:14px"><div class="tp-num" style="font-size:22px">${esc(String(value))}</div><div class="tp-label">${esc(label)}</div></div>`;
       const bars = chrono.length ? `<div class="tp-bars">${chrono.map(r =>
-        `<div class="tp-bar" title="${esc(r.blockName)} · ${esc(r.dateFormatted)} · ${esc(String(r.percentage))}%" style="height:${Math.max(4, Math.min(100, Number(r.percentage) || 0))}%;background:${col(Number(r.percentage) || 0)}"></div>`).join('')}</div>`
+        `<div class="tp-bar" title="${esc(axLabel(r.blockName))} · ${esc(r.dateFormatted)} · ${esc(String(r.percentage))}%" style="height:${Math.max(4, Math.min(100, Number(r.percentage) || 0))}%;background:${col(Number(r.percentage) || 0)}"></div>`).join('')}</div>`
         : '<p class="tp-m text-sm">Encara no hi ha activitats.</p>';
       const blockRows = blocks.map(b => `
         <div>
@@ -6569,7 +6569,7 @@ function migrarCens_(generarNoves) {
         </div>`).join('');
       const resRows = d.recs.slice(0, 15).map(r => `
         <li class="py-2.5 flex items-center justify-between gap-3 text-sm">
-          <span class="min-w-0"><strong class="tp-h">${esc(r.blockName)}</strong> <span class="tp-m">· ${esc(r.detail)} · ${esc(r.dateFormatted)}</span></span>
+          <span class="min-w-0"><strong class="tp-h">${esc(axLabel(r.blockName))}</strong> <span class="tp-m">· ${esc(r.detail)} · ${esc(r.dateFormatted)}</span></span>
           <span class="shrink-0 font-mono font-bold" style="color:${col(Number(r.percentage) || 0)}">${esc(String(r.score))}/${esc(String(r.total))}</span>
         </li>`).join('');
       const comRows = d.comments.slice(0, 6).map(c => `
@@ -9635,14 +9635,15 @@ function migrarCens_(generarNoves) {
     function openMyAccount(openAgenda) {
       const ov = document.getElementById('my-account'), body = document.getElementById('my-account-body');
       if (!ov || !body) return;
-      let card = renderStudentCardHtml(currentStudent.name, false);
-      const notices = document.getElementById('home-teacher-notices-list')?.innerHTML || '';
+      let card = renderStudentCardHtml(currentStudent.name, false).replace('Mitjana oficial', 'Mitjana').replace('Nota amb millora', 'Millora').replace('Última activitat', 'Darrera');
+      let notices = document.getElementById('home-teacher-notices-list')?.innerHTML || '';
+      if (/Encara no hi ha avisos/.test(notices) || notices.length > 0 && !/[a-zA-Z]/.test(notices.replace(/<[^>]+>/g, ''))) notices = '';
       const agenda = document.getElementById('home-agenda-calendar')?.innerHTML || '';
       body.innerHTML = `
         <div class="space-y-6">
           <div class="flex justify-end"><button type="button" onclick="closeMyAccount()" class="tp-icon-btn" aria-label="Tanca"><i data-lucide="x" class="w-5 h-5"></i></button></div>
           ${card}
-          <section class="space-y-2"><h5 class="tp-h text-sm">📢 Avisos del professorat</h5><div class="space-y-3">${notices || '<p class="tp-m text-sm">No hi ha avisos.</p>'}</div></section>
+          <section class="space-y-2 ma-card"><h5 class="tp-h text-sm">📢 Avisos del professorat</h5><div class="space-y-3">${notices || '<p class="tp-m text-sm">Encara no hi ha avisos.</p>'}</div></section>
           <details id="ma-agenda" ${openAgenda ? 'open' : ''} class="ma-details"><summary class="tp-h text-sm">Agenda i calendari</summary><div class="pt-3">${agenda || '<p class="tp-m text-sm">No hi ha activitats a l\'agenda.</p>'}</div></details>
           <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" onclick="closeMyAccount(); openCommentModal()" class="tp-btn-ghost"><i data-lucide="message-square-plus" class="w-4 h-4"></i><span>Deixa un comentari</span></button>
@@ -9654,6 +9655,12 @@ function migrarCens_(generarNoves) {
       if (window.lucide) lucide.createIcons();
     }
     function closeMyAccount() { document.getElementById('my-account')?.classList.add('hidden'); }
+    (function () {
+      const st = document.createElement('style');
+      st.textContent = '#my-account-body > div{gap:14px}#my-account-body > div > div:first-child{margin-bottom:-22px}#my-account-body .grid{gap:10px}#my-account-body .grid > *{min-height:84px}.ma-card{background:var(--bg-surface,#2a1f48);border:2px solid var(--border-soft,rgba(255,255,255,.2));border-radius:20px;padding:14px 16px}.ma-details{border:0;background:none;padding:0}.ma-details summary{cursor:pointer;list-style:none;font-weight:700;background:var(--bg-surface,#2a1f48);border:2px solid var(--border-soft,rgba(255,255,255,.2));border-radius:20px;padding:14px 16px}.ma-details summary::-webkit-details-marker{display:none}.ma-details[open] summary{margin-bottom:8px}';
+      document.head.appendChild(st);
+    })();
+
     const _osmOrig = openStudentModal;
     openStudentModal = function () {
       if (currentStudent && !isTeacherAuthenticated) { openMyAccount(); return; }
@@ -9788,6 +9795,9 @@ function migrarCens_(generarNoves) {
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cmtSetup); else cmtSetup();
     })();
+    const AXLAB = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
+    function axLabel(b) { const raw = String(b || ''); const k = raw.replace(/^PRL · /, ''); const a = AXLAB[k]; return a ? a + ' · ' + k : raw; }
+    window.axLabel = axLabel;
     const GRP_KEY = 'applicat_saved_group';
     let grpSession = null;
     function grpSaved() { try { return JSON.parse(localStorage.getItem(GRP_KEY) || '[]') || []; } catch (e) { return []; } }
@@ -10340,7 +10350,7 @@ function migrarCens_(generarNoves) {
       const resRows = results.slice(0, 4).map(r => {
         const good = Number(r.percentage) >= 60;
         return `<li class="tpn-row"><span class="tpn-av" style="background:${colOf(r.studentName)}">${esc(initials(r.studentName))}</span>
-          <span class="tpn-rt"><strong>${esc(r.studentName)}</strong><small>${esc(r.blockName)} · ${esc(String(r.dateFormatted || '').slice(0, 5))}</small></span>
+          <span class="tpn-rt"><strong>${esc(r.studentName)}</strong><small>${esc(axLabel(r.blockName))} · ${esc(String(r.dateFormatted || '').slice(0, 5))}</small></span>
           <span class="tpn-pill ${good ? 'ok' : 'ko'}">${esc(String(r.score))}/${esc(String(r.total))}</span></li>`;
       }).join('');
       const done = new Set(results.map(r => r.studentName));
@@ -11558,6 +11568,7 @@ function migrarCens_(generarNoves) {
         if (S.i >= S.q.length) {
           S.done = true;
           const h = silHist(); h.push({ lv: S.lv, ok: S.ok, n: S.q.length, d: new Date().toLocaleDateString('ca-ES') }); silSaveHist(h);
+          try { recordStudentActivity('PRL · Síl·laba tònica', LV[S.lv].n, S.ok, S.q.length); } catch (e) {}
         }
         return silDraw();
       }

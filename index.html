@@ -762,7 +762,7 @@ html.dark .act-sub { color: #cfd8e3; }
     }
   </style>
   <style id="ax-css">
-    .ax-cards { display:flex; flex-direction:column; gap:14px; }
+    .ax-cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .ax-card { display:flex; align-items:center; gap:14px; width:100%; text-align:left; position:relative; background:var(--bg-surface); border:2px solid var(--border-soft); border-radius:26px; padding:16px; box-shadow:0 5px 0 var(--card-edge); color:var(--b-text); }
     .ax-ic { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
     .ax-tx { flex:1; min-width:0; display:flex; flex-direction:column; }
@@ -770,6 +770,8 @@ html.dark .act-sub { color: #cfd8e3; }
     .ax-t { display:block; font-size:13px; font-weight:500; opacity:.8; margin-top:3px; }
     .ax-n { align-self:flex-end; font-size:13px; font-weight:500; opacity:.8; }
     .ax-lock { border-style:dashed; box-shadow:none; opacity:.8; }
+    @media (max-width:767px) { #read-prefs-btn, #student-badge-btn { height:36px !important; min-height:36px !important; padding-top:0 !important; padding-bottom:0 !important; } #sh-top { margin-top:-12px !important; } .sh-hello .subj-back { font-size:13px !important; padding:6px 12px !important; } .sh-strip { padding:8px 12px !important; font-size:14px !important; min-height:0 !important; } #home-activity-search-wrapper, [data-hide-m] { display:none !important; } }
+    @media (max-width:767px) { .ax-card { flex-direction:column; align-items:flex-start; gap:8px; padding:12px; } .ax-ic { width:44px; height:44px; } .ax-v { font-size:17px; } .ax-t { font-size:12px; } .ax-card .ax-n { padding-left:0 !important; margin-top:4px !important; width:auto !important; align-self:flex-start !important; font-size:12px; text-align:left; } }
     .ax-soon { font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:12px; background:var(--bg-subtle); border:2px solid var(--border-soft); }
     .ax-head { display:flex; align-items:center; gap:12px; margin:14px 0 16px; }
     .ax-head .ax-ic { width:48px; height:48px; }
@@ -9765,6 +9767,12 @@ function migrarCens_(generarNoves) {
       const st = document.createElement('style');
       st.textContent = 'body.grp-on #sh-courses-grid,body.grp-on #home-activity-search-wrapper,body.grp-on #home-agenda-section{display:none !important}body.grp-on label[data-grp-hide]{display:none !important}';
       document.head.appendChild(st);
+    })();
+    (function () {
+      function mSetup() {
+        document.querySelectorAll('label').forEach(l => { if (/Busca la teua activitat/.test(l.textContent)) l.setAttribute('data-hide-m', '1'); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mSetup); else mSetup();
     })();
     (function () {
       function cmtSetup() {

@@ -4494,6 +4494,9 @@ function migrarCens_(generarNoves) {
         if (notify && !(data && data.error === 'no autoritzat')) showToast('No s\'ha pogut sincronitzar: ' + errText(data), true);
         return false;
       }
+      if (Array.isArray(data.replies) && currentStudent && currentStudent.username) {
+        try { localStorage.setItem('applicat_replies_' + currentStudent.username, JSON.stringify(data.replies.map(r => ({ date: r.dateFormatted, from: r.teacherName || 'Docent', text: r.text })))); } catch (e) {}
+      }
       lastSyncAt = Date.now();
       if (Array.isArray(data.results)) {
         studentResultsLog = data.results;
@@ -6632,6 +6635,7 @@ function migrarCens_(generarNoves) {
             <span class="font-mono text-slate-400">${esc(c.dateFormatted)}</span>
           </div>
           <p class="text-sm text-slate-700">${esc(c.message)}</p>
+          <div class="flex justify-end"><button type="button" onclick="openTeacherReply(${studentCommentsLog.indexOf(c)})" class="text-xs font-bold text-[#2C6E7F] hover:underline">Respon</button></div>
         </div>
       `).join('') : '<div class="text-center py-8 text-sm text-slate-500">Encara no hi ha comentaris de l\'alumnat.</div>';
     }
@@ -15510,6 +15514,18 @@ function migrarCens_(generarNoves) {
     g.style.display = cm.style.display = logged ? '' : 'none';
     if (!logged) closeMenu();
   }
+  window.openTeacherReply = async function (i) {
+    const c = studentCommentsLog[i];
+    if (!c) return;
+    const who = (authorizedStudents || []).find(x => x.name === c.studentName && x.group === c.studentGroup) || (authorizedStudents || []).find(x => x.name === c.studentName);
+    if (!who || !who.username) { showToast("No trobe l'usuari d'aquest alumne al cens.", true); return; }
+    const text = await appPrompt('Resposta per a ' + c.studentName + ':\n«' + String(c.message).slice(0, 160) + '»', { title: 'Respon al comentari', okText: 'Envia', input: { type: 'text' } });
+    if (!text || !String(text).trim()) return;
+    const ref = [c.dateFormatted, c.studentName, String(c.message).slice(0, 80)].join('|');
+    const r = await pushToGoogleAppsScript('reply', { studentUsername: who.username, studentName: c.studentName, ref: ref, text: String(text).trim() });
+    if (r && r.ok) showToast('Resposta enviada a ' + c.studentName + '.');
+    else showToast("No s'ha pogut enviar la resposta.", true);
+  };
   setInterval(syncHdr, 500);
 })();
 </script>

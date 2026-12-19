@@ -1,5 +1,5 @@
 /* Applica'T · service worker. Només guarda els fitxers de la mateixa web (mai Google Apps Script ni dades). */
-const VERSION = 'applicat-19-12-c32';
+const VERSION = 'applicat-19-12-c33';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

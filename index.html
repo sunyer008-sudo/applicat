@@ -2723,19 +2723,7 @@ function migrarCens_(generarNoves) {
 
       <div id="sh-list"></div>
       <div id="sh-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
-        <button onclick="openValencianaCoursesView()" class="med-card group text-left p-6 rounded-3xl border-2 border-[#2C6E7F]/60 hover:border-[#183A4A] transition-all space-y-3 hover:-translate-y-0.5">
-          <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-xl bg-[#2C6E7F]/15 text-[#183A4A] dark:text-teal-300 font-mono font-bold text-xs inline-flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span id="home-courses-badge">Valencià · 6 cursos</span>
-            </span>
-            <i data-lucide="arrow-up-right" class="w-4 h-4 text-[#2C6E7F] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-          </div>
-          <div>
-            <h3 class="font-serif text-2xl font-bold text-slate-900">Valencià</h3>
-            <p id="home-courses-desc" class="text-xs text-slate-500 mt-1 leading-relaxed">Accedeix als cursos de PRL, Nouvinguts i 1r, 2n, 3r i 4t d'ESO.</p>
-          </div>
-        </button>
+        
       </div>
 
       <!-- SECCIÓ D'AGENDA I PLANNING DEL CURS A LA PORTADA D'INICI -->
@@ -4494,8 +4482,9 @@ function migrarCens_(generarNoves) {
         if (notify && !(data && data.error === 'no autoritzat')) showToast('No s\'ha pogut sincronitzar: ' + errText(data), true);
         return false;
       }
+      if (Array.isArray(data.replies)) window.teacherRepliesLog = data.replies;
       if (Array.isArray(data.replies) && currentStudent && currentStudent.username) {
-        try { localStorage.setItem('applicat_replies_' + currentStudent.username, JSON.stringify(data.replies.map(r => ({ date: r.dateFormatted, from: r.teacherName || 'Docent', text: r.text })))); } catch (e) {}
+        try { localStorage.setItem('applicat_replies_' + currentStudent.username, JSON.stringify(data.replies.map(r => ({ date: r.dateFormatted, from: r.teacherName || 'Docent', text: r.text, ref: r.ref })))); } catch (e) {}
       }
       lastSyncAt = Date.now();
       if (Array.isArray(data.results)) {
@@ -6635,6 +6624,7 @@ function migrarCens_(generarNoves) {
             <span class="font-mono text-slate-400">${esc(c.dateFormatted)}</span>
           </div>
           <p class="text-sm text-slate-700">${esc(c.message)}</p>
+          ${teacherRepliesHtml(c)}
           <div class="flex justify-end"><button type="button" onclick="openTeacherReply(${studentCommentsLog.indexOf(c)})" class="text-xs font-bold text-[#2C6E7F] hover:underline">Respon</button></div>
         </div>
       `).join('') : '<div class="text-center py-8 text-sm text-slate-500">Encara no hi ha comentaris de l\'alumnat.</div>';
@@ -9576,6 +9566,14 @@ function migrarCens_(generarNoves) {
         box.appendChild(d);
       }
     };
+    // Avisos de totes les matèries, a la dreta de «Tria la matèria» (pantalla de selecció de l'alumne)
+    function homeAvisosPill() {
+      const g = (typeof currentStudent !== 'undefined' && currentStudent && currentStudent.group) || 'ALL';
+      const okG = x => g === 'ALL' || !x.group || x.group === 'ALL' || x.group === g;
+      const nn = (teacherNoticeItems || []).filter(okG).length;
+      if (!nn) return '';
+      return '<button type="button" onclick="openHomeCalPopup && openHomeCalPopup()" style="display:inline-flex;align-items:center;min-height:80px;gap:10px;padding:16px 22px;border-radius:18px;border:1px solid #C86D51;background:rgba(200,109,81,.14);color:#fff;font-size:20px;font-weight:800;cursor:pointer;min-width:140px;justify-content:center">📢 ' + nn + (nn === 1 ? ' avís' : ' avisos') + '</button>';
+    }
     function homeStripRender() {
       const el = document.getElementById('home-strip'), tx = document.getElementById('home-strip-text');
       if (!el || !tx) return;
@@ -9593,7 +9591,9 @@ function migrarCens_(generarNoves) {
     const _hsAg = renderHomeAgendaSection;
     renderHomeAgendaSection = function () { const r = _hsAg.apply(this, arguments); try { homeStripRender(); } catch (e) {} return r; };
     const _hsNo = renderHomeTeacherNotices;
-    renderHomeTeacherNotices = function () { const r = _hsNo.apply(this, arguments); try { homeStripRender(); } catch (e) {} return r; };
+    renderHomeTeacherNotices = function () { const r = _hsNo.apply(this, arguments); try { homeStripRender(); } catch (e) {}
+      try { if (!currentSubject && currentStudent && document.getElementById('sh-select')?.innerHTML && !document.querySelector('.subj-head button') && (teacherNoticeItems || []).length) { _subjSig = ''; shRender(); } } catch (e) {}
+      return r; };
     // ===== Cursos visibles per a l'alumnat: de moment només PRL. El professorat els veu tots. =====
     // Per mostrar-ne més quan siga oportú, afig-los ací: ['prl', '4eso', '1eso', '2eso', '3eso', 'nouvinguts']
     const VISIBLE_COURSES = ['prl'];
@@ -10250,7 +10250,7 @@ function migrarCens_(generarNoves) {
         const first = String(currentStudent.name || '').trim().split(/\s+/)[0].replace(/[<>&]/g, '');
         const sig = first + '|' + CAS_READY; if (sig === _subjSig && sel && sel.innerHTML) return; _subjSig = sig;
         const lock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
-        sel.innerHTML = '<div class="sh-hello"><h1 class="sh-h1">Hola, ' + first + '!</h1><p class="sh-sub">Tria la matèria · Elige la materia</p></div>' +
+        sel.innerHTML = '<div class="subj-head" style="display:flex;justify-content:space-between;align-items:stretch;gap:12px;flex-wrap:wrap"><div class="sh-hello"><h1 class="sh-h1">Hola, ' + first + '!</h1><p class="sh-sub">Tria la matèria · Elige la materia</p></div>' + homeAvisosPill() + '</div>' +
           '<button type="button" class="subj-card subj-val" onclick="subjSet(\'val\')"><span class="subj-n">Valencià</span><span class="subj-s">Projecte de Reforç Lector</span></button>' +
           (CAS_READY ? '<button type="button" class="subj-card subj-cas" onclick="subjSet(\'cas\')"><span class="subj-n">Castellano</span><span class="subj-s">Proyecto de Refuerzo Lector</span></button>'
             : '<div class="subj-card subj-lock" aria-disabled="true"><span class="subj-badge">' + lock + 'Próximamente</span><span class="subj-n">Castellano</span><span class="subj-s">Proyecto de Refuerzo Lector</span></div>');
@@ -15391,7 +15391,7 @@ function migrarCens_(generarNoves) {
     }
     const reps = getReplies();
     const list = reps.length
-      ? reps.map(r => '<div style="padding:14px;border-radius:14px;background:#2b2844;border:1px solid rgba(255,255,255,.22);margin-top:10px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#c9c3ff">' + r.from + ' · ' + r.date + '</p><p style="margin:0;font-size:16px;line-height:1.45;color:#fff">' + r.text + '</p></div>').join('')
+      ? reps.map(r => '<div style="padding:14px;border-radius:14px;background:#2b2844;border:1px solid rgba(255,255,255,.22);margin-top:10px"><p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#c9c3ff">' + r.from + ' · ' + r.date + '</p>' + (r.ref ? '<p style="margin:0 0 8px;font-size:13px;color:#c9c3ff">Al teu comentari: «' + String(r.ref).split('|').slice(2).join('|') + '»</p>' : '') + '<p style="margin:0;font-size:16px;line-height:1.45;color:#fff">' + r.text + '</p></div>').join('')
       : '<p style="margin:14px 0 0;color:#e4e1f0;font-size:15px">Encara no hi ha respostes del professor.</p>';
     o.innerHTML = '<div style="width:min(580px,100%);max-height:88dvh;overflow:auto;border-radius:22px;background:#15131f;color:#fff;padding:24px;box-sizing:border-box;border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 50px rgba(0,0,0,.6)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0;font-size:22px;font-weight:700">Comunicacions</h4>' +
@@ -15516,6 +15516,13 @@ function migrarCens_(generarNoves) {
     g.style.display = cm.style.display = logged ? '' : 'none';
     if (!logged) closeMenu();
   }
+  window.teacherRepliesHtml = function (c) {
+    const ref = [c.dateFormatted, c.studentName, String(c.message).slice(0, 80)].join('|');
+    const list = (window.teacherRepliesLog || []).filter(r => r.ref === ref);
+    if (!list.length) return '';
+    return '<div style="margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#f1f5f9;border-left:3px solid #2C6E7F">' +
+      list.map(r => '<p style="margin:0 0 4px;font-size:12px;color:#334155"><b>' + esc(r.teacherName || 'Docent') + ' · ' + esc(r.dateFormatted) + ':</b> ' + esc(r.text) + '</p>').join('') + '</div>';
+  };
   window.openTeacherReply = async function (i) {
     const c = studentCommentsLog[i];
     if (!c) return;
@@ -15525,7 +15532,11 @@ function migrarCens_(generarNoves) {
     if (!text || !String(text).trim()) return;
     const ref = [c.dateFormatted, c.studentName, String(c.message).slice(0, 80)].join('|');
     const r = await pushToGoogleAppsScript('reply', { studentUsername: who.username, studentName: c.studentName, ref: ref, text: String(text).trim() });
-    if (r && r.ok) showToast('Resposta enviada a ' + c.studentName + '.');
+    if (r && r.ok) {
+      window.teacherRepliesLog = [{ dateFormatted: new Date().toLocaleString('ca-ES'), teacherName: 'Docent', studentName: c.studentName, studentUsername: who.username, ref: ref, text: String(text).trim() }].concat(window.teacherRepliesLog || []);
+      if (typeof renderTeacherCommentsList === 'function') renderTeacherCommentsList();
+      showToast('Resposta enviada a ' + c.studentName + '.');
+    }
     else showToast("No s'ha pogut enviar la resposta.", true);
   };
   setInterval(syncHdr, 500);

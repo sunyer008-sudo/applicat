@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ca" class="dark">
 <head>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com https://docs.google.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com https://docs.google.com; manifest-src data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1B1530">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Applica'T">
-  <link id="pwa-manifest-link" rel="manifest" href="manifest.webmanifest">
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link id="pwa-manifest-link" rel="manifest" href="">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
   <title>Applica'T · Plataforma del Curs</title>
   <!-- Google Fonts: Newsreader (Editorial Mediterrani), Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -600,6 +600,8 @@ html.dark .act-sub { color: #cfd8e3; }
     .subj-s { font-size: 1rem; font-weight: 700; margin-top: .4rem; opacity: .95; }
     .subj-badge { position: absolute; top: 1rem; right: 1rem; display: inline-flex; align-items: center; gap: .35rem; background: #352B5A; color: var(--b-text); border-radius: 9999px; padding: .3rem .8rem; font-size: .85rem; font-weight: 600; }
     html:not(.dark) .subj-badge { background: #EBDFC4; }
+    .sh-hello { position: relative; }
+    .sh-hello .subj-back { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin-bottom: 0 !important; }
     .subj-back { display: inline-flex; align-items: center; gap: .3rem; background: var(--bg-surface); border: 2px solid var(--border-soft); color: var(--b-text); border-radius: 9999px; padding: .4rem .95rem .4rem .55rem; font-size: .9rem; font-weight: 600; font-family: inherit; margin-bottom: .5rem; cursor: pointer; }
   </style>
   <style id="login-css">
@@ -2692,8 +2694,8 @@ function migrarCens_(generarNoves) {
       <div id="sh-select"></div>
       <div id="sh-top"></div>
       <button type="button" id="home-continue" onclick="homeContinueGo()" class="hidden w-full text-left px-4 py-3 rounded-2xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 text-sm font-extrabold transition-colors"></button>
-      <button type="button" id="home-strip" onclick="document.getElementById('home-agenda-section')?.scrollIntoView({behavior:'smooth',block:'start'})" class="hidden w-full text-left px-4 py-3 rounded-2xl bg-[#C86D51]/10 border border-[#C86D51]/40 text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
-        <span aria-hidden="true">📢</span><span id="home-strip-text" class="min-w-0 flex-1"></span><span aria-hidden="true" class="text-[#C86D51]">↓</span>
+      <button type="button" id="home-strip" onclick="openHomeCalPopup()" class="hidden w-full text-left px-4 py-3 rounded-2xl bg-[#C86D51]/10 border border-[#C86D51]/40 text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2.5">
+        <span aria-hidden="true">📢</span><span id="home-strip-text" class="min-w-0 flex-1"></span><span id="home-strip-cal" class="shrink-0 whitespace-nowrap text-xs font-bold text-[#C86D51]">Consulta calendari <span id="home-strip-chev" aria-hidden="true" class="inline-block transition-transform">▾</span></span>
       </button>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 px-1">
         <div class="hidden sm:block">
@@ -9693,6 +9695,78 @@ function migrarCens_(generarNoves) {
       const hidden = c.classList.toggle('cal-collapsed');
       if (b) b.textContent = hidden ? '📅 Mostra el calendari' : '📅 Amaga el calendari';
     }
+    (function () { const st = document.createElement('style'); st.textContent = 'body.role-student #student-display-name{display:inline !important}' + 'body.role-student #student-badge-btn{background:transparent !important;border:1.5px solid #6b7280 !important;color:#183A4A !important;font-size:15px !important;font-weight:700 !important;padding:8px 14px !important}' + 'html.dark body.role-student #student-badge-btn{color:#fff !important;border-color:rgba(255,255,255,.35) !important;background:rgba(255,255,255,.06) !important}' + 'body.role-student #student-badge-btn i{color:inherit !important}' + '@media (min-width:768px){.ax-cards{display:grid !important;grid-template-columns:1fr 1fr;gap:14px}}' + '.ax-card{flex-wrap:wrap}.ax-card .ax-n{width:100%;align-self:auto;padding-left:62px;margin-top:-6px}' + '.ax-cards > :nth-child(1).ax-card{border-color:#B77DFF !important}.ax-cards > :nth-child(2).ax-card{border-color:#FFC233 !important}.ax-cards > :nth-child(3).ax-card{border-color:#3DDC97 !important}.ax-cards > :nth-child(4).ax-card{border-color:#FF8A6B !important}' + '@media (min-width:768px){body.role-student #student-badge-btn{position:absolute !important;left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important}}'; document.head.appendChild(st); })();
+    function openHomeCalPopup() {
+      const el = document.getElementById('home-agenda-calendar');
+      if (!el || document.getElementById('cal-popup')) return;
+      const ov = document.createElement('div');
+      ov.id = 'cal-popup'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Calendari');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px';
+      const card = document.createElement('div');
+      card.style.cssText = 'position:relative;width:100%;max-width:440px;max-height:90vh;overflow:auto;border-radius:20px;background:var(--bg-surface,#2a1f48)';
+      const x = document.createElement('button');
+      x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Tanca el calendari');
+      x.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:12px;border:2px solid var(--border-soft,rgba(255,255,255,.3));background:var(--bg-surface,#2a1f48);color:inherit;font-weight:800;cursor:pointer';
+      x.onclick = closeHomeCalPopup;
+      const ph = document.createElement('div'); ph.id = 'cal-popup-ph';
+      el.parentNode.insertBefore(ph, el);
+      el.classList.remove('cal-collapsed');
+      card.appendChild(x); card.appendChild(el);
+      if (currentStudent && !isTeacherAuthenticated) { const f = document.createElement('div'); f.innerHTML = ownFormHtml(); card.appendChild(f); }
+      ov.appendChild(card);
+      ov.addEventListener('click', e => { if (e.target === ov) closeHomeCalPopup(); });
+      document.body.appendChild(ov);
+      ownRenderList();
+    }
+    function closeHomeCalPopup() {
+      const ov = document.getElementById('cal-popup'), ph = document.getElementById('cal-popup-ph'), el = document.getElementById('home-agenda-calendar');
+      if (el && ph && ph.parentNode) { el.classList.add('cal-collapsed'); ph.parentNode.replaceChild(el, ph); }
+      if (ov) ov.remove();
+    }
+    function ownKey() { return 'applicat_own_cal::' + (currentStudent ? currentStudent.name : 'anon'); }
+    function ownLoad() { try { return JSON.parse(localStorage.getItem(ownKey()) || '[]'); } catch (e) { return []; } }
+    function ownSave(a) { try { localStorage.setItem(ownKey(), JSON.stringify(a)); } catch (e) {} }
+    function ownMerge() {
+      if (!currentStudent || isTeacherAuthenticated) return;
+      courseAgendaItems = (courseAgendaItems || []).filter(i => !i.own).concat(ownLoad().map(o => Object.assign({}, o, { own: true })));
+    }
+    const _ownRenderAg = renderHomeAgendaSection;
+    renderHomeAgendaSection = function () { try { ownMerge(); } catch (e) {} return _ownRenderAg.apply(this, arguments); };
+    function ownFormHtml() {
+      const today = new Date().toISOString().slice(0, 10);
+      const inp = 'padding:8px 10px;border-radius:10px;border:1.5px solid var(--border-soft,rgba(255,255,255,.3));background:transparent;color:inherit;font-size:14px';
+      return '<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border-soft,rgba(255,255,255,.2))">' +
+        '<h3 style="font-size:15px;font-weight:700;margin:0">Les meues entrades</h3>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="own-cal-date" type="date" value="' + today + '" style="' + inp + '">' +
+        '<input id="own-cal-title" type="text" placeholder="Què vols recordar?" style="' + inp + ';flex:1;min-width:140px">' +
+        '<button type="button" onclick="ownAdd()" style="padding:8px 14px;border-radius:10px;border:2px solid var(--border-soft,rgba(255,255,255,.3));background:transparent;color:inherit;font-weight:700;font-size:14px">Afegeix</button></div>' +
+        '<div id="own-cal-list" style="display:flex;flex-direction:column;gap:6px"></div></div>';
+    }
+    function ownRenderList() {
+      const box = document.getElementById('own-cal-list'); if (!box) return;
+      const a = ownLoad().sort((x, y) => String(x.date).localeCompare(String(y.date)));
+      box.innerHTML = a.length ? a.map(o => '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--border-soft,rgba(255,255,255,.2));font-size:13px"><span style="flex:1"><b>' + String(o.date).split('-').reverse().join('/') + '</b> · ' + String(o.title).replace(/[<>&]/g, '') + '</span><button type="button" onclick="ownDel(this.dataset.id)" data-id="' + o.id + '" style="font-size:12px;font-weight:700;padding:4px 8px;border-radius:9px;border:1.5px solid var(--border-soft,rgba(255,255,255,.3));background:transparent;color:inherit">Esborra</button></div>').join('') : '<p style="font-size:13px;opacity:.8;margin:0">Encara no has afegit res.</p>';
+    }
+    function ownAdd() {
+      const d = (document.getElementById('own-cal-date') || {}).value, t = String((document.getElementById('own-cal-title') || {}).value || '').trim();
+      if (!d || !t) return;
+      const a = ownLoad(); a.push({ id: 'own_' + Date.now(), date: d, title: t, type: 'Personal', group: 'ALL', desc: '' });
+      ownSave(a); document.getElementById('own-cal-title').value = '';
+      ownMerge(); renderHomeAgendaSection(); ownRenderList();
+    }
+    function ownDel(id) {
+      ownSave(ownLoad().filter(x => x.id !== id)); ownMerge(); renderHomeAgendaSection(); ownRenderList();
+    }
+    function homeStripCal() {
+      const c = document.getElementById('home-agenda-calendar'), btn = document.getElementById('home-strip-btn');
+      if (!c) return;
+      const open = c.classList.toggle('cal-collapsed') === false;
+      if (btn) btn.setAttribute('aria-expanded', String(open));
+      const lbl = document.getElementById('home-strip-cal'), chev = document.getElementById('home-strip-chev');
+      if (lbl) lbl.firstChild && (lbl.firstChild.textContent = open ? 'Amaga calendari ' : 'Consulta calendari ');
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+      if (open) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     function uxSync() {
       const teacher = !!(typeof isTeacherAuthenticated !== 'undefined' && isTeacherAuthenticated);
       const student = !!(typeof currentStudent !== 'undefined' && currentStudent) && !teacher;
@@ -9922,13 +9996,14 @@ function migrarCens_(generarNoves) {
       return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + (sw || 2.4) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SH_ICONS[n] + '</svg>';
     }
     const SH_ACTS = [
-      ['act_paraules_arrels', 'Paraules amb arrels', '#FFC233', 'wave', null, 'Famílies, prefixos i sufixos'],
-      ['act_a_la_deriva', 'A la deriva', '#FFC233', 'wave', null, 'Famílies, prefixos i sufixos'],
-      ['act_mural_lector', 'Mural lector', '#FFC233', 'map', null, 'Situacions de lectura i mural'],
-      ['act_camps_lexics', 'Camps lèxics', '#FFC233', 'search', null, 'Paraules per temes'],
-      ['act_entre_lletres', 'Entre lletres', '#3DDC97', 'letters', 'entre_lletres', 'Ordena les lletres'],
-      ['act_fluidesa', 'Domini de la paraula', '#3DDC97', 'clock', null, 'Llig llistes en veu alta'],
-      ['act_microtextos', 'Microtextos', '#B77DFF', 'search', null, 'Textos breus per comprendre']
+      ['act_paraules_arrels', 'Paraules amb arrels', '#B77DFF', 'wave', null, 'Famílies, prefixos i sufixos'],
+      ['act_sil_tonica', 'Síl·laba tònica', '#FFC233', 'wave', null, 'Escolta i toca'],
+      ['act_a_la_deriva', 'A la deriva', '#B77DFF', 'wave', null, 'Famílies, prefixos i sufixos'],
+      ['act_mural_lector', 'Mural lector', '#B77DFF', 'map', null, 'Situacions de lectura i mural'],
+      ['act_camps_lexics', 'Camps lèxics', '#B77DFF', 'search', null, 'Paraules per temes'],
+      ['act_entre_lletres', 'Entre lletres', '#FFC233', 'letters', 'entre_lletres', 'Ordena les lletres'],
+      ['act_fluidesa', 'Domini de la paraula', '#FFC233', 'clock', null, 'Llig llistes en veu alta'],
+      ['act_microtextos', 'Microtextos', '#3DDC97', 'search', null, 'Textos breus per comprendre']
     ];
     let _shSig = '';
     function shLevelLabel(actId) {
@@ -9959,7 +10034,7 @@ function migrarCens_(generarNoves) {
         const lv = shLevelLabel(last[0]);
         h += '<button type="button" class="sh-cont" onclick="homeContinueGo()"><span class="sh-cont-ic">' + shIc('play', 26, '#6A47F0', 2.6) + '</span><span class="sh-cont-tx"><span class="sh-cont-k">Continua</span><span class="sh-cont-t">' + last[1] + (lv ? ' · ' + lv : '') + '</span></span></button>';
       }
-      if (stripTxt) h += '<button type="button" class="sh-strip" onclick="openMyAccount(true)">' + shIc('cal', 22, 'currentColor', 2.4) + '<span class="sh-strip-t">' + stripTxt.replace(/[<>&]/g, '') + '</span></button>';
+      if (stripTxt) h += '<button type="button" class="sh-strip" onclick="openHomeCalPopup()">' + shIc('cal', 22, 'currentColor', 2.4) + '<span class="sh-strip-t">' + stripTxt.replace(/[<>&]/g, '') + '</span></button>';
       top.innerHTML = h;
       let l = '<h2 class="sh-h2">Projecte de Reforç Lector</h2><div class="sh-rows">';
       acts.forEach(r => {
@@ -10049,6 +10124,7 @@ function migrarCens_(generarNoves) {
       const top = document.getElementById('sh-top');
       if (student && top && !top.querySelector('.subj-back')) {
         top.insertAdjacentHTML('afterbegin', '<button type="button" class="subj-back" onclick="subjBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Tornar a selecció de matèria</button>');
+        const _hl = top.querySelector('.sh-hello'), _bk = top.querySelector('.subj-back'); if (_hl && _bk) _hl.appendChild(_bk);
       }
     };
 
@@ -10173,7 +10249,7 @@ function migrarCens_(generarNoves) {
     // --- EIXOS DEL PRL ---
     const AX_DEF = [
       { id: 'veu', verb: 'Paraules i veu', theory: 'Predictors i llenguatge oral', col: '#B77DFF', ico: '<path d="M4 5h16v11H9l-5 4z"/>', acts: ['act_paraules_arrels', 'act_a_la_deriva', 'act_camps_lexics', 'act_mural_lector'] },
-      { id: 'llegir', verb: 'Llegir', theory: 'Descodificació i fluïdesa', col: '#FFC233', ico: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>', acts: ['act_entre_lletres', 'act_fluidesa'] },
+      { id: 'llegir', verb: 'Llegir', theory: 'Descodificació i fluïdesa', col: '#FFC233', ico: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>', acts: ['act_entre_lletres', 'act_fluidesa', 'act_sil_tonica'] },
       { id: 'comprendre', verb: 'Comprendre', theory: 'Comprensió lectora', col: '#3DDC97', ico: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V15h7v-1.1A6 6 0 0012 3z"/>', acts: ['act_microtextos'] },
       { id: 'gaudir', verb: 'Gaudir', theory: 'Biblioteca i hàbit lector', col: '#FF8A6B', ico: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>', acts: [] }
     ];
@@ -11194,6 +11270,187 @@ function migrarCens_(generarNoves) {
     const _arIcon = prlActIcon; prlActIcon = function (id) { return id === 'paraules_arrels' ? '🌳' : _arIcon(id); };
     const _arHide = hideAllTopViews; hideAllTopViews = function () { _arHide.apply(this, arguments); arOnHide(); };
     const _arErrOpen = errtOpen; errtOpen = function (kind) { if (kind === 'ar') { if (!arErrCount()) return; errtRestore(); return arErrOpen(); } return _arErrOpen.apply(this, arguments); };
+    // ===== PRL · PREDICTORS · SÍL·LABA TÒNICA · «ESCOLTA I TOCA» =====
+    // Contingut propi. Estil compartit amb «Paraules amb arrels» (.ar, .ar-hdr, .ar-row, .ar-pill). Tot el codi viu dins d'una funció.
+    (function () {
+    const SIL_W = [
+      { w: 'cantó', s: ['can', 'tó'], t: 1, k: 'aguda', a: 1 },
+      { w: 'cafè', s: ['ca', 'fè'], t: 1, k: 'aguda', a: 1 },
+      { w: 'sofà', s: ['so', 'fà'], t: 1, k: 'aguda', a: 1 },
+      { w: 'pagès', s: ['pa', 'gès'], t: 1, k: 'aguda', a: 1 },
+      { w: 'sabó', s: ['sa', 'bó'], t: 1, k: 'aguda', a: 1 },
+      { w: 'alfil', s: ['al', 'fil'], t: 1, k: 'aguda', a: 0 },
+      { w: 'tiquet', s: ['ti', 'quet'], t: 1, k: 'aguda', a: 0 },
+      { w: 'elit', s: ['e', 'lit'], t: 1, k: 'aguda', a: 0 },
+      { w: 'futbol', s: ['fut', 'bol'], t: 1, k: 'aguda', a: 0 },
+      { w: 'radar', s: ['ra', 'dar'], t: 1, k: 'aguda', a: 0 },
+      { w: 'tèxtil', s: ['tèx', 'til'], t: 0, k: 'plana', a: 1 },
+      { w: 'míssil', s: ['mís', 'sil'], t: 0, k: 'plana', a: 1 },
+      { w: 'rèptil', s: ['rèp', 'til'], t: 0, k: 'plana', a: 1 },
+      { w: 'fàcil', s: ['fà', 'cil'], t: 0, k: 'plana', a: 1 },
+      { w: 'útil', s: ['ú', 'til'], t: 0, k: 'plana', a: 1 },
+      { w: 'taula', s: ['tau', 'la'], t: 0, k: 'plana', a: 0 },
+      { w: 'pluja', s: ['plu', 'ja'], t: 0, k: 'plana', a: 0 },
+      { w: 'cuina', s: ['cui', 'na'], t: 0, k: 'plana', a: 0 },
+      { w: 'porta', s: ['por', 'ta'], t: 0, k: 'plana', a: 0 },
+      { w: 'mare', s: ['ma', 're'], t: 0, k: 'plana', a: 0 },
+      { w: 'cantaràs', s: ['can', 'ta', 'ràs'], t: 2, k: 'aguda', a: 1 },
+      { w: 'menjaràs', s: ['men', 'ja', 'ràs'], t: 2, k: 'aguda', a: 1 },
+      { w: 'sentiràs', s: ['sen', 'ti', 'ràs'], t: 2, k: 'aguda', a: 1 },
+      { w: 'dormiràs', s: ['dor', 'mi', 'ràs'], t: 2, k: 'aguda', a: 1 },
+      { w: 'parlaràs', s: ['par', 'la', 'ràs'], t: 2, k: 'aguda', a: 1 },
+      { w: 'parlaran', s: ['par', 'la', 'ran'], t: 2, k: 'aguda', a: 0 },
+      { w: 'dormiran', s: ['dor', 'mi', 'ran'], t: 2, k: 'aguda', a: 0 },
+      { w: 'cantaran', s: ['can', 'ta', 'ran'], t: 2, k: 'aguda', a: 0 },
+      { w: 'menjaran', s: ['men', 'ja', 'ran'], t: 2, k: 'aguda', a: 0 },
+      { w: 'sentiran', s: ['sen', 'ti', 'ran'], t: 2, k: 'aguda', a: 0 },
+      { w: 'finestra', s: ['fi', 'nes', 'tra'], t: 1, k: 'plana', a: 0 },
+      { w: 'cadira', s: ['ca', 'di', 'ra'], t: 1, k: 'plana', a: 0 },
+      { w: 'medulla', s: ['me', 'dul', 'la'], t: 1, k: 'plana', a: 0 },
+      { w: 'tauleta', s: ['tau', 'le', 'ta'], t: 1, k: 'plana', a: 0 },
+      { w: 'llibreta', s: ['lli', 'bre', 'ta'], t: 1, k: 'plana', a: 0 },
+      { w: 'màquina', s: ['mà', 'qui', 'na'], t: 0, k: 'esdrúixola', a: 1 },
+      { w: 'música', s: ['mú', 'si', 'ca'], t: 0, k: 'esdrúixola', a: 1 },
+      { w: 'càmera', s: ['cà', 'me', 'ra'], t: 0, k: 'esdrúixola', a: 1 },
+      { w: 'pàgina', s: ['pà', 'gi', 'na'], t: 0, k: 'esdrúixola', a: 1 },
+      { w: 'època', s: ['è', 'po', 'ca'], t: 0, k: 'esdrúixola', a: 1 }
+    ];
+    const LV = {
+      1: { n: '★ Amb ajuda', f: w => w.s.length === 2, pista: true },
+      2: { n: '★★ Amb pistes', f: w => w.s.length === 3, pista: false },
+      3: { n: '★★★ Sense ajuda', f: () => true, pista: false }
+    };
+    let S = { v: 'menu' };
+
+    function silCss() {
+      if (document.getElementById('sil-css')) return;
+      const st = document.createElement('style'); st.id = 'sil-css';
+      st.textContent = '.ar .sil-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}' +
+        '.ar .sil-word{display:flex;justify-content:center}' +
+        '.ar .sil-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}' +
+        '.ar .sil-syl{min-width:84px;min-height:64px;padding:0 14px;border-radius:22px;background:var(--a-c1);border:2px solid var(--a-bd);box-shadow:0 5px 0 var(--a-edge);font-size:1.5rem;font-weight:700;color:var(--a-tx)}' +
+        '.ar .sil-syl:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 var(--a-edge)}' +
+        '.ar .sil-syl.ok{background:var(--a-leaf);border-color:var(--a-ok)}' +
+        '.ar .sil-syl.bad{background:#F7C1C1;border-color:var(--a-bad)}' +
+        'html.dark .ar .sil-syl.bad{background:#6B1F1F}' +
+        '.ar .sil-fb{font-size:1.0625rem;line-height:1.5;font-weight:600}' +
+        '.ar .sil-regla{display:flex;flex-direction:column;gap:6px;padding:14px 18px;border-radius:22px;background:var(--a-c1);border:2px solid var(--a-bd);box-shadow:0 5px 0 var(--a-edge)}' +
+        '.ar .sil-next{min-height:56px;border-radius:22px;background:var(--a-acc);color:#1A1530;border:none;box-shadow:0 5px 0 #9A6103;font-weight:800;font-size:1.0625rem;padding:0 20px}';
+      document.head.appendChild(st);
+    }
+    function silHist() { try { return JSON.parse(localStorage.getItem('sil_hist') || '[]'); } catch (e) { return []; } }
+    function silSaveHist(h) { try { localStorage.setItem('sil_hist', JSON.stringify(h.slice(-20))); } catch (e) {} }
+    function silPick(lv) {
+      const arr = SIL_W.filter(LV[lv].f);
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr.slice(0, 8);
+    }
+    function silStart(lv) { S = { v: 'play', lv: lv, q: silPick(lv), i: 0, ok: 0, ans: null, done: false }; }
+    function silSay(w) { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'ca-ES'; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {} }
+    function silKind(q) { return q.k + (q.a ? ' amb accent' : ' sense accent'); }
+    function silResum() {
+      const h = silHist();
+      if (!h.length) return '';
+      return '<p class="ar-muted">Últims resultats: ' + h.slice(-3).reverse().map(x => LV[x.lv].n.split(' ')[0] + ' ' + x.ok + '/' + x.n + ' (' + x.d + ')').join(' · ') + '</p>';
+    }
+    function silDraw() {
+      const r = document.getElementById('sil-main'); if (!r) return;
+      if (S.v === 'observa') {
+        r.innerHTML = '<div class="sil-regla"><b>Aguda</b><span class="ar-muted">La tònica és a l’última síl·laba. Ex.: cantó, cantar.</span></div>' +
+          '<div class="sil-regla"><b>Plana</b><span class="ar-muted">La tònica és a la penúltima. Ex.: taula, fàcil.</span></div>' +
+          '<div class="sil-regla"><b>Esdrúixola</b><span class="ar-muted">La tònica és a l’antepenúltima. Ex.: màquina, música.</span></div>' +
+          '<p class="ar-muted">Sempre que la paraula tinga dues o més síl·labes, escolta-la i toca la que sona més forta.</p>' +
+          '<div class="sil-bar"><button class="ar-pill" data-a="menu" type="button">← Síl·laba tònica</button><button class="ar-pill" data-a="go1" type="button">Comença</button></div>';
+        return;
+      }
+      if (S.v === 'menu') {
+        r.innerHTML = '<p class="ar-muted">Tria un exercici i un nivell.</p>' +
+          '<button class="ar-row" data-a="observa" type="button"><span><b>Observa la regla</b><small>Aguda, plana o esdrúixola</small></span><em>Mira</em></button>' +
+          '<button class="ar-row" data-a="lv" data-v="1" type="button"><span><b>★ Amb ajuda</b><small>Dues síl·labes, amb pista del tipus</small></span><em>Comença</em></button>' +
+          '<button class="ar-row" data-a="lv" data-v="2" type="button"><span><b>★★ Amb pistes</b><small>Tres síl·labes</small></span><em>Comença</em></button>' +
+          '<button class="ar-row" data-a="lv" data-v="3" type="button"><span><b>★★★ Sense ajuda</b><small>Totes les paraules, barrejades</small></span><em>Comença</em></button>' +
+          silResum() +
+          '<div class="sil-bar"><button class="ar-pill" data-a="home" type="button">← Inici</button></div>';
+        return;
+      }
+      if (S.done) {
+        const pct = Math.round(100 * S.ok / S.q.length);
+        r.innerHTML = '<div class="ar-hdr"><h1>Has encertat ' + S.ok + ' de ' + S.q.length + '</h1><p>' + LV[S.lv].n + ' · ' + pct + ' %</p></div>' +
+          '<button class="ar-row" data-a="restart" type="button"><span><b>Torna a començar</b><small>Vuit paraules noves, al mateix nivell</small></span><em>Repeteix</em></button>' +
+          '<div class="sil-bar"><button class="ar-pill" data-a="menu" type="button">← Síl·laba tònica</button><button class="ar-pill" data-a="home" type="button">Inici</button></div>';
+        return;
+      }
+      const q = S.q[S.i], answered = S.ans !== null;
+      const sylBtns = q.s.map(function (s, i) {
+        let c = '';
+        if (answered) { if (i === q.t) c = ' ok'; else if (i === S.ans) c = ' bad'; }
+        return '<button class="sil-syl' + c + '" data-a="tap" data-i="' + i + '" type="button"' + (answered ? ' disabled' : '') + '>' + s + '</button>';
+      }).join('');
+      let fb = '';
+      if (answered) {
+        const correct = S.ans === q.t;
+        fb = '<p class="sil-fb">' + (correct ? 'Correcte.' : 'No era aquesta.') + ' La tònica és «' + q.s[q.t] + '». La paraula és ' + silKind(q) + '.</p>' +
+          '<button class="sil-next" data-a="next" type="button">' + (S.i + 1 < S.q.length ? 'Següent' : 'Veure el resultat') + '</button>';
+      } else if (LV[S.lv].pista) {
+        fb = '<p class="ar-muted">Pista: aquesta paraula és ' + q.k + '. Escolta-la i toca la síl·laba tònica.</p>';
+      } else {
+        fb = '<p class="ar-muted">Escolta i toca la síl·laba que sona més forta.</p>';
+      }
+      r.innerHTML = '<div class="sil-bar"><button class="ar-pill" data-a="menu" type="button">← Síl·laba tònica</button><span class="ar-muted">' + LV[S.lv].n + ' · ' + (S.i + 1) + ' de ' + S.q.length + '</span></div>' +
+        '<div class="sil-word"><button class="ar-pill" data-a="say" type="button">🔊 Escolta la paraula</button></div>' +
+        '<div class="sil-row">' + sylBtns + '</div>' + fb;
+    }
+    function silClick(e) {
+      const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+      const a = b.dataset.a;
+      if (a === 'observa') { S.v = 'observa'; return silDraw(); }
+      if (a === 'go1') { S.v = 'menu'; return silDraw(); }
+      if (a === 'lv') { silStart(Number(b.dataset.v)); return silDraw(); }
+      if (a === 'restart') { silStart(S.lv); return silDraw(); }
+      if (a === 'menu') { S.v = 'menu'; return silDraw(); }
+      if (a === 'say') return silSay(S.q[S.i].w);
+      if (a === 'tap') { S.ans = Number(b.dataset.i); if (S.ans === S.q[S.i].t) S.ok++; return silDraw(); }
+      if (a === 'next') {
+        S.i++; S.ans = null;
+        if (S.i >= S.q.length) {
+          S.done = true;
+          const h = silHist(); h.push({ lv: S.lv, ok: S.ok, n: S.q.length, d: new Date().toLocaleDateString('ca-ES') }); silSaveHist(h);
+        }
+        return silDraw();
+      }
+      if (a === 'home') { silClose(); return showCoursesHome(); }
+    }
+    function silMount() {
+      if (document.getElementById('view-prl-sil')) return;
+      const ref = document.getElementById('view-prl-comprensio'); if (!ref) return;
+      const sec = document.createElement('section');
+      sec.id = 'view-prl-sil'; sec.className = 'hidden animate-fade-in w-full space-y-5';
+      sec.innerHTML = '<div class="act-hdr" style="--acc:#F59E0B;--acc-bg:#F59E0B1F;--acc-line:#F59E0B55;--acc-ico:#F59E0B33"><button type="button" class="act-back" data-a="home">← Inici</button><div class="act-main"><span class="act-ico" aria-hidden="true">🎧</span><div class="act-txt"><h2 class="act-title">Síl·laba tònica</h2><p class="act-sub">Escolta la paraula i troba la síl·laba que sona més forta.</p></div></div></div>' +
+        '<div id="sil-main" class="ar"></div>';
+      ref.insertAdjacentElement('afterend', sec);
+      sec.addEventListener('click', silClick);
+    }
+    function silOpen() {
+      silCss(); silMount(); hideAllTopViews();
+      document.getElementById('view-prl-sil')?.classList.remove('hidden');
+      S = { v: 'menu' }; silDraw(); window.scrollTo({ top: 0 });
+    }
+    function silClose() { document.getElementById('view-prl-sil')?.classList.add('hidden'); }
+    window.silOpen = silOpen;
+    window.silOnHide = silClose;
+
+    try {
+      const hit = { id: 'act_sil_tonica', title: 'Síl·laba tònica', path: 'PRL · Paraules i veu', keywords: 'silaba tonica tonica accent accentuacio fonetica escolta toca', badgeCls: 'bg-amber-500/15 text-amber-900 dark:text-amber-200', open: () => silOpen() };
+      const hi = HOME_ACTIVITIES_INDEX.findIndex(a => a.id === 'act_mural_lector'); HOME_ACTIVITIES_INDEX.splice(hi < 0 ? HOME_ACTIVITIES_INDEX.length : hi, 0, hit);
+    } catch (e) { console.warn('síl·laba tònica', e); }
+    try {
+      const pros = PRL_TAXONOMY.find(a => a.id === 'eix2').subcategories.find(s => s.id === 'prosodia');
+      pros.activities = pros.activities || [];
+      pros.activities.push({ id: 'sil_tonica', badge: 'Pilot', title: 'Síl·laba tònica', desc: 'Escolta i toca: la síl·laba tònica de vuit paraules.', launch: () => silOpen() });
+    } catch (e) { console.warn('síl·laba tònica vocabulari', e); }
+    const _silIcon = prlActIcon; prlActIcon = function (id) { return id === 'sil_tonica' ? '🎧' : _silIcon(id); };
+    const _silHide = hideAllTopViews; hideAllTopViews = function () { _silHide.apply(this, arguments); silOnHide(); };
+    })();
     // --- MÒDUL PRL · EXPRESSIÓ ORAL: "MURAL LECTOR" ---
     const MURAL_SITUATIONS_DATA = [
       { id: 's1', emoji: '📖', title: 'Llegir una novel·la al sofà', correct: 'plaer' },
@@ -14410,7 +14667,7 @@ function migrarCens_(generarNoves) {
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#183A4A"/><text x="256" y="310" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="210" fill="#FAF7F2">L·C</text></svg>`;
         const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
         const appleLink = document.getElementById('pwa-apple-icon');
-        /* icona estàtica: icons/apple-touch-icon.png */
+        if (appleLink) appleLink.href = iconUrl;
 
         const manifestObj = {
           name: "Applica'T · Plataforma del Curs",
@@ -14423,7 +14680,7 @@ function migrarCens_(generarNoves) {
         };
         const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
         const manifestLink = document.getElementById('pwa-manifest-link');
-        /* manifest estàtic: manifest.webmanifest */
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
       } catch (e) {}
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -14535,11 +14792,5 @@ function migrarCens_(generarNoves) {
     });
   </script>
 <!-- Applica'T: còpia de seguretat/restauració local afegida; autenticació remota pendent de reforç al servidor. -->
-<script>
-  // Service worker: permet instal·lar l'app i que s'òbriga sense connexió (només amb https).
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-  }
-</script>
 </body>
 </html>

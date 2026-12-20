@@ -15776,15 +15776,16 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
       renderList(); renderRight();
     });
   }
-  function pushLocal(u, text, off) {
+  function pushLocal(u, text, off, topic, thread) {
     const x = (authorizedStudents || []).find(y => y.username === u);
-    window.msgLog = (window.msgLog || []).concat([{ id: 'l' + Date.now() + (off || 0), ts: Date.now() + (off || 0), dateFormatted: new Date().toLocaleString('ca-ES'), studentUsername: u, studentName: x ? x.name : u, from: 'docent', fromName: 'Docent', text: text }]);
+    window.msgLog = (window.msgLog || []).concat([{ id: 'l' + Date.now() + (off || 0), ts: Date.now() + (off || 0), dateFormatted: new Date().toLocaleString('ca-ES'), studentUsername: u, studentName: x ? x.name : u, from: 'docent', fromName: 'Docent', text: text, topic: topic || '', thread: thread || '' }]);
   }
-  async function sendTo(list, text) {
+  async function sendTo(list, text, topic, thread) {
     let ok = 0;
     for (let i = 0; i < list.length; i++) {
-      const r = await pushToGoogleAppsScript('msg_send', { studentUsername: list[i], text: text });
-      if (r && r.ok) { ok++; pushLocal(list[i], text, i); }
+      const th = thread || (topic ? 'f' + Date.now().toString(36) + i : '');
+      const r = await pushToGoogleAppsScript('msg_send', { studentUsername: list[i], text: text, topic: topic || '', thread: th });
+      if (r && r.ok) { ok++; pushLocal(list[i], text, i, topic || '', th); }
     }
     return ok;
   }
@@ -15800,6 +15801,7 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
         '<select id="tm-add" style="' + fld(P) + ';flex:1 1 180px;width:auto"><option value="">Afegir alumne…</option>' + free.map(x => '<option value="' + esc(x.username) + '">' + esc(x.name) + ' (' + esc(x.group || '') + ')</option>').join('') + '</select>' +
         '<select id="tm-addg" style="' + fld(P) + ';flex:1 1 180px;width:auto"><option value="">Afegir grup…</option>' + groupsList().map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') + '</select></div>' +
+        '<input id="tm-topic" type="text" maxlength="80" placeholder="Tema del fil (obligatori)" style="' + fld(P) + ';margin-bottom:8px">' +
         '<textarea id="tm-body" rows="6" placeholder="Escriu el missatge" style="' + fld(P) + ';resize:vertical"></textarea>' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px"><button id="tm-cancel" type="button" style="padding:9px 14px;border-radius:12px;border:1px solid ' + P.line + ';background:transparent;color:inherit;cursor:pointer;font-size:14px">Cancel·la</button>' +
         '<button id="tm-go" type="button" style="' + pillBtn(P) + '"' + (S.recips.length ? '' : ' disabled') + '>Envia a ' + S.recips.length + (S.recips.length === 1 ? ' alumne' : ' alumnes') + '</button></div>';
@@ -15809,9 +15811,11 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
       box.querySelector('#tm-cancel').onclick = () => { S.mode = 'inbox'; renderRight(); };
       box.querySelector('#tm-go').onclick = async () => {
         const t = String(box.querySelector('#tm-body').value || '').trim();
-        if (!t || !S.recips.length) return;
+        const topic = String(box.querySelector('#tm-topic').value || '').trim();
+        if (!topic && t && S.recips.length) { showToast('Cal posar el tema del fil.', true); return; }
+        if (!t || !topic || !S.recips.length) return;
         const first = S.recips[0];
-        const n = await sendTo(S.recips, t);
+        const n = await sendTo(S.recips, t, topic, '');
         if (n) {
           S.mode = 'inbox'; S.sel = first; S.recips = [];
           const sm = seenMap(); sm[first] = Date.now(); localStorage.setItem('applicat_msgs_seen_docent', JSON.stringify(sm));
@@ -15835,7 +15839,8 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     box.querySelector('#tm-reply-go').onclick = async () => {
       const t = String(box.querySelector('#tm-reply').value || '').trim();
       if (!t) return;
-      const n = await sendTo([S.sel], t);
+      const lm = lastMsg(S.sel);
+      const n = await sendTo([S.sel], t, '', (lm && lm.thread) || '');
       if (n) { renderRight(); renderList(); showToast('Missatge enviat.'); }
       else showToast("No s'ha pogut enviar el missatge.", true);
     };
@@ -15847,29 +15852,71 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
   };
 
   // Alumnat: fil amb el docent dins de Comunicacions
+  function fmtThreads(){
+    const map = {};
+    msgs().forEach(m => { const k = m.thread || ('x' + (m.id || m.ts)); (map[k] = map[k] || []).push(m); });
+    return Object.keys(map).map(k => {
+      const arr = map[k].slice().sort((x, y) => (x.ts || 0) - (y.ts || 0));
+      const withTopic = arr.find(x => x.topic);
+      return { key: k, topic: withTopic ? withTopic.topic : 'Sense tema', msgs: arr, last: arr[arr.length - 1] };
+    }).sort((x, y) => (y.last.ts || 0) - (x.last.ts || 0));
+  }
   function addStudentThread() {
     const o = document.getElementById('ma-comms');
     if (!o || o.style.display !== 'flex' || document.getElementById('msg-thread')) return;
     const card = o.firstElementChild; if (!card) return;
-    const items = msgs();
+    const threads = fmtThreads();
     const sec = document.createElement('div'); sec.id = 'msg-thread';
     sec.style.cssText = 'margin-top:22px;border-top:1px solid rgba(255,255,255,.2);padding-top:16px';
-    sec.innerHTML = '<h5 style="margin:0 0 6px;font-size:14px;font-weight:700;color:#d6d2ec;text-transform:uppercase;letter-spacing:.06em">Missatges del docent</h5>' +
-      '<div style="max-height:40vh;overflow:auto">' + (items.map(m => bubble(m, m.from === 'alumne')).join('') || '<p style="margin:8px 0;color:#c9c3ff;font-size:14px">Encara no hi ha missatges.</p>') + '</div>' +
-      '<textarea id="msg-thread-in" rows="2" placeholder="Respon al docent" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#1f1d2e;color:#fff;box-sizing:border-box;font-size:14px"></textarea>' +
-      '<button id="msg-thread-send" type="button" style="margin-top:8px;width:100%;padding:12px;border-radius:12px;background:#7C5CFF;color:#fff;font-weight:700;border:0;cursor:pointer">Envia la resposta</button>';
+    const inp = 'width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#1f1d2e;color:#fff;box-sizing:border-box;font-size:14px';
+    const btn = 'margin-top:8px;width:100%;padding:12px;border-radius:12px;background:#7C5CFF;color:#fff;font-weight:700;border:0;cursor:pointer';
+    const body = threads.map(t => {
+      const pend = t.last.from === 'docent'
+        ? '<span style="display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#C86D51;color:#fff;font-size:12px;font-weight:700">Cal contestar</span>'
+        : '<span style="margin-left:6px;font-size:12px;color:#c9c3ff">Esperant el docent</span>';
+      return '<div style="margin-top:14px;padding:12px;border-radius:14px;background:#2b2844;border:1px solid rgba(255,255,255,.18)">' +
+        '<p style="margin:0 0 8px;font-size:15px;font-weight:700">' + esc(t.topic) + pend + '</p>' +
+        '<div style="max-height:30vh;overflow:auto">' + t.msgs.map(m => bubble(m, m.from === 'alumne')).join('') + '</div>' +
+        '<textarea data-tin="' + esc(t.key) + '" rows="2" placeholder="Respon dins d\'aquest fil" style="' + inp + ';margin-top:8px"></textarea>' +
+        '<button data-tsend="' + esc(t.key) + '" type="button" style="' + btn + '">Envia la resposta</button></div>';
+    }).join('');
+    sec.innerHTML = '<h5 style="margin:0 0 6px;font-size:14px;font-weight:700;color:#d6d2ec;text-transform:uppercase;letter-spacing:.06em">Fils amb el docent</h5>' +
+      (body || '<p style="margin:8px 0;color:#c9c3ff;font-size:14px">Encara no hi ha fils.</p>');
     card.appendChild(sec);
-    sec.querySelector('#msg-thread-send').onclick = async () => {
-      const t = String(sec.querySelector('#msg-thread-in').value || '').trim();
-      if (!t) return;
-      const r = await pushToGoogleAppsScript('msg_reply', { text: t });
-      if (r && r.ok) {
-        window.msgLog = (window.msgLog || []).concat([{ id: 'l' + Date.now(), ts: Date.now(), dateFormatted: new Date().toLocaleString('ca-ES'), studentUsername: (currentStudent && currentStudent.username) || '', from: 'alumne', fromName: (currentStudent && currentStudent.name) || 'Alumne', text: t }]);
-        sec.remove(); addStudentThread();
-        showToast('Resposta enviada.');
-      } else showToast("No s'ha pogut enviar la resposta.", true);
+    const rerender = () => { sec.remove(); addStudentThread(); };
+    const send = async (topic, text, thread) => {
+      const r = await pushToGoogleAppsScript('msg_reply', { text: text, topic: topic || '', thread: thread || '' });
+      if (!(r && r.ok)) return false;
+      window.msgLog = (window.msgLog || []).concat([{ id: 'l' + Date.now(), ts: Date.now(), dateFormatted: new Date().toLocaleString('ca-ES'), studentUsername: (currentStudent && currentStudent.username) || '', studentName: (currentStudent && currentStudent.name) || '', from: 'alumne', fromName: (currentStudent && currentStudent.name) || '', text: text, topic: topic || '', thread: thread || '' }]);
+      return true;
     };
+    sec.addEventListener('click', async (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tsend) {
+        const key = b.dataset.tsend;
+        const ta = [...sec.querySelectorAll('textarea[data-tin]')].find(x => x.dataset.tin === key);
+        const t = String((ta && ta.value) || '').trim(); if (!t) return;
+        if (await send('', t, key)) { showToast('Resposta enviada.'); rerender(); } else showToast("No s'ha pogut enviar la resposta.", true);
+      }
+    });
   }
+  // Els comentaris de l'alumnat són fils amb tema (com la bústia): el tema és el del selector del formulari
+  window.submitModalComment = async function () {
+    const topic = (document.getElementById('comment-topic-select') || {}).value || 'Consulta';
+    const textEl = document.getElementById('comment-textarea');
+    const message = String((textEl && textEl.value) || '').trim();
+    const errEl = document.getElementById('comment-modal-error');
+    const okEl = document.getElementById('comment-modal-success');
+    if (!message) { if (errEl) errEl.classList.remove('hidden'); return; }
+    if (errEl) errEl.classList.add('hidden');
+    const thread = 'f' + Date.now().toString(36);
+    const r = await pushToGoogleAppsScript('msg_reply', { text: message, topic: topic, thread: thread });
+    if (!(r && r.ok)) { showToast("No s'ha pogut enviar el comentari.", true); return; }
+    window.msgLog = (window.msgLog || []).concat([{ id: 'l' + Date.now(), ts: Date.now(), dateFormatted: new Date().toLocaleString('ca-ES'), studentUsername: (currentStudent && currentStudent.username) || '', studentName: (currentStudent && currentStudent.name) || '', from: 'alumne', fromName: (currentStudent && currentStudent.name) || '', text: message, topic: topic, thread: thread }]);
+    if (textEl) textEl.value = '';
+    if (okEl) okEl.classList.remove('hidden');
+    setTimeout(() => { closeCommentModal(); }, 1100);
+  };
   setInterval(addStudentThread, 400);
 })();
 </script>
@@ -15885,6 +15932,14 @@ body.role-teacher #view-courses-home > div.md\:items-end { display: none !import
 body.role-teacher #view-courses-home > #sh-courses-grid.thm-open { display: grid !important; }
 body:not(.role-teacher) #thm-mods { display: none !important; }
 body.role-teacher #teacher-results-header-btn { display: none !important; }
+/* Comentaris: ara són fils a la bústia; la pestanya «Comentaris» del docent desapareix */
+body.role-teacher #teacher-subtab-comments { display: none !important; }
+/* Bústia del docent en mòbil: la llista a dalt i la conversa a sota, sense que la finestra la talle */
+@media (max-width: 640px) {
+  #tmsg-modal > div > div:nth-child(2) { flex-direction: column !important; flex-wrap: nowrap !important; }
+  #tmsg-modal > div > div:nth-child(2) > div:first-child { flex: 0 0 40% !important; width: 100% !important; max-width: 100% !important; border-right: 0 !important; border-bottom: 1px solid rgba(127,127,127,.3) !important; }
+  #tmsg-modal #tm-right { flex: 1 1 auto !important; width: 100% !important; min-height: 0 !important; }
+}
 /* Previsualització d'alumne: sense «Resultats / Excel»; missatges i rodeta a la dreta */
 body.thm-preview #teacher-results-header-btn { display: none !important; }
 body.thm-preview #student-badge-btn, body.thm-preview #cmt-break { order: 1; }

@@ -9624,9 +9624,14 @@ function migrarCens_(generarNoves) {
       const parts = [];
       if (nn) parts.push(nn + (nn === 1 ? ' avís' : ' avisos'));
       if (next) parts.push('Pròxim: ' + next.title + ' (' + String(next.date).split('-').reverse().join('/') + ')');
+      // Els avisos només es mostren a la selecció de matèria; dins d'una matèria l'alumne els consulta al seu panell
+      // Detecta si l'alumne és dins d'una matèria (botó «Tornar a selecció de matèria» visible)
+      const dins = [...document.querySelectorAll('button')].some(b => /Tornar a selecci/.test(b.textContent) && b.getClientRects().length > 0);
       el.classList.toggle('hidden', !parts.length);
+      el.style.setProperty('display', (!parts.length || dins) ? 'none' : '', 'important');
       tx.textContent = parts.join(' · ');
     }
+    setInterval(() => { try { homeStripRender(); } catch (e) {} }, 500); // manté la franja d'avisos amagada dins de les matèries
     const _hsAg = renderHomeAgendaSection;
     renderHomeAgendaSection = function () { const r = _hsAg.apply(this, arguments); try { homeStripRender(); } catch (e) {} return r; };
     const _hsNo = renderHomeTeacherNotices;
@@ -15513,23 +15518,17 @@ function migrarCens_(generarNoves) {
     const w = cm.getBoundingClientRect().width || 64;
     const sv = g.querySelector('svg'); if (sv) { g.style.position = 'relative'; sv.style.position = 'absolute'; sv.style.left = '50%'; sv.style.top = '50%'; sv.style.transform = 'translate(-50%,-50%)'; sv.style.margin = '0'; sv.style.display = 'block'; }
     g.style.padding = '0';
-    if (mobile && bd && title) {
-      const tr = title.getBoundingClientRect();
-      const rowTop = Math.round(tr.top + tr.height / 2 - 20);
-      const setP = (el, k, v) => el.style.setProperty(k, v, 'important');
-      bd.dataset.mob = '1';
-      const gearLeft = innerWidth - 40 - 8;
-      const envLeft = gearLeft - w - 8;
-      const bw = bd.getBoundingClientRect().width || 110;
-      const wantX = Math.round(tr.right + 10);
-      const badgeX = Math.min(wantX, envLeft - bw - 8);
-      const showTitle = badgeX >= wantX;
-      title.style.display = showTitle ? '' : 'none';
-      setP(bd, 'position', 'fixed'); setP(bd, 'left', Math.max(8, badgeX) + 'px'); setP(bd, 'top', rowTop + 'px');
-      setP(bd, 'right', 'auto'); setP(bd, 'transform', 'none'); setP(bd, 'margin', '0'); setP(bd, 'z-index', '60');
-      setP(g, 'position', 'fixed'); setP(g, 'left', gearLeft + 'px'); setP(g, 'top', rowTop + 'px'); setP(g, 'z-index', '60');
-      cm.style.left = envLeft + 'px'; cm.style.top = rowTop + 'px';
-    } else {
+    if (mobile && bd) {
+      // Mòbil de l'alumne: la barra inferior la posa el CSS (sense mesurar ni recol·locar cada 150 ms)
+      ['position','left','top','right','transform','margin','z-index'].forEach(k => bd.style.removeProperty(k));
+      delete bd.dataset.mob;
+      ['position','left','top','z-index'].forEach(k => g.style.removeProperty(k));
+      g.style.position = 'relative';
+      cm.style.removeProperty('left'); cm.style.removeProperty('top');
+      if (title) title.style.display = '';
+      return;
+    }
+    {
       if (title) title.style.display = '';
       if (bd && bd.dataset.mob) {
         ['position','left','top','right','transform','margin','z-index'].forEach(k => bd.style.removeProperty(k));
@@ -15622,6 +15621,15 @@ body.role-teacher #th-gear { flex: 0 0 auto; width: 40px; height: 40px; display:
 body.role-teacher #teacher-results-header-btn { margin-left: 0; }
 @media (max-width: 640px) {
   body.role-teacher #th-panel-label, body.role-teacher #teacher-results-header-btn span { display: none !important; }
+  /* Alumnat en mòbil: el text «Panell docent» no es mostra i la fila de la dreta (bústia i rodeta) manté la posició */
+  body.role-student #th-panel-label { display: none !important; }
+  /* Barra inferior de l'alumne: panell de l'alumne a l'esquerra, bústia a la dreta */
+  body.role-student { padding-bottom: 88px !important; }
+  body.role-student #student-badge-btn, body.role-student #ma-hdr-comm { position: fixed !important; top: auto !important; bottom: 14px !important; z-index: 61 !important; transform: none !important; margin: 0 !important; }
+  body.role-student #student-badge-btn { left: 12px !important; right: auto !important; }
+  body.role-student #ma-hdr-comm { right: 12px !important; left: auto !important; }
+  body.role-student #header-home-controls > div:nth-child(2) { flex: 0 0 auto !important; }
+  body.role-student #header-home-controls > div:first-child { min-width: 0; }
   body.role-teacher #main-app-header #header-home-controls > div:first-child div[onclick="openTeacherPanel()"] { padding: 0 !important; width: 40px !important; }
 }
 </style>
@@ -15884,6 +15892,8 @@ body.thm-preview #ma-hdr-comm { order: 2; margin-left: auto; }
 body.thm-preview #ma-hdr-gear { order: 3; }
 /* Avisos ja visibles a les matèries i al panell: es lleva la franja sota «Continua» */
 #home-strip { display: none !important; }
+/* Dins d'una matèria (hi ha el botó de tornar) la franja d'avisos no es mostra */
+body:has(.subj-back) #home-strip { display: none !important; }
 /* Bústia de missatges: blava i més ampla */
 #ma-hdr-comm { background: #2563EB !important; color: #fff !important; border-color: #3B82F6 !important; min-width: 116px !important; width: auto !important; padding-left: 16px !important; padding-right: 16px !important; }
 #ma-hdr-comm:hover { background: #1D4ED8 !important; }

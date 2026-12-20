@@ -17131,6 +17131,245 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   };
   setInterval(render, 800);
 })();
+    // ===== PRL · EIX 1 · VOCABULARI: «EL CARNET DEL NOM» =====
+    // Contingut propi. Estil compartit amb «Paraules amb arrels» (.ar, .ar-hdr, .ar-row, .ar-go…). Tot el codi viu dins d'una funció.
+    (function () {
+    const BLOCK = 'PRL · El carnet del nom';
+    // [paraula, article, concret (c) o abstracte (a), comptable (1/0), individual (i) / col·lectiu (c), gènere, nombre, de què és el conjunt]
+    const N = [
+      ['taronja','la','c',1,'i','f','s'],['cadira','la','c',1,'i','f','s'],['gos','el','c',1,'i','m','s'],['got','el','c',1,'i','m','s'],['moneda','la','c',1,'i','f','s'],['ovella','l’','c',1,'i','f','s'],
+      ['arbre','l’','c',1,'i','m','s'],['llibre','el','c',1,'i','m','s'],['finestra','la','c',1,'i','f','s'],['camió','el','c',1,'i','m','s'],['dent','la','c',1,'i','f','s'],['senyal','el','c',1,'i','m','s'],
+      ['sabates','les','c',1,'i','f','p'],['gots','els','c',1,'i','m','p'],['ponts','els','c',1,'i','m','p'],['flors','les','c',1,'i','f','p'],['dents','les','c',1,'i','f','p'],
+      ['ramat','el','c',1,'c','m','s','ovelles o cabres'],['eixam','l’','c',1,'c','m','s','abelles'],['arbreda','l’','c',1,'c','f','s','arbres'],['equip','l’','c',1,'c','m','s','jugadors o companys'],['orquestra','l’','c',1,'c','f','s','músics'],
+      ['família','la','c',1,'c','f','s','parents'],['flota','la','c',1,'c','f','s','vaixells'],['constel·lació','la','c',1,'c','f','s','estrelles'],['arxipèlag','l’','c',1,'c','m','s','illes'],['ramats','els','c',1,'c','m','p','ovelles o cabres'],['equips','els','c',1,'c','m','p','jugadors o companys'],
+      ['aigua','l’','c',0,'','f','s'],['arena','l’','c',0,'','f','s'],['farina','la','c',0,'','f','s'],['oli','l’','c',0,'','m','s'],['sucre','el','c',0,'','m','s'],['arròs','l’','c',0,'','m','s'],['fum','el','c',0,'','m','s'],['sang','la','c',0,'','f','s'],['neu','la','c',0,'','f','s'],['suor','la','c',0,'','f','s'],
+      ['paciència','la','a',0,'','f','s'],['felicitat','la','a',0,'','f','s'],['avorriment','l’','a',0,'','m','s'],['valentia','la','a',0,'','f','s'],['tristesa','la','a',0,'','f','s'],['intel·ligència','la','a',0,'','f','s'],
+      ['idea','la','a',1,'i','f','s'],['dubte','el','a',1,'i','m','s'],['desig','el','a',1,'i','m','s'],['secret','el','a',1,'i','m','s'],['problema','el','a',1,'i','m','s'],['deute','el','a',1,'i','m','s'],['costum','el','a',1,'i','m','s'],['dubtes','els','a',1,'i','m','p'],['idees','les','a',1,'i','f','p']
+    ].map(x => ({ w: x[0], art: x[1], con: x[2] === 'c' ? 'con' : 'abs', cpt: x[3] ? 'cpt' : 'inc', ind: x[4] === 'i' ? 'ind' : x[4] === 'c' ? 'col' : null, g: x[5], n: x[6], de: x[7], com: 'com' }));
+    const P = [['Xàtiva','una ciutat'],['Vicent','una persona'],['Montgó','una muntanya'],['Xúquer','un riu'],['Empar','una persona'],['Europa','un continent'],['Morella','un poble'],['Júlia','una persona']].map(x => ({ w: x[0], art: '', com: 'pro', de: x[1] }));
+    const ALL = N.concat(P), BY = Object.fromEntries(ALL.map(x => [x.w, x]));
+    const T = {
+      com: ['Comú', 'Val per a qualsevol persona, cosa o lloc de la mateixa classe.', 'xiqueta, ciutat, riu'],
+      pro: ['Propi', 'És el nom d’una persona, un animal o un lloc en particular. Va amb majúscula.', 'Empar, Xàtiva, Xúquer'],
+      ind: ['Individual', 'En singular, parla d’un sol element.', 'ovella, músic, arbre'],
+      col: ['Col·lectiu', 'En singular, parla d’un conjunt d’elements.', 'ramat, orquestra, arbreda'],
+      con: ['Concret', 'Es pot veure, tocar, sentir, olorar o tastar.', 'taronja, cadira, fum'],
+      abs: ['Abstracte', 'És una idea, una qualitat o un sentiment.', 'amistat, paciència, por'],
+      cpt: ['Comptable', 'Es pot comptar: un, dos, tres…', 'moneda, got, camió'],
+      inc: ['Incomptable', 'No es compta per unitats, es mesura: molta, poca, un got de…', 'aigua, arena, farina'],
+      m: ['Masculí'], f: ['Femení'], s: ['Singular'], p: ['Plural']
+    };
+    const DIM = {
+      com: { q: 'Comú o propi?', o: ['com', 'pro'], h: 'És el nom particular d’algú o d’un lloc?' },
+      con: { q: 'Concret o abstracte?', o: ['con', 'abs'], h: 'Ho pots percebre amb els sentits?' },
+      cpt: { q: 'Comptable o incomptable?', o: ['cpt', 'inc'], h: 'Prova-ho: «un…, dos…, tres…». Sona bé?' },
+      ind: { q: 'Individual o col·lectiu?', o: ['ind', 'col'], h: 'En singular, és un element o un grup?' },
+      g: { q: 'Masculí o femení?', o: ['m', 'f'], h: 'Posa-hi davant «el meu» o «la meua».' },
+      n: { q: 'Singular o plural?', o: ['s', 'p'], h: 'És un o més d’un?' }
+    };
+    const PAR = [['com', 'pro'], ['con', 'abs'], ['cpt', 'inc'], ['ind', 'col']];
+    // Textos: els noms van entre claus; amb * els que són col·lectius o abstractes
+    const TX = [
+      ['La {xiqueta} guarda una {taronja} en la {motxilla}. El seu {germà} espera davant de la {porta} amb el {gos}.', 'El {forner} trau el {pa} del {forn}. Una {dona} compra tres {barres} i un {pastís}.'],
+      ['{Empar} viu a {Morella}, una {ciutat} amb {muralla}. A l’{hivern}, la {neu} cobrix les {teulades} i el {fred} entra per les {finestres}.', 'El {Xúquer} travessa molts {pobles} abans d’arribar al {mar}. Els {llauradors} usen l’{aigua} per a regar l’{arròs}, i a l’{estiu} els {camps} són verds.'],
+      ['La {banda*} de {Xàtiva} va tocar amb molta {il·lusió*}. El {públic*}, emocionat, va oblidar el {cansament*} i la {tristesa*}. En acabar, la {família*} de {Vicent} va sentir {orgull*}.', 'El {pastor} estimava el {ramat*} i el cuidava amb {paciència*}. De sobte, la {por*} el va despertar: un {llop} rondava prop de les {ovelles}. Amb {valentia*}, va encendre una {foguera}. Després, un {equip*} de {veïns} li va oferir {ajuda*}.']
+    ];
+    const BL = [
+      { id: 'cla', t: 'Classifica', d: 'De quin tipus és cada nom?', l: ['Dos opcions, amb la definició', 'Dos opcions, sense definició', 'Troba el nom entre quatre paraules'] },
+      { id: 'car', t: 'Ompli el carnet', d: 'Tots els tipus d’un mateix nom', l: ['Tres noms, amb una pregunta d’ajuda', 'Quatre noms, també gènere i nombre', 'Cinc noms difícils, sense pistes'] },
+      { id: 'cac', t: 'Caça noms', d: 'Troba els noms dins d’un text', l: ['Saps quants noms hi ha', 'Amb una pista, però sense saber quants n’hi ha', 'Només els col·lectius i els abstractes'] }
+    ];
+    const NIV = ['★ Amb ajuda', '★★ Amb pistes', '★★★ Sense ajuda'];
+    const E_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    let S = { v: 'home' }, open = null, mem = { p: {} };
+    const root = () => document.getElementById('cn-main');
+    const errs = () => (prefLoad('cnerr') || {}).it || [];
+    function mark(w, d, ok) { // Test d'errades: es guarda «paraula|tipus» fins que s'encerta
+      if (d === 'g' || d === 'n') return;
+      const k = w + '|' + d, a = errs().filter(x => x !== k); if (!ok) a.push(k);
+      prefSave('cnerr', { it: a.slice(-120) });
+    }
+    // ---------- PREGUNTES ----------
+    const full = x => x.art ? x.art + (x.art === 'l’' ? '' : ' ') + x.w : x.w;
+    const has = (d, v) => ALL.filter(x => x[d] === v);
+    function why(x, v) {
+      if (v === 'pro') return '«' + x.w + '» és el nom de ' + x.de + '.';
+      if (v === 'col') return '«' + x.w + '» parla d’un conjunt: ' + x.de + '.';
+      return T[v][1];
+    }
+    function mk(lv) {
+      let q = [], used = {};
+      const take = (d, v) => { const c = shuf(has(d, v)).find(x => !used[x.w]) || shuf(has(d, v))[0]; used[c.w] = 1; return c; };
+      if (lv === 2) return shuf(['pro', 'com', 'col', 'ind', 'abs', 'con', 'inc', 'cpt']).map(v => {
+        const i = PAR.findIndex(p => p.includes(v)), d = PAR[i][0], alt = PAR[i].find(z => z !== v), x = take(d, v);
+        return { k: 'tria', d: d, v: v, w: x.w, o: shuf([x.w].concat(shuf(has(d, alt)).slice(0, 3).map(y => y.w))) };
+      });
+      PAR.forEach(p => { const vs = lv ? [p[0], p[1], p[Math.random() * 2 | 0]] : p; shuf(vs).forEach(v => q.push({ k: 'dos', d: p[0], v: v, w: take(p[0], v).w, def: !lv })); });
+      return lv ? shuf(q).slice(0, 10) : q;
+    }
+    function mkCar(lv) {
+      const r = (f, n) => shuf(N.filter(f)).slice(0, n), hard = ['deute', 'costum', 'senyal', 'suor', 'dent', 'dents', 'problema', 'sang'];
+      const l = lv === 0 ? [].concat(r(x => x.ind === 'ind' && x.con === 'con' && x.n === 's', 1), r(x => x.ind === 'col', 1), shuf(r(x => x.cpt === 'inc', 1).concat(shuf(P).slice(0, 1))).slice(0, 1))
+        : lv === 1 ? [].concat(r(x => x.ind === 'col', 1), r(x => x.cpt === 'inc' && x.con === 'con', 1), r(x => x.con === 'abs', 1), r(x => x.n === 'p', 1))
+        : [].concat(r(x => hard.includes(x.w), 2), r(x => x.ind === 'col', 1), r(x => x.con === 'abs' && !hard.includes(x.w), 1), shuf(P).slice(0, 1));
+      return shuf(l).map(x => ({ k: 'car', w: x.w }));
+    }
+    function mkCac(lv) {
+      const t = TX[lv][Math.random() * TX[lv].length | 0], tk = [];
+      t.split(/(\{[^}]+\})/).forEach(p => {
+        if (p[0] === '{') { const st = p.includes('*'); tk.push({ t: p.replace(/[{}*]/g, ''), n: lv === 2 ? st : true, w: 1 }); return; }
+        (p.match(/[\p{L}·]+’?|[^\p{L}]+/gu) || []).forEach(z => tk.push(/\p{L}/u.test(z) ? { t: z, w: 1 } : { t: z }));
+      });
+      return [{ k: 'cac', tk: tk, sel: {} }];
+    }
+    // Files que toquen en el carnet: un nom propi no es classifica més, i només els comptables són individuals o col·lectius
+    function rows(a, lv) {
+      const r = ['com'];
+      if (a.com === 'com') { r.push('con', 'cpt'); if (a.cpt === 'cpt') r.push('ind'); if (lv) r.push('g', 'n'); }
+      return r;
+    }
+    function start(b, lv) { S = { v: 'play', b: b, lv: lv, i: 0, ok: 0, tot: 0, r: null, a: {}, q: b === 'cla' ? mk(lv) : b === 'car' ? mkCar(lv) : mkCac(lv) }; }
+    function test() {
+      const q = shuf(errs().filter(k => BY[k.split('|')[0]])).slice(0, 10).map(k => { const z = k.split('|'); return { k: 'dos', d: z[1], v: BY[z[0]][z[1]], w: z[0], def: true }; }).filter(x => x.v);
+      S = q.length ? { v: 'play', b: 'cla', test: true, lv: 0, i: 0, ok: 0, tot: 0, r: null, a: {}, q: q } : { v: 'home' };
+    }
+    // ---------- PANTALLES ----------
+    const back = (t, v) => '<div class="ar-bar"><button type="button" class="ar-pill" data-a="' + v + '">← ' + t + '</button></div>';
+    const fb = (ok, t, p) => '<div class="ar-fb ' + (ok ? 'ar-ok' : 'ar-ko') + '" role="status"><b>' + t + '</b>' + p + '</div>';
+    const nxt = () => '<button type="button" class="ar-go" id="cn-nx" data-a="next">' + (S.i + 1 < S.q.length ? 'Següent' : 'Mira el resultat') + '</button>';
+    const V = {
+      home() {
+        const ne = errs().length;
+        return '<button type="button" class="ar-row" data-a="mira"><span><b>Obri i mira</b><small>Els huit tipus de noms, amb exemples</small></span><em>Mira</em></button>' +
+          BL.map((b, i) => { const n = [0, 1, 2].filter(k => (b.id + k) in mem.p).length; return '<button type="button" class="ar-row" data-a="bloc" data-v="' + b.id + '"><span><b>' + (i + 1) + '. ' + b.t + '</b><small>' + b.d + '</small></span><em>' + (n ? n + '/3 nivells' : 'Comença') + '</em></button>'; }).join('') +
+          (ne ? '<button type="button" class="ar-sec" data-a="test">Test d’errades · ' + ne + (ne === 1 ? ' errada' : ' errades') + '</button>' : '');
+      },
+      mira() {
+        return back('El carnet del nom', 'home') + '<div class="ar-hdr"><h1>Tipus de noms</h1><p>Toca cada solapa per a obrir-la.</p></div>' +
+          PAR.map(p => '<div class="cn-par">' + p.map(v => '<button type="button" class="ar-row" data-a="sol" data-v="' + v + '" aria-expanded="' + (open === v) + '"><span><b>' + T[v][0] + '</b>' + (open === v ? '<span class="cn-def">' + T[v][1] + '</span><small>Exemples: ' + T[v][2] + '</small>' : '') + '</span><em aria-hidden="true">' + (open === v ? '−' : '+') + '</em></button>').join('') + '</div>').join('') +
+          '<div class="ar-rule"><p><b>Un nom té més d’un tipus alhora.</b></p><p>«Ramat» és comú, concret, comptable i col·lectiu.</p><p class="ar-muted">Els noms propis no es classifiquen més. I només mirem si és individual o col·lectiu quan el nom es pot comptar.</p></div>' +
+          '<button type="button" class="ar-go" data-a="bloc" data-v="cla">Comença a practicar</button>';
+      },
+      bloc() {
+        const b = BL.find(x => x.id === S.b);
+        return back('El carnet del nom', 'home') + '<div class="ar-hdr"><h1>' + b.t + '</h1><p>' + b.d + '</p></div><h2 style="font-size:1.25rem">Tria el nivell</h2>' +
+          NIV.map((n, i) => { const z = mem.p[b.id + i]; return '<button type="button" class="ar-row" data-a="go" data-v="' + i + '"><span><b>' + n + '</b><small>' + b.l[i] + '</small></span><em>' + (z == null ? 'Comença' : 'Millor: ' + z + ' %') + '</em></button>'; }).join('');
+      },
+      play() {
+        const q = S.q[S.i], x = BY[q.w];
+        const top = '<div class="ar-bar"><button type="button" class="ar-x" data-a="bloc" data-v="' + S.b + '" aria-label="Ix de l’exercici">' + X + '</button><div class="ar-prog"><i style="width:' + Math.round(100 * (S.i + (S.r ? 1 : 0)) / S.q.length) + '%"></i></div><span class="ar-muted">' + (S.i + 1) + ' de ' + S.q.length + '</span></div>';
+        if (q.k === 'dos') {
+          const D = DIM[q.d];
+          return top + '<p class="ar-q">' + D.q + '</p><div class="ar-word">' + E_(full(x)) + '</div><div class="ar-col">' +
+            D.o.map(v => '<button type="button" class="ar-row' + (S.r ? (v === q.v ? ' ar-good' : v === S.r.v ? ' ar-no' : '') : '') + '" data-a="dos" data-v="' + v + '"' + (S.r ? ' disabled' : '') + '><span><b>' + T[v][0] + '</b>' + (q.def ? '<small>' + T[v][1] + '</small>' : '') + '</span></button>').join('') + '</div>' +
+            (S.r ? fb(S.r.ok, S.r.ok ? 'Correcte!' : 'És ' + T[q.v][0].toLowerCase() + '.', '<p>' + E_(why(x, q.v)) + '</p>') + nxt() : '');
+        }
+        if (q.k === 'tria') return top + '<p class="ar-q">Quin d’estos noms és ' + T[q.v][0].toLowerCase() + '?</p><div class="ar-col">' +
+          q.o.map(w => '<button type="button" class="ar-row' + (S.r ? (w === q.w ? ' ar-good' : w === S.r.v ? ' ar-no' : '') : '') + '" data-a="tria" data-v="' + E_(w) + '"' + (S.r ? ' disabled' : '') + '><span><b>' + E_(q.v === 'pro' || q.v === 'com' ? w.toUpperCase() : w) + '</b></span></button>').join('') + '</div>' +
+          (S.r ? fb(S.r.ok, S.r.ok ? 'Correcte!' : 'Era «' + E_(q.w) + '».', '<p>' + E_(why(x, q.v)) + '</p>') + nxt() : '');
+        if (q.k === 'car') {
+          const vis = S.r ? S.r.rows : rows(S.a, S.lv), tot = vis.every(d => S.a[d]);
+          return top + '<div class="cn-card"><div class="cn-cap"><small>Carnet del nom</small><b>' + E_(S.lv === 2 ? q.w.toUpperCase() : S.lv === 0 ? full(x) : q.w) + '</b></div>' +
+            vis.map(d => { const D = DIM[d], good = x[d];
+              return '<div class="cn-fila" role="group" aria-label="' + D.q + '"><div class="cn-fh"><span>' + D.q + '</span>' + (S.lv === 1 && !S.r ? '<button type="button" class="ar-lnk" data-a="pista" data-v="' + d + '" aria-expanded="' + (S.h === d) + '">Pista</button>' : '') + '</div>' +
+                (!S.r && (S.lv === 0 || (S.lv === 1 && S.h === d)) ? '<p class="ar-muted">' + D.h + '</p>' : '') +
+                '<div class="cn-dos">' + D.o.map(v => '<button type="button" class="cn-op' + (S.r ? (v === good ? ' ok' : S.a[d] === v ? ' ko' : '') : S.a[d] === v ? ' on' : '') + '" data-a="pos" data-d="' + d + '" data-v="' + v + '" aria-pressed="' + (S.a[d] === v) + '"' + (S.r ? ' disabled' : '') + '>' + (S.r && v === good ? '✓ ' : S.r && S.a[d] === v ? '✗ ' : '') + T[v][0] + '</button>').join('') + '</div></div>'; }).join('') + '</div>' +
+            (S.r ? fb(S.r.ok, S.r.ok ? 'Carnet complet!' : S.r.n + ' de ' + S.r.t + ' caselles bé', '<p>' + E_(x.com === 'pro' ? why(x, 'pro') + ' Els noms propis no es classifiquen més.' : x.ind === 'col' ? why(x, 'col') : x.cpt === 'inc' ? 'Com que no es pot comptar, no mirem si és individual o col·lectiu.' : 'Es diu «' + full(x) + '».') + '</p>') + nxt()
+              : tot ? '<button type="button" class="ar-go" data-a="carok">Comprova</button>' : '<p class="ar-muted ar-ctr">Completa totes les caselles.</p>');
+        }
+        const tn = q.tk.filter(t => t.n).length, sn = Object.keys(q.sel).length;
+        return top + '<p class="ar-q">' + (S.lv === 2 ? 'Toca només els noms col·lectius i els abstractes' : 'Toca tots els noms del text') + '</p>' +
+          (S.r ? '' : '<p class="ar-muted">' + (S.lv === 0 ? 'N’hi ha ' + tn + '. En portes ' + sn + '.' : S.lv === 1 ? 'Pista: davant d’un nom sol anar «el», «la», «un» o «una». Els noms propis també compten. En portes ' + sn + '.' : 'En portes ' + sn + '.') + '</p>') +
+          '<div class="ar-txt cn-txt"><p>' + q.tk.map((t, i) => t.w ? (/’$/.test(t.t) ? '<span style="white-space:nowrap">' : '') + '<button type="button" data-a="tok" data-v="' + i + '" aria-pressed="' + !!q.sel[i] + '" class="' + (S.r ? (t.n ? (q.sel[i] ? 'ok' : 'falta') : q.sel[i] ? 'ko' : '') : q.sel[i] ? 'on' : '') + '"' + (S.r ? ' disabled' : '') + '>' + E_(t.t) + '</button>' + (i && /’$/.test(q.tk[i - 1].t) ? '</span>' : '') : E_(t.t)).join('') + '</p></div>' +
+          (S.r ? '<p class="ar-muted">Verd: encertat. Ratlles: te’l has deixat. Roig i ratllat: no calia tocar-lo.</p>' + fb(S.r.ok, S.r.ok ? 'Els has trobat tots!' : 'N’has trobat ' + S.r.hit + ' de ' + tn, '<p>' + (S.r.bad ? 'Has tocat ' + S.r.bad + (S.r.bad === 1 ? ' paraula que no tocava. Resta un punt.' : ' paraules que no tocaven. Cada una resta un punt.') : 'No has tocat cap paraula de més.') + '</p>') + nxt()
+            : sn ? '<button type="button" class="ar-go" data-a="cacok">Comprova</button>' : '');
+      },
+      fi() {
+        const p = Math.round(100 * S.ok / S.tot), b = BL.find(x => x.id === S.b);
+        return '<div class="ar-hdr"><h1>' + S.ok + ' de ' + S.tot + '</h1><p>' + (S.test ? 'Test d’errades · sense nota' : b.t + ' · ' + NIV[S.lv]) + ' · ' + p + ' %</p></div>' +
+          (S.test ? (errs().length ? '<button type="button" class="ar-go" data-a="test">Repassa les que queden</button>' : fb(true, 'Cap errada pendent!', '<p>Les has encertades totes.</p>'))
+            : (S.lv < 2 && p >= 70 ? '<button type="button" class="ar-go" data-a="go" data-v="' + (S.lv + 1) + '">Passa a ' + NIV[S.lv + 1] + '</button>' : '') +
+              '<button type="button" class="ar-sec" data-a="go" data-v="' + S.lv + '">Torna-ho a fer</button>') +
+          '<button type="button" class="ar-sec" data-a="home">El carnet del nom</button>';
+      }
+    };
+    function draw(keep) {
+      const r = root(); if (!r) return;
+      const sub = S.v !== 'home'; document.getElementById('view-prl-carnet').classList.toggle('ar-sub', sub);
+      r.innerHTML = V[S.v](); if (!keep) window.scrollTo({ top: 0 });
+      if (S.r) { const n = document.getElementById('cn-nx'); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); } }
+    }
+    function fi() {
+      S.v = 'fi'; S.r = null; if (S.test) return;
+      const k = S.b + S.lv, p = Math.round(100 * S.ok / S.tot);
+      mem.p[k] = Math.max(mem.p[k] || 0, p); prefSave('cn', mem);
+      try { recordStudentActivity(BLOCK, BL.find(x => x.id === S.b).t + ' | ' + NIV[S.lv], S.ok, S.tot); } catch (e) { console.warn('carnet', e); }
+    }
+    function click(e) {
+      const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+      const a = b.dataset.a, v = b.dataset.v, q = S.q && S.q[S.i];
+      const refoc = s => { const n = root().querySelector(s); if (n) n.focus({ preventScroll: true }); };
+      if (a === 'home') { S = { v: 'home' }; return draw(); }
+      if (a === 'mira') { S = { v: 'mira' }; open = null; return draw(); }
+      if (a === 'sol') { open = open === v ? null : v; draw(true); return refoc('[data-a=sol][data-v=' + v + ']'); }
+      if (a === 'bloc') { S = { v: 'bloc', b: v }; return draw(); }
+      if (a === 'go') { start(S.b, Number(v)); return draw(); }
+      if (a === 'test') { test(); return draw(); }
+      if (a === 'dos' || a === 'tria') { const ok = a === 'dos' ? v === q.v : v === q.w; S.tot++; if (ok) S.ok++; mark(q.w, q.d, ok); S.r = { ok: ok, v: v }; return draw(true); }
+      if (a === 'pista') { S.h = S.h === v ? null : v; draw(true); return refoc('[data-a=pista][data-v=' + v + ']'); }
+      if (a === 'pos') {
+        const d = b.dataset.d; S.a[d] = v; const r = rows(S.a, S.lv); Object.keys(S.a).forEach(k => { if (!r.includes(k)) delete S.a[k]; });
+        draw(true); return refoc('[data-a=pos][data-d=' + d + '][data-v=' + v + ']');
+      }
+      if (a === 'carok') {
+        const x = BY[q.w], rr = rows(x, S.lv), n = rr.filter(d => S.a[d] === x[d]).length;
+        rr.forEach(d => mark(q.w, d, S.a[d] === x[d])); S.ok += n; S.tot += rr.length; S.r = { ok: n === rr.length, n: n, t: rr.length, rows: rr }; return draw(true);
+      }
+      if (a === 'tok') { if (q.sel[v]) delete q.sel[v]; else q.sel[v] = 1; draw(true); return refoc('[data-a=tok][data-v="' + v + '"]'); }
+      if (a === 'cacok') {
+        const tn = q.tk.filter(t => t.n).length, k = Object.keys(q.sel), hit = k.filter(i => q.tk[i].n).length, bad = k.length - hit;
+        S.ok += Math.max(0, hit - bad); S.tot += tn; S.r = { ok: hit === tn && !bad, hit: hit, bad: bad }; return draw(true);
+      }
+      if (a === 'next') { S.i++; S.r = null; S.a = {}; S.h = null; if (S.i >= S.q.length) fi(); return draw(); }
+    }
+    function mount() {
+      if (document.getElementById('view-prl-carnet')) return;
+      const ref = document.getElementById('view-prl-comprensio'); if (!ref) return;
+      const st = document.createElement('style');
+      st.textContent = '#view-prl-carnet.ar-sub > .act-hdr{display:none!important}#view-prl-carnet.ar-sub > .ar{margin-top:0!important}' +
+        '.ar .cn-par{display:grid;gap:10px;padding-bottom:4px}.ar .cn-def{display:block;margin:6px 0 2px;font-size:1.0625rem}.ar .cn-par em{font-size:1.5rem;line-height:1}' +
+        '.ar .cn-card{background:var(--a-c1);border:2px solid var(--a-bd);border-radius:26px;box-shadow:0 5px 0 var(--a-edge);overflow:hidden}' +
+        '.ar .cn-cap{background:var(--a-acc);color:#1A1530;padding:12px 18px}.ar .cn-cap small{display:block;font-size:.875rem;font-weight:600}.ar .cn-cap b{font-size:1.75rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}' +
+        '.ar .cn-fila{padding:10px 16px 12px}.ar .cn-fila + .cn-fila{border-top:1px solid var(--a-bd)}.ar .cn-fh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;font-weight:600}' +
+        '.ar .cn-fila .ar-muted{margin-bottom:4px}.ar .cn-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}' +
+        '.ar .cn-op{min-height:48px;border-radius:16px;border:2px solid var(--a-bd);background:var(--a-c2);font-weight:600;font-size:1rem;padding:4px 6px}.ar .cn-op.on{background:#6A47F0;border-color:#6A47F0;color:#fff}.ar .cn-op:disabled{cursor:default}.ar .cn-op.ok{background:#CFF3D3;border-color:#2B7A3D;color:#12401F}.ar .cn-op.ko{background:#FBD0CC;border-color:#B42318;color:#6B120B}' +
+        '.ar .cn-txt{line-height:2.3;font-size:1.1875rem}.ar .cn-txt button{display:inline;border:0;background:none;padding:6px 2px;border-radius:9px;line-height:1.3}.ar .cn-txt button.on{background:#6A47F0;color:#fff}.ar .cn-txt button:disabled{cursor:default}.ar .cn-txt button.ok{background:#CFF3D3;color:#12401F;font-weight:700}.ar .cn-txt button.ko{background:#FBD0CC;color:#6B120B;text-decoration:line-through}.ar .cn-txt button.falta{outline:2px dashed var(--a-acc);outline-offset:-1px;font-weight:700}';
+      document.head.appendChild(st);
+      const sec = document.createElement('section');
+      sec.id = 'view-prl-carnet'; sec.className = 'hidden animate-fade-in w-full space-y-5';
+      sec.innerHTML = '<div class="act-hdr" style="--acc:#F59E0B;--acc-bg:#F59E0B1F;--acc-line:#F59E0B55;--acc-ico:#F59E0B33"><button type="button" class="act-back" onclick="openPrlSubcategory(\'eix1\',\'vocabulari\')">← Vocabulari</button><div class="act-main"><span class="act-ico" aria-hidden="true">🪪</span><div class="act-txt"><h2 class="act-title">El carnet del nom</h2><p class="act-sub">Descobreix de quins tipus és cada nom.</p></div></div></div><div id="cn-main" class="ar"></div>';
+      ref.insertAdjacentElement('afterend', sec);
+      sec.querySelector('#cn-main').addEventListener('click', click);
+    }
+    function open_(t) {
+      mount(); hideAllTopViews(); document.getElementById('view-prl-carnet')?.classList.remove('hidden');
+      mem = { p: (prefLoad('cn') || {}).p || {} }; S = { v: 'home' }; if (t) test(); draw();
+    }
+    window.cnOpen = () => open_(false);
+    try {
+      const vocab = PRL_TAXONOMY.find(a => a.id === 'eix1').subcategories.find(s => s.id === 'vocabulari');
+      const vi = vocab.activities.findIndex(a => a.id === 'a_la_deriva');
+      vocab.activities.splice(vi < 0 ? vocab.activities.length : vi, 0, { id: 'carnet_nom', badge: 'Pilot', title: 'El carnet del nom', desc: 'Tipus de noms, gènere i nombre, en tres nivells.', launch: () => cnOpen() });
+      const hi = HOME_ACTIVITIES_INDEX.findIndex(a => a.id === 'act_a_la_deriva');
+      HOME_ACTIVITIES_INDEX.splice(hi < 0 ? HOME_ACTIVITIES_INDEX.length : hi, 0, { id: 'act_carnet_nom', title: 'El carnet del nom', path: 'PRL · Eix 1 · Vocabulari', keywords: 'carnet nom noms substantiu substantius comu propi individual collectiu col·lectiu concret abstracte comptable incomptable genere nombre morfologia', badgeCls: 'bg-amber-500/15 text-amber-900 dark:text-amber-200', open: () => cnOpen() });
+      ERRT_ACTIVITIES.push({ k: 'cn', c: 'prl', t: 'El carnet del nom', d: 'Tipus de noms', n: () => errs().length });
+    } catch (e) { console.warn('carnet del nom', e); }
+    const _ic = prlActIcon; prlActIcon = function (id) { return id === 'carnet_nom' ? '🪪' : _ic(id); };
+    const _hd = hideAllTopViews; hideAllTopViews = function () { _hd.apply(this, arguments); document.getElementById('view-prl-carnet')?.classList.add('hidden'); };
+    const _eo = errtOpen; errtOpen = function (k) { if (k === 'cn') { if (!errs().length) return; errtRestore(); return open_(true); } return _eo.apply(this, arguments); };
+    })();
 </script>
 </body>
 </html>

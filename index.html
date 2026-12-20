@@ -6137,6 +6137,8 @@ function migrarCens_(generarNoves) {
         if (disp) disp.textContent = 'Docent (Mode exploració)';
         document.getElementById('teacher-auth-gate')?.classList.add('hidden');
         document.getElementById('teacher-panel-content')?.classList.remove('hidden');
+        document.getElementById('teacher-panel-modal')?.classList.add('hidden');
+        const tpm = document.getElementById('teacher-panel-modal'); if (tpm) tpm.style.display = 'none';
         await flushOutbox();
         await syncFromGoogleAppsScript(false);
         refreshTeacherPanelData();
@@ -15802,6 +15804,156 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     };
   }
   setInterval(addStudentThread, 400);
+})();
+</script>
+<style id="thm-css">
+body.role-teacher #view-courses-home > #sh-select,
+body.role-teacher #view-courses-home > #sh-top,
+body.role-teacher #view-courses-home > #sh-list,
+body.role-teacher #view-courses-home > #home-continue,
+body.role-teacher #view-courses-home > #home-strip,
+body.role-teacher #view-courses-home #home-activity-search-wrapper,
+body.role-teacher #view-courses-home > #sh-courses-grid { display: none !important; }
+body.role-teacher #view-courses-home > #sh-courses-grid.thm-open { display: grid !important; }
+body:not(.role-teacher) #thm-mods { display: none !important; }
+#thm-mods { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { #thm-mods { grid-template-columns: 1fr 1fr; } }
+#thm-mods .thm-card { border-radius: 20px; padding: 18px; border: 1px solid rgba(127,127,127,.3); background: var(--bg-surface, #fff); color: inherit; min-height: 150px; display: flex; flex-direction: column; gap: 10px; }
+#thm-mods .thm-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+#thm-mods .thm-big { font-size: 30px; font-weight: 800; line-height: 1; }
+#thm-mods .thm-mut { font-size: 12px; opacity: .7; }
+#thm-mods .thm-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px solid rgba(127,127,127,.2); }
+#thm-mods .thm-btn { align-self: flex-start; padding: 8px 14px; border-radius: 12px; background: #2C6E7F; color: #fff; font-weight: 700; font-size: 13px; border: 0; cursor: pointer; }
+#thm-mods .thm-wide { grid-column: 1 / -1; }
+#thm-mods .thm-bar { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; min-height: 0; padding: 12px 16px; }
+#thm-mods .thm-chips { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#thm-mods .thm-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(44,110,127,.15); }
+#thm-mods details.thm-task { border-top: 1px solid rgba(127,127,127,.2); padding: 8px 0; }
+#thm-mods details.thm-task summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; font-size: 14px; list-style: none; }
+#thm-mods .thm-sub { margin-top: 8px; padding-left: 10px; border-left: 2px solid rgba(44,110,127,.4); }
+#thm-mods .thm-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font-size: 14px; }
+#thm-mods .thm-small { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: transparent; border: 1px solid rgba(127,127,127,.4); color: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+</style>
+<script id="thm-js">
+(function () {
+  const seen = () => { try { return JSON.parse(localStorage.getItem('applicat_msgs_seen_docent') || '{}'); } catch (e) { return {}; } };
+  const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const res = () => studentResultsLog || [];
+  const roster = () => authorizedStudents || [];
+  const pct = (n) => Math.round(n) + '%';
+  let picked = null;
+  function unreadTotal() {
+    const s = seen();
+    return (window.msgLog || []).filter(m => m.from === 'alumne' && m.ts > (s[m.studentUsername] || 0)).length;
+  }
+  // Assignació = activitat + grup. Una activitat assignada a diversos grups apareix una vegada amb tots els grups.
+  function taskList() {
+    const map = {};
+    res().forEach(r => {
+      const k = r.blockName || r.detail || '(sense nom)';
+      const g = r.studentGroup || '(sense grup)';
+      map[k] = map[k] || { name: k, groups: {} };
+      map[k].groups[g] = map[k].groups[g] || {};
+      const o = map[k].groups[g][r.studentName] = map[k].groups[g][r.studentName] || { n: 0, sum: 0 };
+      o.n++; o.sum += Number(r.percentage) || 0;
+    });
+    return Object.values(map).map(t => {
+      const gs = Object.keys(t.groups).sort().map(g => {
+        const members = roster().filter(x => x.group === g).map(x => x.name);
+        const done = Object.keys(t.groups[g]).length;
+        return { g: g, members: members, done: done, total: Math.max(members.length, done), per: t.groups[g] };
+      });
+      return { name: t.name, gs: gs };
+    }).sort((x, y) => x.name.localeCompare(y.name));
+  }
+  function groupSummary() {
+    const groups = [...new Set(roster().map(x => x.group || '').filter(Boolean))].sort();
+    return groups.map(g => {
+      const names = roster().filter(x => x.group === g).map(x => x.name);
+      const rs = res().filter(r => r.studentGroup === g);
+      const withAny = new Set(rs.map(r => r.studentName)).size;
+      const avg = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : 0;
+      return { g: g, total: names.length, withAny: withAny, avg: avg, rs: rs };
+    });
+  }
+  function ensure() {
+    const home = document.getElementById('view-courses-home');
+    if (!home) return null;
+    let m = document.getElementById('thm-mods');
+    if (!m) { m = document.createElement('div'); m.id = 'thm-mods'; home.insertBefore(m, home.firstChild); }
+    return m;
+  }
+  // Calendari (#home-agenda-section): per a docent es mou just sota les tasques; per a l'alumnat es torna al lloc original.
+  function placeAgenda(teacher) {
+    const ag = document.getElementById('home-agenda-section');
+    if (!ag) return;
+    if (!ag.dataset.thmOrig) {
+      ag.dataset.thmOrig = '1';
+      ag.__thmParent = ag.parentNode; ag.__thmNext = ag.nextSibling;
+    }
+    const slot = document.getElementById('thm-cal-slot');
+    if (teacher && slot && ag.parentNode !== slot) slot.appendChild(ag);
+    if (!teacher && ag.parentNode && ag.parentNode.id === 'thm-cal-slot' && ag.__thmParent) {
+      ag.__thmParent.insertBefore(ag, ag.__thmNext && ag.__thmNext.parentNode === ag.__thmParent ? ag.__thmNext : null);
+    }
+  }
+  let sig = '';
+  function render() {
+    const teacher = document.body.classList.contains('role-teacher');
+    if (!teacher) { placeAgenda(false); return; }
+    const m = ensure(); if (!m) return;
+    const tl = taskList(), gsum = groupSummary(), u = unreadTotal(), nAv = (teacherNoticeItems || []).length;
+    const s = [u, tl.length, res().length, roster().length, nAv, picked || ''].join('|');
+    if (s === sig && m.childElementCount) { placeAgenda(true); return; }
+    sig = s;
+    const ss = document.getElementById('thm-search-in');
+    const q = ss ? ss.value : '';
+    const tasksHtml = tl.length ? tl.map(t => {
+      const chips = t.gs.map(x => '<span class="thm-chip">' + esc(x.g) + ' · ' + x.done + '/' + x.total + '</span>').join('');
+      const det = t.gs.map(x => '<div class="thm-sub"><b>' + esc(x.g) + '</b>' +
+        (x.members.length ? x.members.map(nm => { const o = x.per[nm]; return '<div class="thm-row"><span>' + esc(nm) + '</span><span class="thm-mut">' + (o ? (o.n + (o.n === 1 ? ' intent · ' : ' intents · ') + pct(o.sum / o.n)) : '<i>no començada</i>') + '</span></div>'; }).join('') : '<div class="thm-mut">Sense alumnes al cens</div>') + '</div>').join('');
+      return '<details class="thm-task"><summary><span>' + esc(t.name) + '</span><span class="thm-chips">' + chips + '</span></summary>' + det + '</details>';
+    }).join('') : '<p class="thm-mut">Encara no hi ha tasques amb resultats.</p>';
+    const gHtml = gsum.length ? gsum.map(x => '<div class="thm-row"><span><b>' + esc(x.g) + '</b></span><span class="thm-mut">' + x.withAny + '/' + x.total + ' alumnes han començat · mitjana ' + pct(x.avg) + '</span></div>').join('') : '<p class="thm-mut">Encara no hi ha cens de grups.</p>';
+    m.innerHTML =
+      '<div class="thm-card"><h3>Bústia</h3><div class="thm-big">' + u + '</div><div class="thm-mut">missatges sense llegir dels alumnes</div>' +
+        '<button type="button" class="thm-btn" id="thm-msgs">Obre la bústia</button></div>' +
+      '<div class="thm-card thm-wide"><h3>Tasques assignades <span class="thm-mut">per activitat i grup</span></h3>' + tasksHtml + '</div>' +
+      '<div class="thm-card"><h3>Resum per grup</h3>' + gHtml + '</div>' +
+      '<div class="thm-card"><h3>Cerca d\'alumne</h3><input id="thm-search-in" type="search" placeholder="Escriu el nom" value="' + esc(q) + '" class="thm-input">' +
+        '<div id="thm-search-out"></div></div>' +
+      '<div id="thm-cal-slot" class="thm-wide"></div>' +
+      '<div class="thm-card thm-bar"><span class="thm-mut">Matèries, eixos i activitats</span>' +
+        '<button type="button" class="thm-small" id="thm-subj">Obre les matèries</button></div>';
+    placeAgenda(true);
+    m.querySelector('#thm-msgs').onclick = () => { if (typeof openTeacherMsgs === 'function') openTeacherMsgs(); };
+    m.querySelector('#thm-subj').onclick = () => {
+      const g = document.getElementById('sh-courses-grid'); if (!g) return;
+      g.classList.toggle('thm-open');
+      if (g.classList.contains('thm-open')) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const inp = m.querySelector('#thm-search-in');
+    const out = m.querySelector('#thm-search-out');
+    const drawSearch = () => {
+      const qq = norm(inp.value);
+      if (!qq) { out.innerHTML = '<p class="thm-mut">Escriu almenys una lletra del nom.</p>'; return; }
+      const hits = roster().filter(x => norm(x.name).includes(qq)).slice(0, 6);
+      if (!hits.length) { out.innerHTML = '<p class="thm-mut">Cap alumne coincideix.</p>'; return; }
+      out.innerHTML = hits.map(x => '<button type="button" class="thm-small" data-st="' + esc(x.name) + '">' + esc(x.name) + ' · ' + esc(x.group || '') + '</button> ').join('') +
+        (picked ? '<div class="thm-sub">' + studentDetail(picked) + '</div>' : '');
+      out.querySelectorAll('button[data-st]').forEach(b => b.onclick = () => { picked = b.dataset.st; drawSearch(); });
+    };
+    inp.oninput = () => { picked = null; drawSearch(); };
+    if (q) drawSearch();
+  }
+  function studentDetail(name) {
+    const rs = res().filter(r => r.studentName === name);
+    if (!rs.length) return '<b>' + esc(name) + '</b>: encara no té resultats.';
+    const by = {};
+    rs.forEach(r => { const k = r.blockName || r.detail; by[k] = by[k] || { n: 0, sum: 0 }; by[k].n++; by[k].sum += Number(r.percentage) || 0; });
+    return '<b>' + esc(name) + '</b>' + Object.keys(by).map(k => '<div class="thm-row"><span>' + esc(k) + '</span><span class="thm-mut">' + by[k].n + ' intents · ' + pct(by[k].sum / by[k].n) + '</span></div>').join('');
+  }
+  setInterval(render, 800);
 })();
 </script>
 </body>

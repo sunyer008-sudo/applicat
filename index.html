@@ -15850,7 +15850,12 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
 #thm-mods .thm-mini-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12px; }
 #thm-mods .thm-mini-g b { font-size: 10px; opacity: .6; font-weight: 700; }
 #thm-mods .thm-mini-g span { padding: 4px 0; border-radius: 6px; }
-#thm-mods .thm-mini-g span.has { background: rgba(139,92,246,.35); font-weight: 700; }
+#thm-mods .thm-mini-g span.thm-day-btn { cursor: pointer; }
+#thm-mods .thm-mini-g span.thm-day-btn:hover { outline: 2px solid #C9B3FF; }
+body.role-teacher button[onclick="openTeacherAgendaShortcut()"],
+body.role-teacher #thm-mods button[data-thm-tog="cal"],
+body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !important; color: #5B2FC4 !important; border: 1px solid #D5C2FF !important; font-weight: 700; }
+#thm-mods .thm-mini-g span.has { background: rgba(139,92,246,.2); font-weight: 700; }
 #thm-mods .thm-mini-g span.today { outline: 2px solid #6A47F0; }
 #thm-mods .thm-grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 #thm-mods .thm-big { border-radius: 18px; padding: 16px; background: rgba(127,127,127,.08); min-width: 0; }
@@ -15975,7 +15980,7 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
     for (let i = 0; i < start; i++) cells += '<span></span>';
     for (let dd = 1; dd <= days; dd++) {
       const key = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
-      cells += '<span class="' + (ev[key] ? 'has' : '') + (dd === d.getDate() ? ' today' : '') + '"' + (ev[key] ? ' style="background:' + ev[key] + '55;font-weight:700"' : '') + '>' + dd + '</span>';
+      cells += '<span class="thm-day-btn' + (ev[key] ? ' has' : '') + (dd === d.getDate() ? ' today' : '') + '" data-thm-day="' + key + '"' + (ev[key] ? ' style="background:' + ev[key] + '33;font-weight:700"' : '') + '>' + dd + '</span>';
     }
     return '<div class="thm-mini"><div class="thm-mini-h">' + d.toLocaleString('ca', { month: 'long', year: 'numeric' }) + '</div><div class="thm-mini-g">' +
       ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'].map(x => '<b>' + x + '</b>').join('') + cells + '</div></div>';
@@ -16199,6 +16204,64 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
       (back ? '<button type="button" class="thm-small" data-thm-act="back">← Tornar</button>' : '<span></span>') +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (extra || '') + '<button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>';
   }
+  // ---- Diàleg de dia: afegir tasca, examen, entrega o avís ----
+  const THM_TYPES = [['Activitat', 'Tasca / activitat', '#B77DFF'], ['Prova', 'Examen / prova', '#FFC233'], ['Entrega', 'Entrega', '#3DDC97'], ['Avís', 'Avís', '#FF8A6B']];
+  function thmDayOpen(date, typ) {
+    let ov = document.getElementById('thm-day-ov');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'thm-day-ov';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9700;background:rgba(10,6,20,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+      ov.innerHTML = '<div id="thm-day-box" style="background:#1E1838;color:#f5f3ff;border-radius:18px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px"></div>';
+      ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
+      document.body.appendChild(ov);
+    }
+    const box = ov.firstElementChild;
+    const items = (typeof courseAgendaItems !== 'undefined' ? courseAgendaItems : []).filter(x => x && x.date === date);
+    const pretty = new Date(date + 'T12:00:00').toLocaleDateString('ca', { weekday: 'long', day: 'numeric', month: 'long' });
+    const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML) || '<option value="ALL">Tots els grups</option>';
+    const list = items.length
+      ? items.map(x => '<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + '</span></div>').join('')
+      : '<p style="opacity:.7;font-size:13px;margin:6px 0 0">Cap activitat aquest dia.</p>';
+    let form = '';
+    if (typ) {
+      const t = THM_TYPES.find(x => x[0] === typ) || THM_TYPES[0];
+      form = '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)"><b style="font-size:14px">Nou: ' + t[1] + '</b>' +
+        '<input id="thm-day-title" placeholder="Títol breu" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' +
+        '<select id="thm-day-group" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' + grpOpts + '</select>' +
+        '<textarea id="thm-day-desc" placeholder="Descripció (opcional)" rows="2" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:13px"></textarea>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" data-thm-dact="cancel" class="thm-small">Cancel·la</button><button type="button" data-thm-dact="save" data-thm-type="' + esc(t[0]) + '" data-thm-date="' + date + '" class="thm-small thm-on">Desa</button></div></div>';
+    }
+    const btns = THM_TYPES.map(x => '<button type="button" data-thm-dact="new" data-thm-type="' + x[0] + '" data-thm-date="' + date + '" style="padding:8px 10px;border-radius:10px;border:0;background:' + x[2] + '33;color:#fff;font-weight:700;font-size:12px;cursor:pointer">+ ' + x[1] + '</button>').join('');
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px;text-transform:capitalize">' + esc(pretty) + '</b><button type="button" class="thm-small" data-thm-dact="close">Tanca</button></div>' +
+      '<div style="margin-top:8px">' + list + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">' + btns + '</div>' + form;
+    ov.style.display = 'flex';
+  }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  document.addEventListener('click', function (e) {
+    const day = e.target.closest && e.target.closest('[data-thm-day]');
+    if (day) { e.preventDefault(); thmDayOpen(day.dataset.thmDay); return; }
+    const a = e.target.closest && e.target.closest('#thm-day-ov [data-thm-dact]');
+    if (!a) return;
+    const act = a.dataset.thmDact;
+    if (act === 'close' || act === 'cancel') { document.getElementById('thm-day-ov').style.display = 'none'; return; }
+    if (act === 'new') { thmDayOpen(a.dataset.thmDate, a.dataset.thmType); return; }
+    if (act === 'save') {
+      const title = (document.getElementById('thm-day-title').value || '').trim();
+      if (!title) { document.getElementById('thm-day-title').focus(); return; }
+      // Reutilitza el desament del calendari existent (camps ocults de l'agenda).
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      set('agenda-new-date', a.dataset.thmDate);
+      set('agenda-new-type', a.dataset.thmType);
+      set('agenda-new-title', title);
+      set('agenda-new-group', document.getElementById('thm-day-group').value);
+      set('agenda-new-desc', (document.getElementById('thm-day-desc').value || '').trim());
+      addTeacherAgendaItem();
+      document.getElementById('thm-day-ov').style.display = 'none';
+      sig = ''; render();
+    }
+  }, true);
+
   function thmShow(html, back) {
     const o = thmOverlay();
     thmBackFn = back || null;
@@ -16211,7 +16274,9 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
     const rows = [];
     t.gs.forEach(g => {
       const seen = new Set();
-      g.members.forEach(nm => { seen.add(nm); rows.push({ nm: nm, g: g.g, o: g.per[nm] }); });
+      g.members.forEach(nm => { seen.add(nm); rows.push({ nm: nm, g: g.g, o: g.per[nm] });
+
+ });
       Object.keys(g.per).forEach(nm => { if (!seen.has(nm)) rows.push({ nm: nm, g: g.g, o: g.per[nm] }); });
     });
     rows.sort((x, y) => x.g.localeCompare(y.g) || x.nm.localeCompare(y.nm));
@@ -16298,15 +16363,12 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
       });
       return root;
     };
-    if (typeof openTeacherAgendaShortcut === 'function') {
-      const _sh = openTeacherAgendaShortcut;
-      openTeacherAgendaShortcut = function () {
-        window.__tpKeepTab = true;
-        const cov = document.getElementById('thm-cal-ov'); if (cov) cov.style.display = 'none';
-        thmOpen = thmOpen.filter(x => x !== 'cal');
-        return _sh.apply(this, arguments);
-      };
-    }
+    // «Gestiona agenda» ja no obri el panell: obri el calendari i el diàleg del dia d'avui.
+    openTeacherAgendaShortcut = function () {
+      if (thmOpen.indexOf('cal') < 0) thmOpen = thmOpen.concat('cal');
+      sig = ''; render();
+      const d = new Date(); thmDayOpen(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+    };
     if (typeof openTeacherPanel === 'function') {
       const _openTP = openTeacherPanel;
       openTeacherPanel = function () {

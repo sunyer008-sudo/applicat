@@ -6789,11 +6789,11 @@ function migrarCens_(generarNoves) {
     async function addStudentToRoster() {
       const name = (document.getElementById('roster-new-name')?.value || '').trim();
       const group = (document.getElementById('roster-new-group')?.value || '1r ESO A').trim();
-      const username = (document.getElementById('roster-new-username')?.value || '').trim().toLowerCase();
+      const username = (document.getElementById('roster-new-username')?.value || '').normalize('NFC').trim().toLowerCase();
       const password = (document.getElementById('roster-new-password')?.value || '').trim();
       if (!name || !username || !password) return;
-      if (!/^[a-z0-9._-]{2,40}$/.test(username)) {
-        showToast('Usuari no vàlid: només minúscules sense accents, xifres, punt, guió i guió baix (2–40 caràcters).', true);
+      if (!/^[a-z0-9._\-àáèéíòóúüïçñ]{2,40}$/.test(username)) {
+        showToast('Usuari no vàlid: només minúscules (accents i ñ permesos), xifres, punt, guió i guió baix (2–40 caràcters).', true);
         return;
       }
       if (password.length < 6) { showToast('La contrasenya ha de tindre almenys 6 caràcters.', true); return; }
@@ -6816,8 +6816,8 @@ function migrarCens_(generarNoves) {
       raw.split(/\r?\n/).forEach(line => {
         if (!line.trim()) return;
         const parts = line.split(/[;\t,]/).map(p => p.trim());
-        const username = (parts[2] || '').toLowerCase();
-        const ok = parts.length >= 4 && parts[0] && /^[a-z0-9._-]{2,40}$/.test(username) && parts[3].length >= 6 &&
+        const username = (parts[2] || '').normalize('NFC').toLowerCase();
+        const ok = parts.length >= 4 && parts[0] && /^[a-z0-9._\-àáèéíòóúüïçñ]{2,40}$/.test(username) && parts[3].length >= 6 &&
                    !authorizedStudents.some(s => s.username === username);
         if (!ok) { rejected.push(parts[0] || line.slice(0, 20)); return; }
         authorizedStudents.push({ id: 'stu_' + Math.random().toString(36).slice(2, 8), name: parts[0], group: parts[1] || 'General', username: username, password: parts[3] });

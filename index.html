@@ -16292,7 +16292,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     return (window.thmManualCache || []).find(m => m.alumne === nm && thmNorm(m.activitat) === thmNorm(taskName)) || null;
   }
   function thmLoadResp(cb) {
-    pushToGoogleAppsScript('sync').then(function (r) { window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
+    pushToGoogleAppsScript('sync').then(function (r) { window.thmSyncRaw = r || {}; window.thmSyncAt = Date.now(); window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
       .catch(function () { cb(); });
   }
   function thmGroupGrade(hs, taskName, grp) {
@@ -16318,7 +16318,8 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     return thmGradeParts(Object.values(latest).map(pct => ({ pct: pct, n: 0, answered: 1 })), total, passed);
   }
   function openClass(grp) {
-    if (!window.__thmRespFresh) { thmLoadResp(function () { window.__thmRespFresh = true; openClass(grp); }); return; }
+    // Les dades del servidor es reutilitzen 30 s: obrir un grup no ha d'esperar una sincronització completa cada vegada
+    if (!window.__thmRespFresh || Date.now() - (window.__thmRespAt || 0) > 30000) { thmLoadResp(function () { window.__thmRespFresh = true; window.__thmRespAt = Date.now(); openClass(grp); }); return; }
     const f = classEl();
     f.dataset.grp = grp;
     const grpRes = res().filter(r => r.studentGroup === grp);
@@ -16374,6 +16375,8 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   const thmNorm = x => String(x || '').replace(/^PRL · /, '').trim();
   function openActDetail(nm, task, grp) {
     thmDetailSt = { nm: nm, task: task, grp: grp, part: null, keys: [], res: null };
+    // Si les dades són recents (30 s), no cal tornar a sincronitzar amb el servidor
+    if (window.thmSyncRaw && Date.now() - (window.thmSyncAt || 0) <= 30000) { thmDetailSt.res = window.thmSyncRaw; thmDetailRender(); return; }
     thmShow('<div style="padding:24px;opacity:.8">Carregant les respostes…</div>', function () { openClass(grp); });
     pushToGoogleAppsScript('sync').then(function (res) {
       thmDetailSt.res = res || {};
@@ -16497,7 +16500,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const b = e.target.closest && e.target.closest('#thm-mods [data-thm-act]');
     if (!b) return;
     const a = b.dataset.thmAct;
-    if (a === 'class') { e.preventDefault(); e.stopPropagation(); window.__thmRespFresh = false; openClass(b.dataset.grp); return; }
+    if (a === 'class') { e.preventDefault(); e.stopPropagation(); openClass(b.dataset.grp); return; }
     if (a === 'grp') { e.preventDefault(); e.stopPropagation(); openGroup(b.dataset.task, b.dataset.grp); }
     else if (a === 'full') { e.preventDefault(); e.stopPropagation(); openFull(); }
     else if (a === 'task') { e.preventDefault(); e.stopPropagation(); openTask(b.dataset.task); }

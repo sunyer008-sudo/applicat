@@ -15818,6 +15818,9 @@ body.role-teacher #view-courses-home > #sh-courses-grid { display: none !importa
 body.role-teacher #view-courses-home > div.md\:items-end { display: none !important; }
 body.role-teacher #view-courses-home > #sh-courses-grid.thm-open { display: grid !important; }
 body:not(.role-teacher) #thm-mods { display: none !important; }
+/* Icona de la ploma (accés docent) visible a l'alumnat: mida explícita i sense etiqueta. */
+body:not(.role-teacher) #main-app-header div[onclick="openTeacherPanel()"] svg { width: 20px !important; height: 20px !important; display: block !important; flex: none; }
+body:not(.role-teacher) #th-panel-label { display: none !important; }
 #thm-mods { display: grid; grid-template-columns: 1fr; gap: 14px; }
 #thm-mods > * { min-width: 0; }
 /* Abans que la pàgina docent estiga pintada, no es mostra la pàgina d'inici d'alumne ni la barra antiga */

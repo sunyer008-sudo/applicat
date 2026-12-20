@@ -9837,7 +9837,7 @@ function migrarCens_(generarNoves) {
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cmtSetup); else cmtSetup();
     })();
-    const AXLAB = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
+    const AXLAB = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
     function axLabel(b) { const raw = String(b || ''); const k = raw.replace(/^PRL · /, ''); const a = AXLAB[k]; return a ? a + ' · ' + k : raw; }
     window.axLabel = axLabel;
     const GRP_KEY = 'applicat_saved_group';
@@ -10184,6 +10184,7 @@ function migrarCens_(generarNoves) {
       ['act_paraules_arrels', 'Paraules amb arrels', '#B77DFF', 'wave', null, 'Famílies, prefixos i sufixos'],
       ['act_sil_tonica', 'Síl·laba tònica', '#FFC233', 'wave', null, 'Escolta i toca'],
       ['act_a_la_deriva', 'A la deriva', '#B77DFF', 'wave', null, 'Famílies, prefixos i sufixos'],
+      ['act_carnet_nom', 'El carnet del nom', '#B77DFF', 'wave', null, 'Tipus de noms, gènere i nombre'],
       ['act_mural_lector', 'Mural lector', '#B77DFF', 'map', null, 'Situacions de lectura i mural'],
       ['act_camps_lexics', 'Camps lèxics', '#B77DFF', 'search', null, 'Paraules per temes'],
       ['act_entre_lletres', 'Entre lletres', '#FFC233', 'letters', 'entre_lletres', 'Ordena les lletres'],
@@ -10433,7 +10434,7 @@ function migrarCens_(generarNoves) {
     renderTeacherAgendaAdminList = function () { _tpAgendaOrig.apply(this, arguments); tpAvisosCounts(); };
     // --- EIXOS DEL PRL ---
     const AX_DEF = [
-      { id: 'veu', verb: 'Paraules i veu', theory: 'Predictors i llenguatge oral', col: '#B77DFF', ico: '<path d="M4 5h16v11H9l-5 4z"/>', acts: ['act_paraules_arrels', 'act_a_la_deriva', 'act_camps_lexics', 'act_mural_lector'] },
+      { id: 'veu', verb: 'Paraules i veu', theory: 'Predictors i llenguatge oral', col: '#B77DFF', ico: '<path d="M4 5h16v11H9l-5 4z"/>', acts: ['act_paraules_arrels', 'act_a_la_deriva', 'act_carnet_nom', 'act_camps_lexics', 'act_mural_lector'] },
       { id: 'llegir', verb: 'Llegir', theory: 'Descodificació i fluïdesa', col: '#FFC233', ico: '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>', acts: ['act_entre_lletres', 'act_fluidesa', 'act_sil_tonica'] },
       { id: 'comprendre', verb: 'Comprendre', theory: 'Comprensió lectora', col: '#3DDC97', ico: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V15h7v-1.1A6 6 0 0012 3z"/>', acts: ['act_microtextos'] },
       { id: 'gaudir', verb: 'Gaudir', theory: 'Biblioteca i hàbit lector', col: '#FF8A6B', ico: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>', acts: [] }
@@ -15198,7 +15199,7 @@ function migrarCens_(generarNoves) {
 <script id="tp-actflags-js">
 (function () {
   const ACT_LIST = [
-    { ax: 'Paraules i veu', col: '#B77DFF', items: [['arrels', 'Paraules amb arrels'], ['camps_lexics', 'Camps lèxics'], ['mural_lector', 'Mural lector'], ['a_la_deriva', 'A la deriva']] },
+    { ax: 'Paraules i veu', col: '#B77DFF', items: [['arrels', 'Paraules amb arrels'], ['camps_lexics', 'Camps lèxics'], ['mural_lector', 'Mural lector'], ['a_la_deriva', 'A la deriva'], ['carnet_nom', 'El carnet del nom']] },
     { ax: 'Llegir', col: '#FFC233', items: [['entre_lletres', 'Entre lletres'], ['fluidesa', 'Fluïdesa'], ['sil_tonica', 'Síl·laba tònica']] },
     { ax: 'Comprendre', col: '#3DDC97', items: [['microtextos', 'Microtextos']] }
   ];
@@ -15240,7 +15241,7 @@ function migrarCens_(generarNoves) {
 <script id="ma-prl-js">
 (function () {
   const AX = [
-    { ax: 'Paraules i veu', col: '#B77DFF', items: [['arrels', 'Paraules amb arrels', 'PRL · Paraules amb arrels', 21], ['camps_lexics', 'Camps lèxics', 'PRL · Camps lèxics', null], ['mural_lector', 'Mural lector', 'PRL · Mural lector', null], ['a_la_deriva', 'A la deriva', 'PRL · A la deriva', null]] },
+    { ax: 'Paraules i veu', col: '#B77DFF', items: [['arrels', 'Paraules amb arrels', 'PRL · Paraules amb arrels', 21], ['camps_lexics', 'Camps lèxics', 'PRL · Camps lèxics', null], ['mural_lector', 'Mural lector', 'PRL · Mural lector', null], ['a_la_deriva', 'A la deriva', 'PRL · A la deriva', null], ['carnet_nom', 'El carnet del nom', 'PRL · El carnet del nom', null]] },
     { ax: 'Llegir', col: '#FFC233', items: [['entre_lletres', 'Entre lletres', 'PRL · Entre lletres', null], ['fluidesa', 'Fluïdesa', 'PRL · Fluïdesa', null], ['sil_tonica', 'Síl·laba tònica', 'PRL · Síl·laba tònica', null]] },
     { ax: 'Comprendre', col: '#3DDC97', items: [['microtextos', 'Microtextos', 'PRL · Microtextos', null]] },
     { ax: 'Gaudir', col: '#FF8A6B', items: [] }
@@ -16801,7 +16802,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     else if (a === 'task') { e.preventDefault(); e.stopPropagation(); openTask(b.dataset.task); }
   }, true);
   let thmBackFn = null;
-  const THM_AX = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
+  const THM_AX = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
   function thmLabel(task) { return String(task).replace(/^PRL · /, ''); }
   const THM_COL = { 'Paraules i veu': '#B77DFF', 'Llegir': '#FFC233', 'Comprendre': '#3DDC97', 'Gaudir': '#FF8A6B' };
   function thmCol(lbl) { return THM_COL[THM_AX[lbl]] || '#6A47F0'; }
@@ -16878,7 +16879,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 
   // ---- Tasques assignades (model Classroom): activitat + grup + data assignada + data límit opcional ----
   const THM_BLOCS = { 'Paraules amb arrels': ['Famílies', 'Persones i llocs', 'El principi canvia el significat', 'Com és i com es fa', 'Talla la paraula', 'Munta paraules', 'Dins d’un text'] };
-  const THM_ACT_LIST = ['Paraules amb arrels', 'Síl·laba tònica', 'Camps lèxics', 'A la deriva', 'Entre lletres', 'Microtextos', 'Mural lector', 'Fluïdesa', 'Identificació', 'Pronoms febles'];
+  const THM_ACT_LIST = ['Paraules amb arrels', 'Síl·laba tònica', 'Camps lèxics', 'A la deriva', 'El carnet del nom', 'Entre lletres', 'Microtextos', 'Mural lector', 'Fluïdesa', 'Identificació', 'Pronoms febles'];
   function thmTasksList() { return Array.isArray(window.thmTasks) ? window.thmTasks : []; }
   function thmGroupSelHtml() {
     const src = document.getElementById('agenda-new-group');

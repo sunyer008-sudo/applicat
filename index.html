@@ -9574,9 +9574,42 @@ function migrarCens_(generarNoves) {
     function homeAvisosPill() {
       const g = (typeof currentStudent !== 'undefined' && currentStudent && currentStudent.group) || 'ALL';
       const okG = x => g === 'ALL' || !x.group || x.group === 'ALL' || x.group === g;
-      const nn = (teacherNoticeItems || []).filter(okG).length;
-      if (!nn) return '';
-      return '<button type="button" onclick="openHomeCalPopup && openHomeCalPopup()" style="display:inline-flex;align-items:center;min-height:80px;gap:10px;padding:16px 22px;border-radius:18px;border:1px solid #C86D51;background:rgba(200,109,81,.14);color:#fff;font-size:20px;font-weight:800;cursor:pointer;min-width:140px;justify-content:center">📢 ' + nn + (nn === 1 ? ' avís' : ' avisos') + '</button>';
+      const today = new Date().toISOString().slice(0, 10);
+      const agenda = (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).filter(okG).filter(i => (i.dateEnd || i.date || '') >= today);
+      // Avisos: els avisos del professorat + les entrades de tipus «Avís» de l'agenda.
+      const nAvisos = (teacherNoticeItems || []).filter(okG).length + agenda.filter(i => i.type === 'Avís').length;
+      // Tasques, proves i entregues: la resta d'entrades de l'agenda i les tasques assignades.
+      const tasquesAgenda = agenda.filter(i => i.type !== 'Avís').length;
+      const tasquesAssig = (typeof thmTasksList === 'function' ? thmTasksList() : []).filter(t => t && t.data_assignada >= today && (g === 'ALL' || t.grup === g || t.grup === 'ALL')).length;
+      const nTasques = tasquesAgenda + tasquesAssig;
+      const base = 'display:inline-flex;align-items:center;min-height:80px;gap:10px;padding:16px 22px;border-radius:18px;font-size:20px;font-weight:800;cursor:pointer;min-width:140px;justify-content:center;color:#fff;';
+      const pTasques = nTasques ? '<button type="button" onclick="openHomeCalPopup && openHomeCalPopup()" style="' + base + 'border:1px solid #B77DFF;background:rgba(183,125,255,.16)">📝 ' + nTasques + (nTasques === 1 ? ' tasca' : ' tasques') + '</button>' : '';
+      const pAvisos = nAvisos ? '<button type="button" onclick="homeAvisosPopup()" style="' + base + 'border:1px solid #C86D51;background:rgba(200,109,81,.14)">📢 ' + nAvisos + (nAvisos === 1 ? ' avís' : ' avisos') + '</button>' : '';
+      if (!pTasques && !pAvisos) return '';
+      return '<div style="display:flex;gap:12px;flex-wrap:wrap">' + pTasques + pAvisos + '</div>';
+    }
+    // Finestra d'avisos (només avisos, no calendari): avisos del professorat i entrades «Avís» de l'agenda
+    function homeAvisosPopup() {
+      let ov = document.getElementById('home-avisos-ov');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'home-avisos-ov';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,6,20,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+        ov.innerHTML = '<div id="home-avisos-box" style="background:#1E1838;color:#f5f3ff;border-radius:18px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px"></div>';
+        ov.addEventListener('click', e => { if (e.target === ov || (e.target.closest && e.target.closest('[data-hav="close"]'))) ov.style.display = 'none'; });
+        document.body.appendChild(ov);
+      }
+      const g = (typeof currentStudent !== 'undefined' && currentStudent && currentStudent.group) || 'ALL';
+      const okG = x => g === 'ALL' || !x.group || x.group === 'ALL' || x.group === g;
+      const today = new Date().toISOString().slice(0, 10);
+      const fromAgenda = (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : [])
+        .filter(okG).filter(i => i.type === 'Avís' && (i.dateEnd || i.date || '') >= today)
+        .map(i => ({ title: i.title || '', body: i.desc || '', when: String(i.date).split('-').reverse().join('/') + (i.dateEnd && i.dateEnd !== i.date ? ' → ' + String(i.dateEnd).split('-').reverse().join('/') : ''), group: i.group || 'ALL' }));
+      const fromNotices = (teacherNoticeItems || []).filter(okG)
+        .map(n => ({ title: n.title || '', body: n.body || '', when: n.dateFormatted || '', group: n.group || 'ALL' }));
+      const all = fromNotices.concat(fromAgenda);
+      const rows = all.map(a => '<div style="padding:10px 12px;border-radius:12px;background:rgba(200,109,81,.12);margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.8"><span>' + esc(a.group === 'ALL' ? 'Tots els grups' : a.group) + '</span><span>' + esc(a.when) + '</span></div><b style="display:block;margin-top:4px;font-size:15px">' + esc(a.title) + '</b>' + (a.body ? '<p style="margin:4px 0 0;font-size:13px;opacity:.9">' + esc(a.body) + '</p>' : '') + '</div>').join('');
+      document.getElementById('home-avisos-box').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Avisos</b><button type="button" data-hav="close" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Tanca</button></div>' + (rows || '<p style="opacity:.7;margin:10px 0 0">No hi ha avisos.</p>');
+      ov.style.display = 'flex';
     }
     function homeStripRender() {
       const el = document.getElementById('home-strip'), tx = document.getElementById('home-strip-text');
@@ -15818,6 +15851,8 @@ body.role-teacher #view-courses-home > #sh-courses-grid { display: none !importa
 body.role-teacher #view-courses-home > div.md\:items-end { display: none !important; }
 body.role-teacher #view-courses-home > #sh-courses-grid.thm-open { display: grid !important; }
 body:not(.role-teacher) #thm-mods { display: none !important; }
+body.role-teacher #teacher-results-header-btn { display: none !important; }
+body.role-teacher #thm-cal-ov { display: none !important; }
 /* Icona de la ploma (accés docent) visible a l'alumnat: mida explícita i sense etiqueta. */
 body:not(.role-teacher) #main-app-header div[onclick="openTeacherPanel()"] svg { width: 20px !important; height: 20px !important; display: block !important; flex: none; }
 body:not(.role-teacher) #th-panel-label { display: none !important; }
@@ -15860,6 +15895,7 @@ body.role-teacher #thm-mods button[data-thm-tog="cal"],
 body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !important; color: #5B2FC4 !important; border: 1px solid #D5C2FF !important; font-weight: 700; }
 #thm-mods .thm-mini-g span.has { background: rgba(139,92,246,.2); font-weight: 700; }
 #thm-mods .thm-mini-g span.today { outline: 2px solid #6A47F0; }
+#thm-mods .thm-col { display: grid; gap: 16px; min-width: 0; align-content: start; }
 #thm-mods .thm-grid { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 #thm-mods .thm-big { border-radius: 18px; padding: 16px; background: rgba(127,127,127,.08); min-width: 0; }
 #thm-mods .thm-big h3 { margin: 0 0 10px; font-size: 18px; }
@@ -15970,20 +16006,71 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   }
   let sig = '';
   let thmOpen = [];
+  function thmNextHtml() {
+    const gf = window.thmGroupFilter || 'ALL';
+    const now = new Date();
+    const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const items = [];
+    (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).forEach(x => {
+      if (!x || !x.date) return;
+      const end = x.dateEnd || x.date;
+      if (end < today) return;
+      if (!(gf === 'ALL' || !x.group || x.group === 'ALL' || x.group === gf)) return;
+      items.push({ date: x.date, end: end, title: x.title || '', type: x.type || 'Activitat', group: x.group || 'ALL' });
+    });
+    thmTasksList().forEach(t => {
+      if (!t || !t.data_assignada || t.data_assignada < today) return;
+      if (!(gf === 'ALL' || t.grup === gf)) return;
+      items.push({ date: t.data_assignada, end: t.data_limit || '', title: t.activitat || '', type: 'Tasca', group: t.grup || '' });
+    });
+    items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    const top = items.slice(0, 5);
+    const rows = top.map(i => '<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);margin-top:6px;font-size:13px"><b>' + esc(i.title) + '</b><div class="thm-mut" style="font-size:12px">' + esc(i.type) + ' · ' + esc(i.group === 'ALL' ? 'Tots els grups' : i.group) + ' · ' + esc(i.date) + (i.end && i.end !== i.date ? ' → ' + esc(i.end) : '') + '</div></div>').join('');
+    return '<section class="thm-big thm-next"><div class="thm-sec-h"><h3>Pròximes activitats i avisos</h3><span class="thm-mut">' + esc(gf === 'ALL' ? 'Tots els grups' : gf) + '</span></div>' + (rows || '<p class="thm-mut" style="margin:6px 0 0">Res pendent.</p>') + '</section>';
+  }
+  function rangeDays(a, b) {
+    const out = [];
+    const d0 = new Date(a + 'T12:00:00'), d1 = new Date((b || a) + 'T12:00:00');
+    if (isNaN(d0) || isNaN(d1)) return [a];
+    for (let d = new Date(d0), n = 0; d <= d1 && n < 62; d.setDate(d.getDate() + 1), n++) {
+      out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+    }
+    return out;
+  }
   function thmMiniCal() {
     const d = new Date(), y = d.getFullYear(), mo = d.getMonth();
     const start = (new Date(y, mo, 1).getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+    // Color segons el tipus: Prova, Entrega, Tasca (color de l'eix) i Avís. Si un dia té més d'un, guanya el de més prioritat.
+    const TYPE_COL = { Prova: '#FF6B6B', Entrega: '#5AA9FF', Avís: '#9AA3B2' };
+    const PRIO = { Prova: 4, Entrega: 3, Tasca: 2, Avís: 1 };
     const ev = {};
+    const put = (key, kind, col) => {
+      if (!key) return;
+      if (!ev[key] || PRIO[kind] > PRIO[ev[key].kind]) ev[key] = { kind: kind, col: col };
+    };
+    const axisOf = txt => Object.keys(THM_AX).find(k => String(txt || '').toLowerCase().indexOf(k.toLowerCase()) >= 0);
+    const gf = window.thmGroupFilter || 'ALL';
+    const gOk = g => gf === 'ALL' || !g || g === 'ALL' || g === gf;
     (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).forEach(x => {
-      if (!x || !x.date) return;
-      const hit = Object.keys(THM_AX).find(k => String(x.title || '').toLowerCase().indexOf(k.toLowerCase()) >= 0);
-      if (!ev[x.date]) ev[x.date] = hit ? thmCol(hit) : '#8B5CF6';
+      if (!x || !x.date || !gOk(x.group)) return;
+      const t = x.type || 'Activitat';
+      const hit = axisOf(x.title);
+      rangeDays(x.date, x.dateEnd || x.date).forEach(dk => {
+        if (TYPE_COL[t]) put(dk, t, TYPE_COL[t]);
+        else put(dk, 'Tasca', hit ? thmCol(hit) : '#B77DFF');
+      });
+    });
+    thmTasksList().forEach(t => {
+      if (!t || !t.data_assignada || !(gf === 'ALL' || t.grup === gf)) return;
+      const hit = axisOf(t.activitat);
+      put(t.data_assignada, 'Tasca', hit ? thmCol(hit) : '#B77DFF');
+      if (t.data_limit) put(t.data_limit, 'Entrega', TYPE_COL.Entrega);
     });
     let cells = '';
     for (let i = 0; i < start; i++) cells += '<span></span>';
     for (let dd = 1; dd <= days; dd++) {
       const key = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
-      cells += '<span class="thm-day-btn' + (ev[key] ? ' has' : '') + (dd === d.getDate() ? ' today' : '') + '" data-thm-day="' + key + '"' + (ev[key] ? ' style="background:' + ev[key] + '33;font-weight:700"' : '') + '>' + dd + '</span>';
+      cells += '<span class="thm-day-btn' + (ev[key] ? ' has' : '') + (dd === d.getDate() ? ' today' : '') + '" data-thm-day="' + key + '"' + (ev[key] ? ' style="background:' + ev[key].col + '33;font-weight:700"' : '') + '>' + dd + '</span>';
     }
     return '<div class="thm-mini"><div class="thm-mini-h">' + d.toLocaleString('ca', { month: 'long', year: 'numeric' }) + '</div><div class="thm-mini-g">' +
       ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'].map(x => '<b>' + x + '</b>').join('') + cells + '</div></div>';
@@ -16033,15 +16120,15 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     }
     m.innerHTML =
       '<div class="thm-top">' +
-        '<div class="thm-cal-box"><div class="thm-cal-h"><b>Calendari</b><button type="button" class="thm-small' + (on('cal') ? ' thm-on' : '') + '" data-thm-tog="cal" aria-expanded="' + on('cal') + '">' + (on('cal') ? 'Amaga l’agenda' : 'Gestiona l’agenda') + '</button></div>' +
-          thmMiniCal() + '<p class="thm-mut" style="margin:6px 0 0;font-size:12px">Els dies amb activitat porten el color del seu eix.</p></div>' +
+        '<div class="thm-cal-box"><div class="thm-cal-h"><b>Calendari</b>' + thmGroupSelHtml() + '</div>' +
+          thmMiniCal() + '<p class="thm-mut" style="margin:6px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#B77DFF;margin-right:4px"></i>Tasca (color de l’eix)</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FF6B6B;margin-right:4px"></i>Prova</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#5AA9FF;margin-right:4px"></i>Entrega</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#9AA3B2;margin-right:4px"></i>Avís</span></p></div>' +
         '<button type="button" class="thm-msg-big" id="thm-msgs" aria-label="Obre la bústia de missatges">' +
           '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>' +
           '<span>Missatges</span><span class="thm-badge big">' + u + ' pendents</span></button>' +
       '</div>' +
-      '<div class="thm-grid">' +
+      '<div class="thm-grid"><div class="thm-col">' +
         '<section class="thm-big thm-tasks"><div class="thm-sec-h"><h3>Seguiment de resultats per tasques</h3><button type="button" class="thm-small" data-thm-act="full">Pantalla completa</button></div>' +
-          '<div class="thm-tbl"><div class="thm-tr thm-th"><div class="thm-td">Tasca</div><div class="thm-td">Eix</div><div class="thm-td">Matèria</div><div class="thm-td">Classes</div><div class="thm-td">Data límit</div><div class="thm-td">Progrés</div></div>' + tasksRows + '</div></section>' +
+          '<div class="thm-tbl"><div class="thm-tr thm-th"><div class="thm-td">Tasca</div><div class="thm-td">Eix</div><div class="thm-td">Matèria</div><div class="thm-td">Classes</div><div class="thm-td">Data límit</div><div class="thm-td">Progrés</div></div>' + tasksRows + '</div></section>' + thmNextHtml() + '</div>' +
         '<section class="thm-big thm-aules" id="thm-aules"><div class="thm-sec-h"><h3>Resultats per grup</h3><span class="thm-mut">' + totalRoster + ' alumnes</span></div>' +
           '<input id="thm-search-in" type="search" placeholder="Cerca un grup" class="thm-input">' + aulesHtml + '</section>' +
       '</div>' +
@@ -16054,9 +16141,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       cov.style.cssText = 'position:fixed;inset:0;z-index:9400;background:rgba(10,6,20,.72);display:none;align-items:center;justify-content:center;padding:16px';
       cov.innerHTML = '<div id="thm-cal-box2" style="background:#1E1838;color:#f5f3ff;border-radius:20px;max-width:1000px;width:100%;max-height:90vh;overflow:auto;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:18px">Calendari i agenda</b><button type="button" class="thm-small" data-thm-tog="cal">Tanca</button></div><div id="thm-cal-slot"></div></div>';
       cov.addEventListener('click', e => { if (e.target === cov) { thmOpen = thmOpen.filter(x => x !== 'cal'); sig = ''; render(); } });
+
       document.body.appendChild(cov);
     }
     cov.style.display = on('cal') ? 'flex' : 'none';
+
     placeAgenda(true);
     m.querySelector('#thm-msgs').onclick = () => { if (typeof openTeacherMsgs === 'function') openTeacherMsgs(); };
     m.querySelector('#thm-subj').onclick = () => { startPreview(); };
@@ -16128,20 +16217,34 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const a = b.dataset.thmAct;
       if (a === 'close') f.style.display = 'none';
       else if (a === 'task') openTask(b.dataset.task);
+      else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
       else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
       else if (a === 'notes') openNotes(b.dataset.st, '', b.dataset.grp);
     });
     document.body.appendChild(f);
     return f;
   }
+  const nota10 = v => (Math.round((Number(v) || 0) / 10 * 10) / 10).toFixed(1).replace('.', ',');
   function openClass(grp) {
     const f = classEl();
-    const tl = taskList();
+    f.dataset.grp = grp;
+    const grpRes = res().filter(r => r.studentGroup === grp);
+    const DAY = 86400000, since = Date.now() - 60 * DAY;
+    const parseD = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
+    const firstOf = t => {
+      const ds = grpRes.filter(r => r.blockName === t.name).map(r => parseD(r.dateFormatted)).filter(Boolean);
+      const asg = (thmTasksList().find(x => x.activitat === t.name && x.grup === grp) || {}).data_assignada;
+      const a = asg ? new Date(asg + 'T12:00:00').getTime() : Infinity;
+      return Math.min(a, ds.length ? Math.min.apply(null, ds) : Infinity);
+    };
+    const activeOf = t => grpRes.some(r => r.blockName === t.name && parseD(r.dateFormatted) >= since);
+    // Activitats per ordre d'assignació; les inactives només si es demana
+    const tl = taskList().filter(t => window.thmShowInactive || activeOf(t)).sort((a, b) => firstOf(a) - firstOf(b));
     const names = [...new Set(roster().filter(x => x.group === grp).map(x => x.name).concat(res().filter(r => r.studentGroup === grp).map(r => r.studentName)))];
     names.sort((a, b) => a.localeCompare(b));
     const th = tl.map(t => {
       const lbl = thmLabel(t.name);
-      return '<th style="padding:8px 6px;min-width:110px;text-align:center;border-top:4px solid ' + thmCol(lbl) + '"><button type="button" data-thm-act="task" data-task="' + esc(t.name) + '" style="background:none;border:0;color:inherit;cursor:pointer;font-weight:700;font-size:12px;text-align:center">' + esc(lbl) + '<div style="font-size:11px;color:' + thmCol(lbl) + ';font-weight:600">' + esc(THM_AX[lbl] || '') + '</div></button></th>';
+      return '<th style="padding:8px 6px;min-width:110px;text-align:center;border-top:4px solid ' + thmCol(lbl) + '"><button type="button" data-thm-act="grp" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;cursor:pointer;font-weight:700;font-size:12px;text-align:center">' + esc(lbl) + '<div style="font-size:11px;color:' + thmCol(lbl) + ';font-weight:600">' + esc(THM_AX[lbl] || '') + '</div></button></th>';
     }).join('');
     const body = names.map(nm => {
       const rs = res().filter(r => r.studentName === nm);
@@ -16149,19 +16252,26 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         const lbl = thmLabel(t.name), hs = rs.filter(r => r.blockName === t.name);
         if (!hs.length) return '<td style="padding:6px;text-align:center;opacity:.4">—</td>';
         const mean = hs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / hs.length;
-        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + pct(mean) + '<div style="font-size:10px;opacity:.75;font-weight:400">' + hs.length + (hs.length === 1 ? ' intent' : ' intents') + '</div></button></td>';
+        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + nota10(mean) + '<div style="font-size:10px;opacity:.75;font-weight:400">' + hs.length + (hs.length === 1 ? ' intent' : ' intents') + '</div></button></td>';
       }).join('');
       const started = new Set(rs.map(r => r.blockName)).size;
       const mean = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : null;
       return '<tr data-nm="' + esc(norm(nm)) + '" style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:8px 6px;position:sticky;left:0;background:#17122b;white-space:nowrap"><button type="button" data-thm-act="notes" data-st="' + esc(nm) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;font-weight:700;cursor:pointer">' + esc(nm) + '</button><div style="font-size:11px;opacity:.65">' + started + '/' + tl.length + ' tasques · ' + (mean === null ? '—' : pct(mean)) + '</div></td>' + cells + '</tr>';
     }).join('');
     const startedN = names.filter(nm => res().some(r => r.studentName === nm && r.studentGroup === grp)).length;
+    const footCells = tl.map(t => {
+      const means = names.map(nm => res().filter(r => r.studentName === nm && r.blockName === t.name)).filter(a => a.length)
+        .map(hs => hs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / hs.length);
+      return '<td style="text-align:center;font-weight:800;padding:8px 6px;border-top:2px solid rgba(255,255,255,.2)">' + (means.length ? nota10(means.reduce((a, b) => a + b, 0) / means.length) : '—') + '</td>';
+    }).join('');
+    const foot = '<tfoot><tr><td style="position:sticky;left:0;background:#17122b;padding:8px 6px;font-weight:800;white-space:nowrap">Mitjana del grup (sobre 10)</td>' + footCells + '</tr></tfoot>';
     f.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
-        '<div style="display:flex;gap:10px;align-items:center"><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
+        '<div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
       '<p style="opacity:.7;margin:8px 0 12px">' + startedN + ' de ' + names.length + ' alumnes han començat · toca un nom per veure les notes, o una tasca per veure-la.</p>' +
-      '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody></table></div>';
+      '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
     f.style.display = 'flex';
+    f.querySelector('#thm-class-inact').onchange = e => { window.thmShowInactive = e.target.checked; openClass(f.dataset.grp); };
     const q = f.querySelector('#thm-class-q');
     q.oninput = () => { const qq = norm(q.value); f.querySelectorAll('#thm-class-body tr[data-nm]').forEach(el => { el.style.display = (!qq || el.dataset.nm.includes(qq)) ? '' : 'none'; }); };
   }
@@ -16231,10 +16341,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       form = '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)"><b style="font-size:14px">Nou: ' + t[1] + '</b>' +
         '<input id="thm-day-title" placeholder="Títol breu" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' +
         '<select id="thm-day-group" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' + grpOpts + '</select>' +
+        '<label style="display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.85">Data fi (opcional, per a la durada)<input type="date" id="thm-day-end" min="' + date + '" style="width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px"></label>' +
         '<textarea id="thm-day-desc" placeholder="Descripció (opcional)" rows="2" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:13px"></textarea>' +
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" data-thm-dact="cancel" class="thm-small">Cancel·la</button><button type="button" data-thm-dact="save" data-thm-type="' + esc(t[0]) + '" data-thm-date="' + date + '" class="thm-small thm-on">Desa</button></div></div>';
     }
-    const btns = THM_TYPES.map(x => '<button type="button" data-thm-dact="new" data-thm-type="' + x[0] + '" data-thm-date="' + date + '" style="padding:8px 10px;border-radius:10px;border:0;background:' + x[2] + '33;color:#fff;font-weight:700;font-size:12px;cursor:pointer">+ ' + x[1] + '</button>').join('');
+    const btns = '<button type="button" data-thm-dact="task" data-thm-date="' + date + '" style="grid-column:1 / -1;padding:9px 10px;border-radius:10px;border:1px solid #B77DFF;background:transparent;color:#fff;font-weight:700;font-size:13px;cursor:pointer">Assignar tasca a un grup</button>' + THM_TYPES.map(x => '<button type="button" data-thm-dact="new" data-thm-type="' + x[0] + '" data-thm-date="' + date + '" style="padding:8px 10px;border-radius:10px;border:0;background:' + x[2] + '33;color:#fff;font-weight:700;font-size:12px;cursor:pointer">+ ' + x[1] + '</button>').join('');
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px;text-transform:capitalize">' + esc(pretty) + '</b><button type="button" class="thm-small" data-thm-dact="close">Tanca</button></div>' +
       '<div style="margin-top:8px">' + list + '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">' + btns + '</div>' + form;
@@ -16249,6 +16360,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const act = a.dataset.thmDact;
     if (act === 'close' || act === 'cancel') { document.getElementById('thm-day-ov').style.display = 'none'; return; }
     if (act === 'new') { thmDayOpen(a.dataset.thmDate, a.dataset.thmType); return; }
+    if (act === 'task') { thmTaskOpen(a.dataset.thmDate); return; }
     if (act === 'save') {
       const title = (document.getElementById('thm-day-title').value || '').trim();
       if (!title) { document.getElementById('thm-day-title').focus(); return; }
@@ -16259,12 +16371,108 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       set('agenda-new-title', title);
       set('agenda-new-group', document.getElementById('thm-day-group').value);
       set('agenda-new-desc', (document.getElementById('thm-day-desc').value || '').trim());
+      const endV = (document.getElementById('thm-day-end')?.value || '').trim();
       addTeacherAgendaItem();
+      if (endV && endV >= a.dataset.thmDate && courseAgendaItems.length) {
+        courseAgendaItems[courseAgendaItems.length - 1].dateEnd = endV;
+        try { localStorage.setItem('llenguacat_course_agenda_v1', JSON.stringify(courseAgendaItems)); } catch (e) {}
+        pushToGoogleAppsScript('agenda_save', courseAgendaItems);
+      }
       document.getElementById('thm-day-ov').style.display = 'none';
       sig = ''; render();
     }
   }, true);
 
+  // ---- Tasques assignades (model Classroom): activitat + grup + data assignada + data límit opcional ----
+  const THM_BLOCS = { 'Paraules amb arrels': ['Famílies', 'Persones i llocs', 'El principi canvia el significat', 'Com és i com es fa', 'Talla la paraula', 'Munta paraules', 'Dins d’un text'] };
+  const THM_ACT_LIST = ['Paraules amb arrels', 'Síl·laba tònica', 'Camps lèxics', 'A la deriva', 'Entre lletres', 'Microtextos', 'Mural lector', 'Fluïdesa', 'Identificació', 'Pronoms febles'];
+  function thmTasksList() { return Array.isArray(window.thmTasks) ? window.thmTasks : []; }
+  function thmGroupSelHtml() {
+    const src = document.getElementById('agenda-new-group');
+    const groups = src ? [...src.options].filter(o => o.value && o.value !== 'ALL').map(o => o.value) : [];
+    const cur = (window.thmGroupFilter && (window.thmGroupFilter === 'ALL' || groups.indexOf(window.thmGroupFilter) >= 0)) ? window.thmGroupFilter : 'ALL';
+    return '<select id="thm-group-sel" aria-label="Filtra el calendari per grup" style="padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid #D5C2FF;background:#EFE8FF;color:#5B2FC4">' +
+      '<option value="ALL"' + (cur === 'ALL' ? ' selected' : '') + '>Tots els grups</option>' +
+      groups.map(g => '<option value="' + esc(g) + '"' + (cur === g ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select>';
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'thm-group-sel') { window.thmGroupFilter = e.target.value; sig = ''; render(); }
+  });
+  function thmGroupSelect() {
+    const pill = document.getElementById('home-agenda-group-pill');
+    if (!pill || document.getElementById('thm-group-sel')) return;
+    const sel = document.createElement('select'); sel.id = 'thm-group-sel';
+    sel.setAttribute('aria-label', 'Filtra el calendari per grup');
+    sel.style.cssText = 'padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid #D5C2FF;background:#EFE8FF;color:#5B2FC4';
+    sel.onchange = () => { window.thmGroupFilter = sel.value; sig = ''; render(); };
+    pill.parentNode.insertBefore(sel, pill);
+    pill.style.display = 'none';
+  }
+  function thmGroupOptionsOld() {
+    const sel = document.getElementById('thm-group-sel'); if (!sel) return;
+    const src = document.getElementById('agenda-new-group');
+    const groups = src ? [...src.options].filter(o => o.value && o.value !== 'ALL').map(o => o.value) : [];
+    const want = ['ALL'].concat(groups).join('|');
+    if (sel.dataset.opts === want) return;
+    sel.dataset.opts = want;
+    sel.innerHTML = '<option value="ALL">Tots els grups</option>' + groups.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('');
+    if (window.thmGroupFilter && groups.indexOf(window.thmGroupFilter) < 0) window.thmGroupFilter = 'ALL';
+    sel.value = window.thmGroupFilter || 'ALL';
+  }
+  function thmTaskOpen(date) {
+    let ov = document.getElementById('thm-task-ov');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'thm-task-ov';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9750;background:rgba(10,6,20,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+      ov.innerHTML = '<div id="thm-task-box" style="background:#1E1838;color:#f5f3ff;border-radius:18px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:18px"></div>';
+      ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
+      document.body.appendChild(ov);
+    }
+    const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML || '<option value="ALL">Tots els grups</option>').replace(/<option value="ALL">[^<]*<\/option>/, '');
+    const fld = 'width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px';
+    const lbl = 'display:block;margin-top:12px;font-size:12px;font-weight:700;opacity:.85';
+    const box = ov.firstElementChild;
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Assignar tasca a un grup</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
+      '<label style="' + lbl + '">Grup<select id="thm-task-group" style="' + fld + '">' + grpOpts + '</select></label>' +
+      '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + THM_ACT_LIST.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join('') + '</select></label>' +
+      '<label style="' + lbl + '">Bloc (opcional)<select id="thm-task-bloc" style="' + fld + '"></select></label>' +
+      '<label style="' + lbl + '">Data assignada<input type="date" id="thm-task-date" value="' + esc(date || '') + '" style="' + fld + '"></label>' +
+      '<label style="' + lbl + '">Data límit (opcional)<input type="date" id="thm-task-limit" style="' + fld + '"></label>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="thm-small" id="thm-task-cancel">Cancel·la</button><button type="button" class="thm-small thm-on" id="thm-task-save">Desa la tasca</button></div>' +
+      '<p id="thm-task-msg" style="margin:10px 0 0;font-size:12px;opacity:.85"></p>';
+    const blocSel = box.querySelector('#thm-task-bloc'), actSel = box.querySelector('#thm-task-act');
+    const fillBlocs = () => {
+      const bl = THM_BLOCS[actSel.value] || [];
+      blocSel.innerHTML = '<option value="">Tots els blocs</option>' + bl.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('');
+      blocSel.disabled = !bl.length;
+    };
+    actSel.onchange = fillBlocs; fillBlocs();
+    const close = () => { ov.style.display = 'none'; };
+    box.querySelector('#thm-task-close').onclick = close;
+    box.querySelector('#thm-task-cancel').onclick = close;
+    box.querySelector('#thm-task-save').onclick = async () => {
+      const msg = box.querySelector('#thm-task-msg');
+      const payload = {
+        activitat: box.querySelector('#thm-task-act').value,
+        bloc: box.querySelector('#thm-task-bloc').value || '',
+        grup: box.querySelector('#thm-task-group').value,
+        data_assignada: box.querySelector('#thm-task-date').value,
+        data_limit: box.querySelector('#thm-task-limit').value || ''
+      };
+      if (!payload.grup || payload.grup === 'ALL') { msg.textContent = 'Tria un grup concret.'; return; }
+      if (!payload.data_assignada) { msg.textContent = 'Indica la data assignada.'; return; }
+      if (payload.data_limit && payload.data_limit < payload.data_assignada) { msg.textContent = 'La data límit no pot ser abans de l\u2019assignada.'; return; }
+      msg.textContent = 'Desant…';
+      let r = null;
+      try { r = await pushToGoogleAppsScript('task_save', payload); } catch (e) { r = null; }
+      if (!r || !r.ok) { msg.textContent = 'No s\u2019ha pogut desar: ' + ((r && r.error) || 'el servidor encara no admet tasques.'); return; }
+      window.thmTasks = thmTasksList().concat([Object.assign({ id: r.id || ('t' + Date.now()), estat: 'assignada' }, payload)]);
+      close();
+      sig = ''; render();
+    };
+    ov.style.display = 'flex';
+  }
   function thmShow(html, back) {
     const o = thmOverlay();
     thmBackFn = back || null;

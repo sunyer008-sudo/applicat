@@ -9572,6 +9572,8 @@ function migrarCens_(generarNoves) {
     };
     // Avisos de totes les matèries, a la dreta de «Tria la matèria» (pantalla de selecció de l'alumne)
     function homeAvisosPill() {
+      // El docent revisa activitats des del seu compte: les píndoles de tasques/avisos són per alumne i no es mostren
+      if (typeof isTeacherAuthenticated !== 'undefined' && isTeacherAuthenticated) return '';
       const g = (typeof currentStudent !== 'undefined' && currentStudent && currentStudent.group) || 'ALL';
       const okG = x => g === 'ALL' || !x.group || x.group === 'ALL' || x.group === g;
       const today = new Date().toISOString().slice(0, 10);
@@ -9750,12 +9752,13 @@ function migrarCens_(generarNoves) {
       card.style.cssText = 'position:relative;width:100%;max-width:440px;max-height:90vh;overflow:auto;border-radius:20px;background:var(--bg-surface,#2a1f48)';
       const x = document.createElement('button');
       x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Tanca el calendari');
-      x.style.cssText = 'position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:12px;border:2px solid var(--border-soft,rgba(255,255,255,.3));background:var(--bg-surface,#2a1f48);color:inherit;font-weight:800;cursor:pointer';
+      x.style.cssText = 'position:relative;flex:none;width:36px;height:36px;border-radius:12px;border:2px solid var(--border-soft,rgba(255,255,255,.3));background:var(--bg-surface,#2a1f48);color:inherit;font-weight:800;cursor:pointer';
       x.onclick = closeHomeCalPopup;
       const ph = document.createElement('div'); ph.id = 'cal-popup-ph';
       el.parentNode.insertBefore(ph, el);
       el.classList.remove('cal-collapsed');
-      card.appendChild(x); card.appendChild(el);
+      const bar = document.createElement('div'); bar.style.cssText = 'display:flex;justify-content:flex-end;padding:10px 10px 0';
+      bar.appendChild(x); card.appendChild(bar); card.appendChild(el);
       if (currentStudent && !isTeacherAuthenticated) { const f = document.createElement('div'); f.innerHTML = ownFormHtml(); card.appendChild(f); }
       ov.appendChild(card);
       ov.addEventListener('click', e => { if (e.target === ov) closeHomeCalPopup(); });
@@ -11378,13 +11381,35 @@ function migrarCens_(generarNoves) {
         if (!ok && it.ac && !S.avis) { S.avis = '«' + esc(t) + '» no està en la llista de l’activitat. Comprova-la en el diccionari i prova’n una altra: encara no compta com a error.'; S.txt = ''; draw(); return $('#ar-resp').focus(); }
         v = t;
       }
-      S.r = { ok, t: v, acc, bo }; if (!ok) S.err.push(it);
+      S.r = { ok, t: v, acc, bo }; (S.ans = S.ans || []).push({ i: S.i, t: String(v), ok: !!ok }); if (!ok) S.err.push(it);
       eMark(it, ok);
       if (it.k === 'fam' && it.a !== 'cap') (S.pl[it.a] = S.pl[it.a] || []).push(it.w);
       draw(); $('#ar-nx').focus({ preventScroll: true }); $('#ar-nx').scrollIntoView({ block: 'nearest' });
     }
+    // Desa la sessió (contestades amb la resposta de l'alumne; les que falten, «-») al registre de respostes
+    function saveSession() {
+      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b), nv = String(S.n || '');
+      const items = S.q.map((it, j) => {
+        const a = ans.find(y => y.i === j);
+        return { tasca_id: '', activitat: BLOCK_NAME, bloc: bl, nivell: nv, intent: 1,
+          element: String(it.w || it.x || it.b || ('pregunta ' + (j + 1))), tipus_resposta: 'text',
+          resposta_alumne: a ? a.t : '', resposta_correcta: String(it.a || ''),
+          encert: a ? (a.ok ? '1' : '0') : '-', punts: a && a.ok ? 1 : 0, temps_s: 0, dades_extra: '{}' };
+      });
+      // Desament al servidor desactivat fins que el Apps Script tinga l'acció response_save (aprovació pendent)
+      const RESP_SAVE_ENABLED = false;
+      try { if (RESP_SAVE_ENABLED && typeof pushToGoogleAppsScript === 'function') { const pr = pushToGoogleAppsScript('response_save', items); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
+      return items;
+    }
+    // Sessió a mitges: es desa el que s'ha contestat i es queda la resta com a no contestada
+    function leavePlay() {
+      if (!S || S.v !== 'play' || S.test || S.gt || !S.q || !S.q.length || S.i >= S.q.length) return;
+      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b);
+      saveSession();
+      try { recordStudentActivity(BLOCK_NAME, bl + ' | ' + NIV[S.n].s + ' ' + NIV[S.n].t, ans.filter(x => x.ok).length, N); } catch (e) {}
+    }
     const A = {
-      home() { S = { v: 'home' }; }, bloc(v) { S = { v: 'bloc', b: v }; },
+      home() { leavePlay(); S = { v: 'home' }; }, bloc(v) { leavePlay(); S = { v: 'bloc', b: v }; },
       play(v) { S = Object.assign({ v: 'play', b: S.b, n: +v, i: 0, r: null, err: [], pl: {}, cut: [] }, tanda(S.b, +v)); },
       test() { S = { v: 'play', b: S.b, n: S.n, f: S.f, q: S.b === 'tex' ? S.err : shuf(S.err), i: 0, r: null, err: [], pl: {}, cut: [], test: true }; },
       gtest() { // Test d'errades de tot el curs: preguntes fallades de qualsevol bloc i nivell
@@ -11395,6 +11420,7 @@ function migrarCens_(generarNoves) {
       next() {
         S.r = null; S.txt = ''; S.avis = ''; S.cut = []; if (++S.i < S.q.length) return;
         if (!S.test) { const k = S.b + S.n, N = S.q.length, ok = N - S.err.length, x = ok / N * 10, p = mem.p[k]; mem.p[k] = p ? { a: p.a, m: Math.max(p.m, x), k: p.k + 1 } : { a: x, m: x, k: 1 }; save();
+          saveSession();
           // Un registre per fase i nivell cap al panell docent (el docent veu el primer intent i la millora)
           try { recordStudentActivity(BLOCK_NAME, bnom(S.b) + ' | ' + NIV[S.n].s + ' ' + NIV[S.n].t, ok, N); } catch (e) { console.warn('arrels', e); } }
         S.v = 'fi';
@@ -15639,7 +15665,6 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     const dark = isDark();
     mk(dark ? 'Mode clar' : 'Mode fosc', dark ? SUN : MOON, neutral, () => { const x = modeBtn(); if (x) x.click(); });
     mk('Lectura', EYE, neutral, () => { const x = document.getElementById('read-prefs-btn'); if (x) x.click(); });
-    mk('Missatges', CHAT, neutral, () => { if (typeof openTeacherMsgs === 'function') openTeacherMsgs(); });
     mk('Desconnectar', POWER, circ('rgba(244,63,94,.16)', '#F43F5E', 'rgba(244,63,94,.45)'), () => { logoutSession(); });
   }
 
@@ -15852,6 +15877,16 @@ body.role-teacher #view-courses-home > div.md\:items-end { display: none !import
 body.role-teacher #view-courses-home > #sh-courses-grid.thm-open { display: grid !important; }
 body:not(.role-teacher) #thm-mods { display: none !important; }
 body.role-teacher #teacher-results-header-btn { display: none !important; }
+/* Previsualització d'alumne: sense «Resultats / Excel»; missatges i rodeta a la dreta */
+body.thm-preview #teacher-results-header-btn { display: none !important; }
+body.thm-preview #student-badge-btn, body.thm-preview #cmt-break { order: 1; }
+body.thm-preview #ma-hdr-comm { order: 2; margin-left: auto; }
+body.thm-preview #ma-hdr-gear { order: 3; }
+/* Avisos ja visibles a les matèries i al panell: es lleva la franja sota «Continua» */
+#home-strip { display: none !important; }
+/* Bústia de missatges: blava i més ampla */
+#ma-hdr-comm { background: #2563EB !important; color: #fff !important; border-color: #3B82F6 !important; min-width: 116px !important; width: auto !important; padding-left: 16px !important; padding-right: 16px !important; }
+#ma-hdr-comm:hover { background: #1D4ED8 !important; }
 body.role-teacher #thm-cal-ov { display: none !important; }
 /* Icona de la ploma (accés docent) visible a l'alumnat: mida explícita i sense etiqueta. */
 body:not(.role-teacher) #main-app-header div[onclick="openTeacherPanel()"] svg { width: 20px !important; height: 20px !important; display: block !important; flex: none; }
@@ -16166,6 +16201,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       else if (a === 'task') openTask(b.dataset.task);
       else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
       else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
+      else if (a === 'detail') openActDetail(b.dataset.st, b.dataset.task, b.dataset.grp);
       else if (a === 'notes') openNotes(b.dataset.st, '', b.dataset.grp);
     });
     document.body.appendChild(f);
@@ -16219,13 +16255,70 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       else if (a === 'task') openTask(b.dataset.task);
       else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
       else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
+      else if (a === 'detail') openActDetail(b.dataset.st, b.dataset.task, b.dataset.grp);
       else if (a === 'notes') openNotes(b.dataset.st, '', b.dataset.grp);
     });
     document.body.appendChild(f);
     return f;
   }
   const nota10 = v => (Math.round((Number(v) || 0) / 10 * 10) / 10).toFixed(1).replace('.', ',');
+  // ---- Nota real: la part feta puntua, i la nota és proporcional al que s'ha completat ----
+  // Exemple: 10 amb el 50% completat dona un 5 provisional. Es fa definitiva quan passa la data límit de la tasca.
+  // Parts d'una activitat: capítol × nivell (Paraules amb arrels: 7 × 3 = 21). Les altres activitats compten com una part.
+  const THM_PARTS_TOTAL = { 'PRL · Paraules amb arrels': 21 };
+  function thmPartsTotal(taskName) { return THM_PARTS_TOTAL[taskName] || 1; }
+  function thmPartKey(detail) {
+    const d = String(detail || '');
+    return d.split('|')[0].trim() + '|' + ((d.match(/★/g) || []).length);
+  }
+  function thmDeadlinePassed(taskName, grp) {
+    const today = new Date().toISOString().slice(0, 10);
+    const norm = x => String(x || '').replace(/^PRL · /, '').trim();
+    const t = (thmTasksList() || []).find(x => norm(x.activitat) === norm(taskName) && (x.grup === grp || x.grup === 'ALL'));
+    return !!(t && t.data_limit && today > t.data_limit);
+  }
+  // parts: [{ pct, n, answered }]; n = elements de la part (0 si només hi ha puntuació), answered = contestats
+  function thmGradeParts(parts, total, passed) {
+    if (!parts.length) return { nota: 0, compl: 0, done: 0, total: total, passed: passed, pct: 0 };
+    const mean = parts.reduce((t, p) => t + p.pct, 0) / parts.length;
+    const frac = parts.reduce((t, p) => t + (p.n ? p.answered / p.n : 1), 0);
+    const compl = Math.min(1, frac / total);
+    return { nota: mean / 10 * compl, compl: compl, done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: mean };
+  }
+  // Respostes de tots els alumnes (sincronitzades amb el servidor); si no n'hi ha, es fa servir la puntuació
+  window.thmRespCache = window.thmRespCache || [];
+  window.thmManualCache = window.thmManualCache || [];
+  function thmManualOf(nm, taskName) {
+    return (window.thmManualCache || []).find(m => m.alumne === nm && thmNorm(m.activitat) === thmNorm(taskName)) || null;
+  }
+  function thmLoadResp(cb) {
+    pushToGoogleAppsScript('sync').then(function (r) { window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
+      .catch(function () { cb(); });
+  }
+  function thmGroupGrade(hs, taskName, grp) {
+    const nm = hs.length ? hs[0].studentName : '';
+    const act = thmNorm(taskName);
+    const man = thmManualOf(nm, taskName);
+    if (man) return { nota: Number(man.nota), compl: Number(man.completat) / 100, done: 1, total: thmPartsTotal(taskName), passed: true, pct: Number(man.nota) * 10, manual: true };
+    // Fluïdesa: la nota és la que apunta el docent després d'escoltar els audios; l'automàtica no compta
+    if (act === 'Fluïdesa') return { nota: 0, compl: 0, done: 0, total: thmPartsTotal(taskName), passed: false, pct: 0, pendent: true };
+    const els = (window.thmRespCache || []).filter(r => r.alumne === nm && thmNorm(r.activitat) === act);
+    const total = thmPartsTotal(taskName), passed = thmDeadlinePassed(taskName, grp);
+    if (els.length) {
+      const by = {};
+      els.forEach(r => { const k = (r.bloc || '') + '|' + String(r.nivell || ''); (by[k] = by[k] || []).push(r); });
+      const parts = Object.values(by).map(rs => {
+        const ok = rs.filter(r => String(r.encert) === '1').length;
+        return { pct: ok / rs.length * 100, n: rs.length, answered: rs.filter(r => String(r.encert) !== '-').length };
+      });
+      return thmGradeParts(parts, total, passed);
+    }
+    const latest = {};
+    hs.forEach(r => { latest[thmPartKey(r.detail)] = Number(r.percentage) || 0; });
+    return thmGradeParts(Object.values(latest).map(pct => ({ pct: pct, n: 0, answered: 1 })), total, passed);
+  }
   function openClass(grp) {
+    if (!window.__thmRespFresh) { thmLoadResp(function () { window.__thmRespFresh = true; openClass(grp); }); return; }
     const f = classEl();
     f.dataset.grp = grp;
     const grpRes = res().filter(r => r.studentGroup === grp);
@@ -16251,8 +16344,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const cells = tl.map(t => {
         const lbl = thmLabel(t.name), hs = rs.filter(r => r.blockName === t.name);
         if (!hs.length) return '<td style="padding:6px;text-align:center;opacity:.4">—</td>';
-        const mean = hs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / hs.length;
-        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + nota10(mean) + '<div style="font-size:10px;opacity:.75;font-weight:400">' + hs.length + (hs.length === 1 ? ' intent' : ' intents') + '</div></button></td>';
+        const g = thmGroupGrade(hs, t.name, grp);
+        const mean = g.nota * 10;
+        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="detail" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + '<div style="font-size:18px;line-height:1.2">' + nota10(mean) + '</div><div style="font-size:11px;opacity:.85;font-weight:500;margin-top:2px">' + Math.round(g.compl * 100) + '% fet · ' + (g.manual ? 'manual' : (g.pendent ? 'pendent d’audios' : (g.passed ? 'definitiva' : 'provisional'))) + '</div></button></td>';
       }).join('');
       const started = new Set(rs.map(r => r.blockName)).size;
       const mean = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : null;
@@ -16261,20 +16355,121 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const startedN = names.filter(nm => res().some(r => r.studentName === nm && r.studentGroup === grp)).length;
     const footCells = tl.map(t => {
       const means = names.map(nm => res().filter(r => r.studentName === nm && r.blockName === t.name)).filter(a => a.length)
-        .map(hs => hs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / hs.length);
+        .map(hs => thmGroupGrade(hs, t.name, grp).nota * 10);
       return '<td style="text-align:center;font-weight:800;padding:8px 6px;border-top:2px solid rgba(255,255,255,.2)">' + (means.length ? nota10(means.reduce((a, b) => a + b, 0) / means.length) : '—') + '</td>';
     }).join('');
     const foot = '<tfoot><tr><td style="position:sticky;left:0;background:#17122b;padding:8px 6px;font-weight:800;white-space:nowrap">Mitjana del grup (sobre 10)</td>' + footCells + '</tr></tfoot>';
     f.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
         '<div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
-      '<p style="opacity:.7;margin:8px 0 12px">' + startedN + ' de ' + names.length + ' alumnes han començat · toca un nom per veure les notes, o una tasca per veure-la.</p>' +
+      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b> i percentatge a cada cel·la · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
       '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
     f.style.display = 'flex';
     f.querySelector('#thm-class-inact').onchange = e => { window.thmShowInactive = e.target.checked; openClass(f.dataset.grp); };
     const q = f.querySelector('#thm-class-q');
     q.oninput = () => { const qq = norm(q.value); f.querySelectorAll('#thm-class-body tr[data-nm]').forEach(el => { el.style.display = (!qq || el.dataset.nm.includes(qq)) ? '' : 'none'; }); };
   }
+  // Detall d'un alumne en una activitat: parts (capítol × nivell) → respostes concretes de cada part
+  let thmDetailSt = null;
+  const thmNorm = x => String(x || '').replace(/^PRL · /, '').trim();
+  function openActDetail(nm, task, grp) {
+    thmDetailSt = { nm: nm, task: task, grp: grp, part: null, keys: [], res: null };
+    thmShow('<div style="padding:24px;opacity:.8">Carregant les respostes…</div>', function () { openClass(grp); });
+    pushToGoogleAppsScript('sync').then(function (res) {
+      thmDetailSt.res = res || {};
+      thmDetailRender();
+    }).catch(function () {
+      thmShow('<div style="padding:16px">No s’han pogut carregar les respostes. Torna-ho a provar.</div>', function () { openClass(grp); });
+    });
+  }
+  function thmDetailRender() {
+    const st = thmDetailSt; if (!st || !st.res) return;
+    thmShow(thmDetailHtml(st), function () { openClass(st.grp); });
+  }
+  // Obri una part (índex) o torna a la llista de parts (null)
+  window.thmPartOpen = function (i) {
+    if (!thmDetailSt) return;
+    thmDetailSt.part = (i === null || i === undefined) ? null : thmDetailSt.keys[i];
+    thmDetailRender();
+  };
+  function thmDetailHtml(st) {
+    const AX = (typeof THM_AX !== 'undefined') ? THM_AX : {};
+    const actName = thmNorm(st.task);
+    const eix = AX[actName] || '';
+    const NIV = { '1': 'Amb ajuda', '2': 'Amb pistes', '3': 'Sense ajuda' };
+    const isOk = r => String(r.encert) === '1';
+    const cell = 'padding:8px 6px';
+    // Parts: les de la puntuació (resultats) i les de les respostes paraula a paraula
+    const latest = {};
+    (st.res.results || []).filter(r => r.studentName === st.nm && thmNorm(r.blockName) === actName)
+      .forEach(r => { latest[thmPartKey(r.detail)] = r; });
+    const elBy = {};
+    (st.res.respostes || []).filter(r => r.alumne === st.nm && thmNorm(r.activitat) === actName).forEach(r => {
+      const k = (r.bloc || 'Sense capítol') + '|' + String(r.nivell || '');
+      (elBy[k] = elBy[k] || []).push(r);
+    });
+    const keys = Array.from(new Set(Object.keys(latest).concat(Object.keys(elBy))))
+      .sort((x, y) => x.localeCompare(y, 'ca'));
+    st.keys = keys;
+    const parts = keys.map(k => {
+      const els = elBy[k] || [];
+      const r = latest[k];
+      const ok = els.filter(isOk).length, n = els.length;
+      const answered = els.filter(x => String(x.encert) !== '-').length;
+      const pct = n ? ok / n * 100 : (r ? (Number(r.percentage) || 0) : 0);
+      const bl = k.split('|')[0], lv = k.split('|')[1];
+      return { key: k, bloc: bl, nivell: lv, label: NIV[lv] || '', els: els, ok: ok, n: n, answered: n ? answered : 1, pct: pct };
+    });
+    const man = thmManualOf(st.nm, st.task);
+    const gr = man
+      ? { nota: Number(man.nota), compl: Number(man.completat) / 100, done: 1, total: thmPartsTotal(st.task), passed: true, pct: Number(man.nota) * 10 }
+      : (thmNorm(st.task) === 'Fluïdesa'
+        ? { nota: 0, compl: 0, done: 0, total: thmPartsTotal(st.task), passed: false, pct: 0, pendent: true }
+        : thmGradeParts(parts.map(p => ({ pct: p.pct, n: p.n, answered: p.answered })), thmPartsTotal(st.task), thmDeadlinePassed(st.task, st.grp)));
+    const head = '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-thm-act="back" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">← Tornar</button><button type="button" data-thm-act="close" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Tanca</button></div>';
+    const title = '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + (eix ? ' · ' + esc(eix) : '') + '</div><h3 style="margin:2px 0 0;font-size:22px">' + esc(actName) + '</h3><div style="font-size:15px;opacity:.9;margin-top:2px">' + esc(st.nm) + '</div></div>';
+    if (!parts.length) return head + title + '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:14px"><b>Encara no ha fet cap apartat d’aquesta activitat.</b></div>';
+    const sum = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : (gr.pendent ? 'pendent d’audios' : (gr.passed ? 'definitiva' : 'provisional'))) + '</div><div style="font-size:30px;font-weight:800">' + nota10(gr.nota * 10) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + gr.done + ' de ' + gr.total + ' parts fetes (' + Math.round(gr.compl * 100) + '%) · mitjana de les parts ' + nota10(gr.pct) + '</div></div>';
+    const back = '<button type="button" onclick="thmPartOpen(null)" style="background:none;border:0;color:#c4b5fd;font-weight:700;cursor:pointer;padding:0;margin-top:12px;display:block">← Totes les parts</button>';
+    const mBtn = '<button type="button" onclick="thmManualOpen()" style="margin-top:12px;padding:8px 14px;border-radius:12px;border:1px solid rgba(196,181,253,.5);background:none;color:#c4b5fd;font-weight:700;cursor:pointer">✎ Nota manual</button>';
+    if (st.part === null) {
+      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer"><td style="' + cell + '">' + esc(p.bloc) + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + Math.round(p.pct) + '%</td><td style="' + cell + ';text-align:center;font-weight:800">' + nota10(p.pct) + '</td></tr>').join('');
+      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">% encert</th><th style="' + cell + ';text-align:center">Nota</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>';
+      return head + title + sum + mBtn + tbl;
+    }
+    const p = parts.find(x => x.key === st.part);
+    if (!p) return head + title + sum + back;
+    const det = p.n
+      ? '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Element</th><th style="' + cell + '">Resposta</th><th style="' + cell + '">Correcta</th><th style="' + cell + ';text-align:center">Encert</th></tr></thead><tbody>' + p.els.map(r => '<tr style="border-top:1px solid rgba(255,255,255,.08);' + (String(r.encert) === '-' ? 'opacity:.55' : '') + '"><td style="' + cell + '">' + esc(r.element) + '</td><td style="' + cell + '">' + esc(r.resposta_alumne || '-') + '</td><td style="' + cell + '">' + esc(r.resposta_correcta || '—') + '</td><td style="' + cell + ';text-align:center;font-weight:800;color:' + (isOk(r) ? '#3DDC97' : '#FF6B6B') + '">' + (isOk(r) ? '✓' : (String(r.encert) === '0' ? '✗' : '-')) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:12px;font-size:14px">Aquest apartat només té puntuació global: no hi ha respostes paraula a paraula.</div>';
+    return head + title + sum + back + '<div style="margin-top:12px;font-weight:700">' + esc(p.bloc) + (p.label ? ' · ' + esc(p.label) : '') + ' · ' + (p.n ? p.ok + ' de ' + p.n + ' encerts · ' : '') + nota10(p.pct) + '</div>' + det;
+  }
+  // Nota manual: prima sobre la de l'app (una per alumne i activitat)
+  window.thmManualOpen = function () {
+    const st = thmDetailSt; if (!st) return;
+    const man = thmManualOf(st.nm, st.task) || {};
+    const inp = 'width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:15px;box-sizing:border-box';
+    thmShow('<div style="margin-top:8px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + '</div><h3 style="margin:2px 0 12px;font-size:20px">Nota manual · ' + esc(thmNorm(st.task)) + '</h3><div style="font-size:15px;margin-bottom:12px">' + esc(st.nm) + '</div>' +
+      '<label style="display:block;margin-bottom:10px;font-size:13px">Nota (sobre 10)<input id="thm-man-nota" type="number" min="0" max="10" step="0.1" value="' + (man.nota != null ? man.nota : '') + '" style="' + inp + '"></label>' +
+      '<label style="display:block;margin-bottom:10px;font-size:13px">Percentatge completat<input id="thm-man-pct" type="number" min="0" max="100" step="1" value="' + (man.completat != null ? man.completat : 100) + '" style="' + inp + '"></label>' +
+      '<label style="display:block;margin-bottom:12px;font-size:13px">Comentari<textarea id="thm-man-com" rows="3" style="' + inp + '">' + esc(man.comentari || '') + '</textarea></label>' +
+      '<p id="thm-man-msg" style="margin:0 0 10px;color:#FCA5A5;font-size:13px;min-height:16px"></p>' +
+      '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" onclick="thmDetailRender()" style="padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;cursor:pointer">Cancel·la</button><button type="button" onclick="thmManualSave()" style="padding:10px 16px;border-radius:12px;border:0;background:#6A47F0;color:#fff;font-weight:700;cursor:pointer">Desa la nota manual</button></div></div>',
+      function () { thmDetailRender(); });
+  };
+  window.thmManualSave = function () {
+    const st = thmDetailSt; if (!st) return;
+    const nota = parseFloat(document.getElementById('thm-man-nota').value), pct = parseFloat(document.getElementById('thm-man-pct').value);
+    const msg = document.getElementById('thm-man-msg');
+    if (!(nota >= 0 && nota <= 10)) { msg.textContent = 'La nota ha d’estar entre 0 i 10.'; return; }
+    if (!(pct >= 0 && pct <= 100)) { msg.textContent = 'El percentatge ha d’estar entre 0 i 100.'; return; }
+    msg.textContent = 'Desant…';
+    pushToGoogleAppsScript('nota_manual_save', { alumne: st.nm, grup: st.grp, activitat: thmNorm(st.task), nota: nota, completat: pct, comentari: document.getElementById('thm-man-com').value }).then(function (r) {
+      if (!r || !r.ok) { msg.textContent = 'No s’ha pogut desar.'; return; }
+      window.__thmRespFresh = false;
+      thmLoadResp(function () { thmDetailRender(); });
+    }).catch(function () { msg.textContent = 'No s’ha pogut desar.'; });
+  };
   // Finestra de grup (fins a 25 alumnes) i fitxa d'alumne amb els nivells de cada tasca (demo, només lectura)
   function thmOverlay() {
     let o = document.getElementById('thm-ov');
@@ -16302,7 +16497,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const b = e.target.closest && e.target.closest('#thm-mods [data-thm-act]');
     if (!b) return;
     const a = b.dataset.thmAct;
-    if (a === 'class') { e.preventDefault(); e.stopPropagation(); openClass(b.dataset.grp); return; }
+    if (a === 'class') { e.preventDefault(); e.stopPropagation(); window.__thmRespFresh = false; openClass(b.dataset.grp); return; }
     if (a === 'grp') { e.preventDefault(); e.stopPropagation(); openGroup(b.dataset.task, b.dataset.grp); }
     else if (a === 'full') { e.preventDefault(); e.stopPropagation(); openFull(); }
     else if (a === 'task') { e.preventDefault(); e.stopPropagation(); openTask(b.dataset.task); }
@@ -16609,6 +16804,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   }
   function startPreview() {
     window.__thmPreview = true;
+    document.body.classList.add('thm-preview');
     window.__thmSavedStudent = (typeof currentStudent !== 'undefined') ? currentStudent : null;
     document.body.classList.remove('role-teacher');
     document.body.classList.add('role-student');
@@ -16619,6 +16815,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   }
   function endPreview() {
     window.__thmPreview = false;
+    document.body.classList.remove('thm-preview');
     currentStudent = window.__thmSavedStudent || null;
     document.body.classList.remove('role-student', 'subj-select');
     document.body.classList.add('role-teacher');

@@ -11388,7 +11388,7 @@ function migrarCens_(generarNoves) {
     }
     // Desa la sessió (contestades amb la resposta de l'alumne; les que falten, «-») al registre de respostes
     function saveSession() {
-      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b), nv = String(S.n || '');
+      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b), nv = (S.n === undefined || S.n === null) ? '' : String(S.n);
       const items = S.q.map((it, j) => {
         const a = ans.find(y => y.i === j);
         return { tasca_id: '', activitat: BLOCK_NAME, bloc: bl, nivell: nv, intent: 1,
@@ -11397,7 +11397,7 @@ function migrarCens_(generarNoves) {
           encert: a ? (a.ok ? '1' : '0') : '-', punts: a && a.ok ? 1 : 0, temps_s: 0, dades_extra: '{}' };
       });
       // Desament al servidor desactivat fins que el Apps Script tinga l'acció response_save (aprovació pendent)
-      const RESP_SAVE_ENABLED = false;
+      const RESP_SAVE_ENABLED = true;
       try { if (RESP_SAVE_ENABLED && typeof pushToGoogleAppsScript === 'function') { const pr = pushToGoogleAppsScript('response_save', items); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
       return items;
     }

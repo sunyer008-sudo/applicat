@@ -16283,7 +16283,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const mean = parts.reduce((t, p) => t + p.pct, 0) / parts.length;
     const frac = parts.reduce((t, p) => t + (p.n ? p.answered / p.n : 1), 0);
     const compl = Math.min(1, frac / total);
-    return { nota: mean / 10 * compl, compl: compl, done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: mean };
+    // Regla: les paraules no respostes compten com a 0 a la nota (sobre el total de parts);
+    // el completat es mostra a part i no redueix la nota una segona vegada.
+    const sumPct = parts.reduce((t, p) => t + p.pct, 0);
+    const nota = Math.min(10, sumPct / Math.max(total, 1) / 10);
+    return { nota: nota, compl: compl, done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: mean };
   }
   // Respostes de tots els alumnes (sincronitzades amb el servidor); si no n'hi ha, es fa servir la puntuació
   window.thmRespCache = window.thmRespCache || [];

@@ -15630,6 +15630,9 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
   body.role-student #student-badge-btn { left: 16px !important; right: auto !important; width: calc(50% - 24px) !important; min-width: 0 !important; height: 48px !important; justify-content: center !important; }
   body.role-student #ma-hdr-comm { right: 16px !important; left: auto !important; width: calc(50% - 24px) !important; min-width: 0 !important; height: 48px !important; justify-content: center !important; }
   body.role-student #header-home-controls > div:nth-child(2) { flex: 0 0 auto !important; }
+  /* Barra inferior de l'alumne: botó d'alumne en verd maragda (més visible, sense competir amb el morat i el blau) */
+  body.role-student #main-app-header button#student-badge-btn { background: rgba(16,185,129,.16) !important; border: 2px solid #10B981 !important; color: #065F46 !important; }
+  html.dark body.role-student #main-app-header button#student-badge-btn { background: rgba(16,185,129,.20) !important; border-color: #10B981 !important; color: #A7F3D0 !important; }
   body.role-student #header-home-controls > div:first-child { min-width: 0; }
   body.role-teacher #main-app-header #header-home-controls > div:first-child div[onclick="openTeacherPanel()"] { padding: 0 !important; width: 40px !important; }
 }

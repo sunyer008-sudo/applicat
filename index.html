@@ -17503,6 +17503,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         }
         draw();
       }
+      function solved() {
+        if (!G || G.phase !== 'answer') return;
+        G.msg = 'Resolta: ' + G.players[G.turn].name + ' ho anota a la plantilla de paper.';
+        nextTurn(false); draw();
+      }
       function check() {
         const inp = document.getElementById('eq-in'); const ok = norm(inp && inp.value) === norm(G.card.word);
         if (ok) { G.players[G.turn].score++; G.msg = 'Correcte! +1 punt per a ' + G.players[G.turn].name + '.'; }
@@ -17520,7 +17525,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         const total = G.players.reduce((a, x) => a + x.score, 0);
         let body = '';
         if (G.phase === 'roll') body = '<p style="font-size:18px;font-weight:700;margin:16px 0 6px">Torn de ' + esc(p.name) + '</p>' +
-          '<div style="display:flex;justify-content:center;margin:10px 0 14px"><div id="eq-die" style="width:124px;height:124px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #3A22B8;cursor:pointer;user-select:none">' + faceHtml(G.dieFace) + '</div></div>' +
+          '<div style="display:flex;justify-content:center;margin:10px 0 14px"><div id="eq-die" style="width:160px;height:160px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #3A22B8;cursor:pointer;user-select:none">' + faceHtml(G.dieFace) + '</div></div>' +
           '<button type="button" id="eq-roll" style="' + BTN_ON + ';width:100%;font-size:18px"' + (G.rolling ? ' disabled' : '') + '>' + (G.rolling ? 'Girant…' : 'Toca el dau per llançar-lo') + '</button>';
         else if (G.phase === 'answer') {
           const c = G.card;
@@ -17530,23 +17535,22 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
           const picHtml = showPic ? (c.visualHtml || '<div style="font-size:64px">' + esc(c.emoji || '') + '</div>') : '';
           const iniIdx = c.scr.indexOf(c.word.charAt(0));
           const letHtml = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px">' + c.scr.split('').map((ch, i) =>
-            '<span style="width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:' + (showIni && i === iniIdx ? '#94a3b8' : 'rgba(255,255,255,.12)') + '">' + esc(ch) + '</span>').join('') + '</div>';
+            '<span style="width:66px;height:66px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;background:' + (showIni && i === iniIdx ? '#94a3b8' : 'rgba(255,255,255,.12)') + '">' + esc(ch) + '</span>').join('') + '</div>';
           const faceShow = '<div style="display:flex;justify-content:center;margin:8px 0 4px"><div style="width:96px;height:96px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #3A22B8">' + faceHtml(G.face) + '</div></div>';
-          body = '<p style="margin:14px 0 6px;font-weight:700">Torn de ' + esc(p.name) + ' · ordena les lletres i escriu la paraula</p>' + faceShow +
+          body = '<p style="margin:14px 0 6px;font-weight:700">Torn de ' + esc(p.name) + ' · ordena les lletres i escriu la paraula al full de paper</p>' + faceShow +
             '<div style="text-align:center;background:rgba(255,255,255,.08);border-radius:18px;padding:14px">' + picHtml + letHtml + '</div>' +
-            '<input id="eq-in" autocomplete="off" autocapitalize="off" placeholder="Escriu la paraula" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;font-size:18px">' +
-            '<div style="display:flex;gap:10px;margin-top:10px"><button type="button" id="eq-ok" style="' + BTN_ON + ';flex:1">Comprova</button><button type="button" id="eq-no" style="' + BTN + ';flex:1">No ho sé</button></div>';
+            '<div style="display:flex;gap:12px;margin-top:18px"><button type="button" id="eq-ok" style="' + BTN_ON + ';flex:1;font-size:18px;padding:16px">Resolta · passa el dau</button><button type="button" id="eq-no" style="' + BTN + ';flex:1;font-size:18px;padding:16px">No ho sé</button></div>';
         }
         const timerBar = '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b style="font-size:20px">' + fmt(G.left) + '</b><span style="opacity:.8">' + (G.extra ? 'Fase extra · junts' : 'Temps de joc') + ' · ' + (G.mode === 'comp' ? 'Competitiu' : 'Cooperatiu') + '</span></div>' +
           '<div style="height:8px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(100 * G.left / (G.extra ? 300 : 600)) + '%;background:#FFC233"></i></div>';
-        o.innerHTML = '<div style="max-width:520px;margin:0 auto">' +
+        o.innerHTML = '<div style="max-width:760px;margin:0 auto">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:18px;font-weight:800;margin:0">' + esc(G.lvl.name) + '</h2><button type="button" id="eq-x" style="' + BTN + '">Surt</button></div>' +
           timerBar + '<div style="margin-top:8px">' + scores + (G.mode === 'coop' ? '<span style="display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;background:#6D4AFF">Total del grup: <b>' + total + '</b></span>' : '') + '</div>' +
           (G.msg ? '<p style="margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08)">' + esc(G.msg) + '</p>' : '') + body + '</div>';
         document.getElementById('eq-x').onclick = close;
         const r = document.getElementById('eq-roll'); if (r) r.onclick = roll;
         const dd = document.getElementById('eq-die'); if (dd) dd.onclick = roll;
-        const ok = document.getElementById('eq-ok'); if (ok) ok.onclick = check;
+        const ok = document.getElementById('eq-ok'); if (ok) ok.onclick = solved;
         const no = document.getElementById('eq-no'); if (no) no.onclick = skip;
         const inp = document.getElementById('eq-in'); if (inp) { if (typedWord) inp.value = typedWord; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); inp.oninput = e => { typedWord = e.target.value; }; inp.onkeydown = e => { if (e.key === 'Enter') check(); }; }
       }

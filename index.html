@@ -1616,6 +1616,7 @@ html.dark .act-sub { color: #cfd8e3; }
 
       <!-- VISTA DOCENT 4: CENS D'ALUMNAT I CONTRASENYES PERPETUES -->
       <div id="teacher-view-roster" class="hidden flex-1 overflow-auto p-5 sm:p-6 space-y-5 bg-slate-50/40">
+        <button type="button" id="tp-qr-btn" class="tp-add-btn" onclick="tpShowQr()" title="Mostra el codi QR de l'app per als mòbils de l'alumnat"><i data-lucide="qr-code" class="w-5 h-5"></i><span>Mostrar QR de l'app per als mòbils</span></button>
         <button type="button" id="tp-add-toggle" class="tp-add-btn" onclick="tpRosterForms()"><i data-lucide="plus" class="w-5 h-5"></i><span>Afegir alumnat o grup</span></button>
         <!-- Gestió de grups / cursos -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
@@ -14913,6 +14914,7 @@ function migrarCens_(generarNoves) {
       }
     }
 
+    function tpShowQr() { openMobileQrModal(); }
     function openMobileQrModal() {
       const modal = document.getElementById('mobile-qr-modal');
       if (!modal) return;

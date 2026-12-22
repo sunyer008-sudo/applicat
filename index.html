@@ -15954,7 +15954,12 @@ body.role-teacher:not(.thm-ready) #header-home-controls > div:nth-child(2) { vis
 #thm-mods .thm-badge { background: #FB7185; color: #1A1030; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 800; }
 #thm-mods .thm-panel { margin-top: 8px; padding: 12px; border-radius: 14px; background: rgba(127,127,127,.1); min-width: 260px; }
 #thm-mods .thm-cal-panel { min-width: 300px; }
-#thm-mods .thm-mini-h { font-weight: 700; text-transform: capitalize; margin-bottom: 6px; }
+#thm-mods .thm-mini-h { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#thm-mods .thm-mini-h span::first-letter { text-transform: uppercase; }
+#thm-mods .thm-mini-h span { display: inline-block; }
+#thm-mods .thm-mini-nav { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+#thm-mods .thm-mini-nav:hover { background: rgba(127,127,127,.15); }
+#thm-mods .thm-mini-now { display: block; margin: 0 auto 6px; padding: 4px 10px; background: none; border: 0; color: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 #thm-mods .thm-mini-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12px; }
 #thm-mods .thm-mini-g b { font-size: 10px; opacity: .6; font-weight: 700; }
 #thm-mods .thm-mini-g span { padding: 4px 0; border-radius: 6px; }
@@ -16122,8 +16127,10 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     }
     return out;
   }
+  // Mes que es veu al calendari del docent, comptat des del mes actual (es manté encara que es redibuixe la pàgina)
+  let thmCalOff = 0;
   function thmMiniCal() {
-    const d = new Date(), y = d.getFullYear(), mo = d.getMonth();
+    const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + thmCalOff, 1), y = d.getFullYear(), mo = d.getMonth();
     const start = (new Date(y, mo, 1).getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
     // Color segons el tipus: Prova, Entrega, Tasca (color de l'eix) i Avís. Si un dia té més d'un, guanya el de més prioritat.
     const TYPE_COL = { Prova: '#FF6B6B', Entrega: '#5AA9FF', Avís: '#9AA3B2' };
@@ -16155,9 +16162,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     for (let i = 0; i < start; i++) cells += '<span></span>';
     for (let dd = 1; dd <= days; dd++) {
       const key = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
-      cells += '<span class="thm-day-btn' + (ev[key] ? ' has' : '') + (dd === d.getDate() ? ' today' : '') + '" data-thm-day="' + key + '"' + (ev[key] ? ' style="background:' + ev[key].col + '33;font-weight:700"' : '') + '>' + dd + '</span>';
+      cells += '<span class="thm-day-btn' + (ev[key] ? ' has' : '') + (!thmCalOff && dd === now.getDate() ? ' today' : '') + '" data-thm-day="' + key + '"' + (ev[key] ? ' style="background:' + ev[key].col + '33;font-weight:700"' : '') + '>' + dd + '</span>';
     }
-    return '<div class="thm-mini"><div class="thm-mini-h">' + d.toLocaleString('ca', { month: 'long', year: 'numeric' }) + '</div><div class="thm-mini-g">' +
+    return '<div class="thm-mini"><div class="thm-mini-h"><button type="button" class="thm-mini-nav" data-thm-month="-1" aria-label="Mes anterior">‹</button><span aria-live="polite">' + d.toLocaleString('ca', { month: 'long', year: 'numeric' }) + '</span><button type="button" class="thm-mini-nav" data-thm-month="1" aria-label="Mes següent">›</button></div>' + (thmCalOff ? '<button type="button" class="thm-mini-now" data-thm-month="0">Torna al mes actual</button>' : '') + '<div class="thm-mini-g">' +
       ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'].map(x => '<b>' + x + '</b>').join('') + cells + '</div></div>';
   }
   function thmFilterAules() {
@@ -16680,6 +16687,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   document.addEventListener('click', function (e) {
+    const mb = e.target.closest && e.target.closest('[data-thm-month]');
+    if (mb) {
+      e.preventDefault();
+      const n = Number(mb.dataset.thmMonth); thmCalOff = n ? thmCalOff + n : 0;
+      const old = mb.closest('.thm-mini'), par = old.parentNode; old.outerHTML = thmMiniCal();
+      const f = par.querySelector('[data-thm-month="' + (n || 1) + '"]'); if (f) f.focus();
+      return;
+    }
     const day = e.target.closest && e.target.closest('[data-thm-day]');
     if (day) { e.preventDefault(); thmDayOpen(day.dataset.thmDay); return; }
     const a = e.target.closest && e.target.closest('#thm-day-ov [data-thm-dact]');

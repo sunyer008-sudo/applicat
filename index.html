@@ -3978,6 +3978,7 @@ function migrarCens_(generarNoves) {
     let currentStudent = null;
     let isTeacherAuthenticated = false;
     let sessionToken = '';
+    let rosterLoaded = false; // només és cert quan el servidor ha enviat el cens en esta sessió
     let sessionExpiring = false;
     let teacherResultsMode = 'recent';
 
@@ -4321,6 +4322,7 @@ function migrarCens_(generarNoves) {
       studentResultsLog = [];
       studentCommentsLog = [];
       authorizedStudents = [];
+      rosterLoaded = false;
       ['llenguacat_results_log', 'llenguacat_comments_log', 'llenguacat_authorized_students'].forEach(k => {
         try { localStorage.removeItem(k); } catch (e) {}
       });
@@ -4547,6 +4549,7 @@ function migrarCens_(generarNoves) {
         }
         if (Array.isArray(data.roster)) {
           authorizedStudents = data.roster;
+          rosterLoaded = true;
           persistRoster();
         }
       }
@@ -6834,6 +6837,39 @@ function migrarCens_(generarNoves) {
       renderTeacherRosterTable();
     }
 
+    // --- PROTECCIÓ DEL CENS ---
+    // El servidor substitueix tot el cens pel que rep. Per això, abans de cada canvi es torna a carregar
+    // la llista del servidor; si no es pot, no s'envia res.
+    async function rosterReady() {
+      rosterLoaded = false;
+      await syncFromGoogleAppsScript(false);
+      if (rosterLoaded) return true;
+      if (isTeacherAuthenticated) showToast('No s\'ha guardat cap canvi: no s\'ha pogut carregar el cens. Torna-ho a provar.', true);
+      renderTeacherRosterTable();
+      return false;
+    }
+    function rosterBanner() {
+      const host = document.getElementById('teacher-view-roster');
+      if (!host) return;
+      let b = document.getElementById('roster-load-warning');
+      if (rosterLoaded || !isTeacherAuthenticated) { if (b) b.remove(); return; }
+      if (b) return;
+      b = document.createElement('div');
+      b.id = 'roster-load-warning';
+      b.setAttribute('role', 'alert');
+      b.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:#78350f;color:#fef3c7;border:2px solid #f59e0b;font-size:14px;font-weight:600';
+      b.innerHTML = '<span style="flex:1 1 220px">No s\'ha pogut carregar el cens. La llista pot estar incompleta i, fins que es carregue, no es guardarà cap canvi.</span><button type="button" style="padding:10px 16px;border-radius:12px;border:0;background:#fef3c7;color:#78350f;font-weight:800;cursor:pointer">Torna a carregar</button>';
+      b.querySelector('button').onclick = async (e) => {
+        const bt = e.currentTarget; bt.disabled = true; bt.textContent = 'Carregant…';
+        await syncFromGoogleAppsScript(true);
+        if (bt.isConnected) { bt.disabled = false; bt.textContent = 'Torna a carregar'; }
+      };
+      host.insertBefore(b, host.firstChild);
+    }
+    // Els resultats es guarden pel nom: dos alumnes amb el mateix nom es mesclarien.
+    function rosterNameKey(n) { return String(n || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    function rosterNameTaken(n) { const k = rosterNameKey(n); return authorizedStudents.some(s => rosterNameKey(s.name) === k); }
+
     async function addStudentToRoster() {
       const name = (document.getElementById('roster-new-name')?.value || '').trim();
       const group = (document.getElementById('roster-new-group')?.value || '1r ESO A').trim();
@@ -6845,7 +6881,9 @@ function migrarCens_(generarNoves) {
         return;
       }
       if (password.length < 6) { showToast('La contrasenya ha de tindre almenys 6 caràcters.', true); return; }
+      if (!(await rosterReady())) return;
       if (authorizedStudents.some(s => s.username === username)) { showToast('Aquest usuari ja existeix al cens.', true); return; }
+      if (rosterNameTaken(name)) { showToast('Ja hi ha un alumne amb este nom i els resultats es mesclarien. Posa-li un nom diferent.', true); return; }
       authorizedStudents.push({ id: 'stu_' + Date.now(), name, group, username, password });
       const r = await saveRoster(false);
       if (r && r.ok) {
@@ -6859,25 +6897,27 @@ function migrarCens_(generarNoves) {
     async function importBulkRoster() {
       const raw = (document.getElementById('roster-bulk-textarea')?.value || '').trim();
       if (!raw) return;
+      if (!(await rosterReady())) return;
       const rejected = [];
-      let added = 0;
+      let added = 0, saved = false;
       raw.split(/\r?\n/).forEach(line => {
         if (!line.trim()) return;
         const parts = line.split(/[;\t,]/).map(p => p.trim());
         const username = (parts[2] || '').normalize('NFC').toLowerCase();
         const ok = parts.length >= 4 && parts[0] && /^[a-z0-9._\-àáèéíòóúüïçñ]{2,40}$/.test(username) && parts[3].length >= 6 &&
-                   !authorizedStudents.some(s => s.username === username);
+                   !authorizedStudents.some(s => s.username === username) && !rosterNameTaken(parts[0]);
         if (!ok) { rejected.push(parts[0] || line.slice(0, 20)); return; }
         authorizedStudents.push({ id: 'stu_' + Math.random().toString(36).slice(2, 8), name: parts[0], group: parts[1] || 'General', username: username, password: parts[3] });
         added++;
       });
       if (added > 0) {
         const r = await saveRoster(false);
-        if (r && r.ok) document.getElementById('roster-bulk-textarea').value = '';
+        saved = !!(r && r.ok);
+        if (saved) document.getElementById('roster-bulk-textarea').value = '';
       }
       if (rejected.length) {
-        showToast('Files no importades (usuari no vàlid o repetit, o contrasenya de menys de 6 caràcters): ' + rejected.slice(0, 5).join(', ') + (rejected.length > 5 ? '…' : ''), true);
-      } else if (added > 0) {
+        showToast('Files no importades (usuari no vàlid, usuari o nom repetit, o contrasenya de menys de 6 caràcters): ' + rejected.slice(0, 5).join(', ') + (rejected.length > 5 ? '…' : ''), true);
+      } else if (saved) {
         showToast(added + ' alumnes afegits al cens.');
       }
       refreshTeacherPanelData();
@@ -6891,17 +6931,25 @@ function migrarCens_(generarNoves) {
     }
 
     async function removeStudentFromRoster(id) {
-      authorizedStudents = authorizedStudents.filter(s => s.id !== id);
+      // L'id és la posició al full i pot canviar en recarregar: es busca per usuari.
+      const username = (authorizedStudents.find(s => s.id === id) || {}).username;
+      if (!username || !(await rosterReady())) return;
+      if (!authorizedStudents.some(s => s.username === username)) { refreshTeacherPanelData(); return; }
+      authorizedStudents = authorizedStudents.filter(s => s.username !== username);
       await saveRoster(authorizedStudents.length === 0);
       refreshTeacherPanelData();
     }
 
     async function changeStudentPassword(id) {
-      const s = authorizedStudents.find(x => x.id === id);
+      let s = authorizedStudents.find(x => x.id === id);
       if (!s) return;
       const np = ((await appPrompt('Nova contrasenya per a ' + s.name + ' (mínim 6 caràcters):', { title: 'Canvia la contrasenya', input: { type: 'password' }, okText: 'Canvia-la' })) || '').trim();
       if (!np) return;
       if (np.length < 6) { showToast('La contrasenya ha de tindre almenys 6 caràcters.', true); return; }
+      const username = s.username;
+      if (!(await rosterReady())) return;
+      s = authorizedStudents.find(x => x.username === username);
+      if (!s) { showToast('Este alumne ja no és al cens.', true); refreshTeacherPanelData(); return; }
       s.password = np;
       const r = await saveRoster(false);
       if (r && r.ok) showToast('Contrasenya canviada per a ' + s.name + '.');
@@ -6910,6 +6958,7 @@ function migrarCens_(generarNoves) {
 
     // Envia el cens al servidor. Les contrasenyes noves viatgen una sola vegada i el servidor les desa amb hash.
     async function saveRoster(allowEmpty) {
+      if (!rosterLoaded) { showToast('No s\'ha guardat cap canvi: el cens no està carregat.', true); return { ok: false, error: 'cens no carregat' }; }
       const payload = authorizedStudents.map(s => ({ name: s.name, group: s.group, username: s.username, password: s.password || '' }));
       const r = await pushToGoogleAppsScript('roster_save', payload, allowEmpty ? { allowEmpty: true } : {});
       if (r && r.ok) {
@@ -6918,6 +6967,7 @@ function migrarCens_(generarNoves) {
         if (r.skipped && r.skipped.length) showToast('No s\'han creat (falta contrasenya): ' + r.skipped.join(', '), true);
       } else {
         showToast('No s\'ha desat el cens: ' + errText(r) + (r && r.detail ? ' (' + r.detail + ')' : ''), true);
+        rosterLoaded = false;
         await syncFromGoogleAppsScript(false); // torna a l'estat real del servidor
       }
       return r;
@@ -15190,6 +15240,7 @@ function migrarCens_(generarNoves) {
     renderTeacherRosterTable();
   });
   renderTeacherRosterTable = function () {
+    rosterBanner();
     const grp = document.getElementById('roster-filter-group-select')?.value || 'ALL';
     const q = (document.getElementById('roster-search-input')?.value || '').trim().toLowerCase();
     const filtered = authorizedStudents.filter(s => {

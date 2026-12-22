@@ -298,7 +298,6 @@
     body.prl-immersive-recording #prl-closed-phases-wrapper,
     body.prl-immersive-recording #prl-status-pills-wrap,
     body.prl-immersive-recording #prl-model-voice-btn,
-    body.prl-immersive-recording #prl-live-transcript-bar,
     body.prl-immersive-recording #prl-grid-header-bar,
     body.prl-immersive-recording #prl-grid-footer-actions {
       display: none !important;
@@ -587,6 +586,27 @@ html.dark .act-sub { color: #cfd8e3; }
     #el-card-container button.bg-slate-100 { border-radius: 9999px !important; padding: .95rem 1.1rem !important; font-size: 1rem !important; font-weight: 600 !important; }
     #el-active-topbar { border-radius: 1.4rem !important; }
     #el-active-topbar > div > span, #el-active-topbar button { border-radius: 9999px !important; }
+  </style>
+  <style id="ts-css">
+    .ts-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .ts-l { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ts-t { font-size: 18px; font-weight: 800; }
+    .ts-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(127,127,127,.18); }
+    .ts-b { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .ts-b.ts-val[aria-pressed="true"] { background: #6A47F0; color: #fff; }
+    .ts-b.ts-cas[aria-pressed="true"] { background: #C73A18; color: #fff; }
+    .ts-help { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .ts-b:focus-visible, .ts-help:focus-visible, #ts-choose button:focus-visible { outline: 3px solid #C9B3FF; outline-offset: 2px; }
+    .ts-guide { list-style: decimal; margin: 0 0 16px; padding: 14px 18px 14px 38px; border-radius: 18px; background: rgba(127,127,127,.1); font-size: 15px; line-height: 1.5; }
+    .ts-guide li + li { margin-top: 6px; }
+    #ts-panel { margin-top: 8px; }
+    #ts-panel .ts-b { min-height: 38px; padding: 0 14px; font-size: 14px; }
+    #thm-mods .thm-course.cas { background: #C73A18; }
+    #ts-choose { position: fixed; inset: 0; z-index: 9000; display: flex; padding: 24px 16px; overflow: auto; background: var(--bg-canvas, #17122b); color: var(--b-text, #f5f3ff); }
+    .ts-choose-in { width: 100%; max-width: 760px; margin: auto; }
+    #ts-choose h2 { margin: 0; font-size: 28px; font-weight: 800; }
+    #ts-choose p { margin: 6px 0 0; font-size: 16px; opacity: .8; }
+    .ts-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 18px; }
   </style>
   <style id="subj-css">
     body.subj-select #view-courses-home > *:not(#sh-select) { display: none !important; }
@@ -951,6 +971,12 @@ html.dark .act-sub { color: #cfd8e3; }
     html:not(.dark) .el-hint:not(.on) small { color:#475569; }
     .el-gain { font-size:22px; font-weight:800; margin-bottom:4px; }
     html body.el-play #el-card-container > div:nth-child(3) > .el-hints + .flex-wrap { margin-top:12px !important; margin-bottom:auto !important; }
+  </style>
+  <style id="el-time-css">
+    /* ENTRE LLETRES · COMPTE ENRERE PER PARAULA */
+    .el-time { display:inline-flex; align-items:center; gap:6px; flex:none; white-space:nowrap; min-width:84px; justify-content:center; padding:7px 12px; border-radius:999px; border:2px solid #4A3F7A; background:#2A2247; color:#F5F1FF; font-weight:800; font-size:18px; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .el-time.low { background:#7F1D1D; border-color:#FCA5A5; color:#fff; }
+    html:not(.dark) .el-time:not(.low) { background:#FFFFFF; border-color:#CBD5E1; color:#0F172A; }
   </style>
   <style id="cl-css">
     .ad2.cl { --a-c1:#FFFFFF; --a-c2:#E2E8F0; --a-bd:#CBD5E1; --a-tx:#0F172A; --a-sec:#475569; --a-bg:#F1F5F9; --a-edge:#CBD5E1; display:flex; flex-direction:column; gap:14px; font-family:'Lexend',system-ui,sans-serif; color:var(--a-tx); }
@@ -3040,7 +3066,7 @@ function migrarCens_(generarNoves) {
       <div id="ml-header-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Mural lector · Per què llegim?</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Classifica situacions de lectura i construeix el mural de l'aula.</p>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Classifica situacions de lectura, debat els vídeos i fes la línia del temps.</p>
         </div>
         <button onclick="openPrlSubcategory('eix1', 'expressio_oral')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 bg-white/80 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-[#D5CEC0] dark:border-slate-700 transition-colors shrink-0 self-start">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -3061,12 +3087,8 @@ function migrarCens_(generarNoves) {
               <div class="font-extrabold text-xs text-slate-900 dark:text-slate-100">2. Vídeos i Debat</div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Nivell 4 · Debat en equips cooperatius</div>
             </button>
-            <button type="button" id="ml-tab-mural" onclick="switchMuralLectorTab('mural')" class="ml-tab-btn p-3 rounded-2xl border-2 border-transparent bg-slate-100/80 dark:bg-slate-900/70 text-left opacity-85 hover:opacity-100 transition-all">
-              <div class="font-extrabold text-xs text-slate-900 dark:text-slate-100">3. Plantilla 1 i Mural</div>
-              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Redacció d'equip i pissarra d'aula</div>
-            </button>
             <button type="button" id="ml-tab-timeline" onclick="switchMuralLectorTab('timeline')" class="ml-tab-btn p-3 rounded-2xl border-2 border-transparent bg-slate-100/80 dark:bg-slate-900/70 text-left opacity-85 hover:opacity-100 transition-all">
-              <div class="font-extrabold text-xs text-slate-900 dark:text-slate-100">4. Línia del temps</div>
+              <div class="font-extrabold text-xs text-slate-900 dark:text-slate-100">3. Línia del temps</div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Annex 1 · Pràctiques lectores del curs</div>
             </button>
           </div>
@@ -3163,63 +3185,13 @@ function migrarCens_(generarNoves) {
             <ul class="list-disc list-inside space-y-1">
               <li>Presenta breument l'opinió consensuada pel grup sense llegir literalment.</li>
               <li>Utilitza connectors d'expressió oral: <em>En primer lloc, pel que fa a..., coincidim que..., per exemple...</em></li>
-              <li>Escolta activament les aportacions de la resta de grups abans de passar a redactar la Plantilla 1.</li>
+              <li>Escolta activament les aportacions de la resta de grups abans de passar a la fase següent.</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- FASE 3: PLANTILLA 1 ("LLEGIR ÉS IMPORTANT PERQUÈ...") I MURAL LECTOR D'AULA -->
-      <div id="ml-panel-mural" class="hidden space-y-5 animate-fade-in">
-        <div class="med-card rounded-3xl border p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">Plantilla 1 · Consens d'equip</span>
-              <h3 class="font-serif text-xl font-bold text-slate-900">Llegir és important perquè...</h3>
-            </div>
-            <button type="button" id="ml-clear-btn" onclick="clearMuralBoard()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-xl border border-slate-200">
-              Restaura mural base
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Equip / Portaveu</label>
-              <input type="text" id="ml-team-name" placeholder="Ex.: Equip 2 (Laia)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
-            </div>
-            <div class="sm:col-span-3">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Categoria del mural</label>
-              <select id="ml-category-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white font-semibold">
-                <option value="plaer">Llegir per plaer</option>
-                <option value="estudiar">Llegir per a estudiar</option>
-                <option value="treballar">Llegir per a treballar</option>
-                <option value="viure">Llegir per a viure</option>
-              </select>
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Oració consensuada *</label>
-              <input type="text" id="ml-idea-input" onkeydown="if(event.key==='Enter') addIdeaToMuralBoard()" placeholder="Ex.: Per entendre les notícies i no deixar-nos enganyar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
-            </div>
-            <div class="sm:col-span-2 flex items-end">
-              <button type="button" onclick="addIdeaToMuralBoard()" class="w-full btn-med-primary py-2.5 px-3 rounded-xl text-xs font-extrabold">
-                + Penja al mural
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pissarra visual del Mural Lector (4 columnes com a la Imatge 2) -->
-        <div class="med-card rounded-3xl border p-5 sm:p-7 space-y-4">
-          <div class="text-center space-y-1">
-            <span class="badge-med-clay px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider">Producte final de classe · Imatge 2</span>
-            <h3 class="font-serif text-2xl font-bold text-slate-900">La importància de llegir · Aportacions de l'alumnat</h3>
-          </div>
-          <div id="ml-board-scope" class="flex flex-wrap items-center justify-center gap-2"></div>
-          <div id="ml-board-columns" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2"></div>
-        </div>
-      </div>
-
-      <!-- FASE 4: ANNEX 1 · LÍNIA DEL TEMPS DE PRÀCTIQUES LECTORES DEL CURS -->
+      <!-- FASE 3: ANNEX 1 · LÍNIA DEL TEMPS DE PRÀCTIQUES LECTORES DEL CURS -->
       <div id="ml-panel-timeline" class="hidden space-y-5 animate-fade-in">
         <div class="med-card rounded-3xl border p-5 sm:p-6 space-y-4">
           <div>
@@ -3365,7 +3337,7 @@ function migrarCens_(generarNoves) {
       <div id="prl-workspace-header" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-900">Fluïdesa · Domini de la paraula i lectura en veu alta</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Llig cada fila d'esquerra a dreta en veu alta. El sistema mesura el temps, verifica la pronunciació i enregistra el teu àudio.</p>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Llig cada fila d'esquerra a dreta en veu alta. L'app mesura el temps i enregistra la lectura només en aquest dispositiu. Després pots enviar-la per correu al teu professor o professora.</p>
         </div>
         <button onclick="openPrlSubcategory('eix2', 'velocitat_fluidesa')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 bg-white/80 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-[#D5CEC0] dark:border-slate-700 transition-colors shrink-0 self-start">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
@@ -3405,7 +3377,7 @@ function migrarCens_(generarNoves) {
               <span id="prl-timer-display">00:00.0</span>
             </div>
             <span id="prl-list-type-badge" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-900 border border-teal-200 text-xs font-semibold">
-              Cronòmetre + Gravació + Correcció ràpida (1 clic)
+              Cronòmetre + Gravació al dispositiu
             </span>
           </div>
 
@@ -3422,16 +3394,6 @@ function migrarCens_(generarNoves) {
           </div>
         </div>
 
-        <!-- Indicador d'escolta activa i transcripció en temps real -->
-        <div id="prl-live-transcript-bar" class="hidden rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade-in">
-          <div class="flex items-center gap-2.5">
-            <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping shrink-0"></span>
-            <span class="text-xs font-bold text-emerald-950 dark:text-emerald-200">Micròfon actiu · Llig de dalt a baix, d'esquerra a dreta:</span>
-          </div>
-          <div id="prl-live-heard-text" class="text-xs font-mono text-emerald-800 dark:text-emerald-300 italic truncate max-w-md">
-            Escoltant la teua veu...
-          </div>
-        </div>
       </div>
 
       <!-- GRAELLA TIPOGRAFICA FIDEL AL PDF (DUES COLUMNES EN MINÚSCULA D'IMPREMTA) -->
@@ -3455,19 +3417,19 @@ function migrarCens_(generarNoves) {
             <span>Reinicia llista</span>
           </button>
 
-          <button type="button" id="prl-grid-next-session-btn" disabled onclick="goToNextPrlSession()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold cursor-not-allowed transition-all" title="Finalitza i avalua la lectura actual per desbloquejar la fase següent">
+          <button type="button" id="prl-grid-next-session-btn" disabled onclick="goToNextPrlSession()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold cursor-not-allowed transition-all" title="Finalitza la lectura actual per desbloquejar la fase següent">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span id="prl-grid-next-session-label">Completa la Fase 1 per avançar</span>
           </button>
 
           <button type="button" id="prl-finish-btn" onclick="finishPrlReadingSession()" class="btn-med-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold transition-all">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-300"></i>
-            <span>Finalitza i avalua la lectura</span>
+            <span>Finalitza la lectura</span>
           </button>
         </div>
       </div>
 
-      <!-- RESULTAT I VERIFICACIÓ DE LA LECTURA + REPRODUCTOR D'ÀUDIO -->
+      <!-- LECTURA ACABADA: TEMPS, REPRODUCTOR I ENVIAMENT PER CORREU -->
       <div id="prl-result-card" class="hidden med-card rounded-3xl border p-6 sm:p-8 space-y-5 animate-fade-in"></div>
     </section>
 
@@ -3982,6 +3944,20 @@ function migrarCens_(generarNoves) {
     let sessionExpiring = false;
     let teacherResultsMode = 'recent';
 
+    // --- ASSIGNATURA: valencià i castellà separats per al docent ---
+    // La matèria va dins del nom de l'activitat: «Castellano · …» és castellà; la resta («PRL · …», Identificació…) és valencià.
+    // allResultsLog guarda tots els resultats; studentResultsLog és el que es veu: el docent només veu l'assignatura triada.
+    const CAS_PREFIX = 'Castellano · ';
+    const SUBJECTS = { val: 'Valencià', cas: 'Castellano' };
+    let allResultsLog = [];
+    let teacherSubject = 'val';
+    function subjectOf(activity) { return String(activity || '').startsWith(CAS_PREFIX) ? 'cas' : 'val'; }
+    function shortActivity(activity) { return String(activity || '').replace(/^(PRL|Castellano) · /, ''); }
+    function applyTeacherSubject() {
+      studentResultsLog = isTeacherAuthenticated ? allResultsLog.filter(r => subjectOf(r.blockName) === teacherSubject) : allResultsLog;
+    }
+    function setResultsLog(list) { allResultsLog = list; applyTeacherSubject(); }
+
     function loadAppsScriptConfig() {
       const inp = document.getElementById('apps-script-url-input');
       if (inp && GOOGLE_APPS_SCRIPT_URL) inp.value = GOOGLE_APPS_SCRIPT_URL;
@@ -4039,7 +4015,7 @@ function migrarCens_(generarNoves) {
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 ${configuredGroups.map(grp => {
                   const stuInGrp = authorizedStudents.filter(s => s.group === grp);
-                  const recsInGrp = studentResultsLog.filter(r => r.studentGroup === grp);
+                  const recsInGrp = studentResultsLog.filter(r => r.studentGroup === grp && !isUngraded(r));
                   const avgGrp = recsInGrp.length
                     ? Math.round(recsInGrp.reduce((a, b) => a + (Number(b.percentage) || 0), 0) / recsInGrp.length) + '%'
                     : 'Sense sessions';
@@ -4105,18 +4081,16 @@ function migrarCens_(generarNoves) {
         const stuRecs = studentResultsLog.filter(r => r.studentName === liveExcelSelectedStudent);
         const stuComments = studentCommentsLog.filter(c => c.studentName === liveExcelSelectedStudent);
         const allBlocks = Array.from(new Set([
-          'PRL · Fluïdesa',
+          ...(teacherSubject === 'cas' ? [] : ['PRL · Fluïdesa',
           'PRL · Entre lletres',
           'PRL · Mural lector',
           'PRL · A la deriva',
           'PRL · Microtextos',
           'Identificació',
-          'Pronoms Febles',
+          'Pronoms Febles']),
           ...stuRecs.map(r => r.blockName).filter(Boolean)
         ]));
-        const globalAvg = stuRecs.length
-          ? Math.round(stuRecs.reduce((a, b) => a + (Number(b.percentage) || 0), 0) / stuRecs.length)
-          : 0;
+        const stuGi = gradeInfo(stuRecs);
         if (rowCount) rowCount.textContent = `${stuRecs.length} registres · ${liveExcelSelectedStudent}`;
 
         container.innerHTML = `
@@ -4132,8 +4106,8 @@ function migrarCens_(generarNoves) {
               </div>
               <div class="flex items-center gap-2 text-xs font-mono font-extrabold">
                 <span class="text-sm font-sans text-slate-900 dark:text-white">${esc(liveExcelSelectedStudent)}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">Mitjana: ${stuRecs.length ? globalAvg + '%' : '-'}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Nota: ${stuRecs.length ? (globalAvg / 10).toFixed(1) : '-'}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">Mitjana oficial: ${stuGi.n ? Math.round(stuGi.first) + '%' : '-'}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Nota: ${stuGi.n ? (stuGi.final / 10).toFixed(1) : '-'}</span>
               </div>
             </div>
 
@@ -4141,7 +4115,7 @@ function migrarCens_(generarNoves) {
               ${allBlocks.map(blk => {
                 const bRecs = stuRecs.filter(r => r.blockName === blk);
                 const bAvg = bRecs.length
-                  ? Math.round(bRecs.reduce((a, b) => a + (Number(b.percentage) || 0), 0) / bRecs.length) + '%'
+                  ? isUngraded(bRecs[0]) ? 'Sense nota' : Math.round(gradeInfo(bRecs).first) + '%'
                   : 'Sense intents';
                 return `
                   <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
@@ -4174,7 +4148,7 @@ function migrarCens_(generarNoves) {
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-slate-700 dark:text-slate-200">${esc(r.dateFormatted)}</td>
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-slate-900 dark:text-white">${esc(axLabel(r.blockName))}</td>
                       <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-slate-700 dark:text-slate-200">${esc(r.detail)}</td>
-                      <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">${r.score}/${r.total} (${r.percentage}%)</td>
+                      <td class="border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-bold text-emerald-700 dark:text-emerald-300">${isUngraded(r) ? 'Feta · sense nota' : `${r.score}/${r.total} (${r.percentage}%)`}</td>
                     </tr>
                   `).join('') : `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-500">Aquest alumne encara no ha realitzat cap activitat.</td></tr>`}
                 </tbody>
@@ -4189,7 +4163,7 @@ function migrarCens_(generarNoves) {
       let rows = [];
       if (sheetName === 'Resultats') {
         headers = ['Data', 'Alumne', 'Grup', 'Activitat', 'Detall', 'Encerts', 'Total', '%'];
-        rows = studentResultsLog.map(r => [r.dateFormatted, r.studentName, r.studentGroup, r.blockName, r.detail, r.score, r.total, r.percentage + '%']);
+        rows = studentResultsLog.map(r => [r.dateFormatted, r.studentName, r.studentGroup, r.blockName, r.detail, ...(isUngraded(r) ? ['Feta', '', ''] : [r.score, r.total, r.percentage + '%'])]);
       } else if (sheetName === 'Comentaris') {
         headers = ['Data', 'Alumne', 'Grup', 'Tema', 'Missatge'];
         rows = studentCommentsLog.map(c => [c.dateFormatted, c.studentName, c.studentGroup, c.topic, c.message]);
@@ -4319,7 +4293,8 @@ function migrarCens_(generarNoves) {
         sessionStorage.removeItem('llenguacat_current_student');
         sessionStorage.removeItem('llenguacat_session_token');
       } catch (e) {}
-      studentResultsLog = [];
+      setResultsLog([]);
+      teacherSubject = 'val';
       studentCommentsLog = [];
       authorizedStudents = [];
       rosterLoaded = false;
@@ -4539,10 +4514,12 @@ function migrarCens_(generarNoves) {
       }
       lastSyncAt = Date.now();
       if (Array.isArray(data.results)) {
-        studentResultsLog = data.results;
-        persistLog('llenguacat_results_log', studentResultsLog);
+        setResultsLog(data.results);
+        persistLog('llenguacat_results_log', allResultsLog);
       }
       if (isTeacherAuthenticated) {
+        if (Array.isArray(data.respostes)) window.thmRespCache = data.respostes;
+        if (Array.isArray(data.notes_manuals)) window.thmManualCache = data.notes_manuals;
         if (Array.isArray(data.comments)) {
           studentCommentsLog = data.comments;
           persistLog('llenguacat_comments_log', studentCommentsLog);
@@ -4626,9 +4603,9 @@ function migrarCens_(generarNoves) {
 
       try {
         const savedResults = localStorage.getItem('llenguacat_results_log');
-        studentResultsLog = savedResults ? JSON.parse(savedResults) : [];
+        setResultsLog(savedResults ? JSON.parse(savedResults) : []);
       } catch (e) {
-        studentResultsLog = [];
+        setResultsLog([]);
       }
 
       try {
@@ -4665,7 +4642,7 @@ function migrarCens_(generarNoves) {
       authorizedStudents = [];
       try { localStorage.removeItem('llenguacat_authorized_students'); } catch (e) {}
       if (!sessionToken) {
-        studentResultsLog = [];
+        setResultsLog([]);
         studentCommentsLog = [];
         try { localStorage.removeItem('llenguacat_results_log'); localStorage.removeItem('llenguacat_comments_log'); } catch (e) {}
       }
@@ -4932,38 +4909,40 @@ function migrarCens_(generarNoves) {
       }
     }
 
-    function addTeacherAgendaItem() {
-      const date = (document.getElementById('agenda-new-date')?.value || '').trim();
-      const group = (document.getElementById('agenda-new-group')?.value || 'ALL').trim();
-      const type = (document.getElementById('agenda-new-type')?.value || 'Activitat').trim();
-      const title = (document.getElementById('agenda-new-title')?.value || '').trim();
-      const desc = (document.getElementById('agenda-new-desc')?.value || '').trim();
-
-      if (!date || !title) return;
-
-      courseAgendaItems.push({
-        id: 'ag_' + Date.now(),
-        date,
-        group,
-        type,
-        title,
-        desc
-      });
-      localStorage.setItem('llenguacat_course_agenda_v1', JSON.stringify(courseAgendaItems));
-      pushToGoogleAppsScript('agenda_save', courseAgendaItems);
-
-      document.getElementById('agenda-new-title').value = '';
-      document.getElementById('agenda-new-desc').value = '';
-      renderHomeAgendaSection();
-      refreshTeacherPanelData();
+    // Tot canvi de l'agenda passa per ací: abans es torna a llegir la del servidor, perquè una còpia antiga
+    // no esborre tasques ni avisos publicats des d'un altre dispositiu. Si no es pot llegir, no es guarda res.
+    let agendaQueue = Promise.resolve();
+    function agendaSave(change) {
+      const run = async () => {
+        if (!await syncFromGoogleAppsScript()) return { ok: false, error: 'xarxa' };
+        const before = courseAgendaItems;
+        courseAgendaItems = change(before.filter(x => !x.own));
+        const r = await pushToGoogleAppsScript('agenda_save', courseAgendaItems) || { ok: false, error: 'xarxa' };
+        if (!r.ok) courseAgendaItems = before;
+        persistLog('llenguacat_course_agenda_v1', courseAgendaItems);
+        renderHomeAgendaSection();
+        refreshTeacherPanelData();
+        return r;
+      };
+      return agendaQueue = agendaQueue.then(run, run);
     }
 
-    function removeTeacherAgendaItem(id) {
-      courseAgendaItems = courseAgendaItems.filter(a => a.id !== id);
-      localStorage.setItem('llenguacat_course_agenda_v1', JSON.stringify(courseAgendaItems));
-      pushToGoogleAppsScript('agenda_save', courseAgendaItems);
-      renderHomeAgendaSection();
-      refreshTeacherPanelData();
+    async function addTeacherAgendaItem(dateEnd) {
+      const val = id => (document.getElementById(id)?.value || '').trim();
+      const date = val('agenda-new-date'), title = val('agenda-new-title'), desc = val('agenda-new-desc');
+      if (!date || !title) return { ok: false, error: 'dades' };
+      const item = { id: 'ag_' + Date.now(), date, group: val('agenda-new-group') || 'ALL', type: val('agenda-new-type') || 'Activitat', title, desc };
+      if (dateEnd) item.dateEnd = dateEnd;
+      const fill = (t, d) => { document.getElementById('agenda-new-title').value = t; document.getElementById('agenda-new-desc').value = d; };
+      fill('', '');
+      const r = await agendaSave(list => list.concat([item]));
+      if (!r.ok) { fill(title, desc); showToast('No s\'ha guardat «' + title + '». Comprova la connexió i torna-ho a provar.', true); }
+      return r;
+    }
+
+    async function removeTeacherAgendaItem(id) {
+      const r = await agendaSave(list => list.filter(a => a.id !== id));
+      if (!r.ok) showToast('No s\'ha eliminat. Comprova la connexió i torna-ho a provar.', true);
     }
 
     function renderTeacherAgendaAdminList() {
@@ -5037,9 +5016,10 @@ function migrarCens_(generarNoves) {
         percentage: pct
       };
 
-      studentResultsLog.unshift(entry);
-      if (studentResultsLog.length > 1000) studentResultsLog.length = 1000;
-      persistLog('llenguacat_results_log', studentResultsLog);
+      allResultsLog.unshift(entry);
+      if (allResultsLog.length > 1000) allResultsLog.length = 1000;
+      applyTeacherSubject();
+      persistLog('llenguacat_results_log', allResultsLog);
       pushToGoogleAppsScript('result', entry);
       sendResultToGoogleForm(entry);
     }
@@ -5142,7 +5122,7 @@ function migrarCens_(generarNoves) {
                 id: 'mural_lector',
                 badge: 'Activitat 1 · Activa',
                 title: 'Mural lector · Per què llegim?',
-                desc: 'Situacions de lectura, debat, mural i línia del temps.',
+                desc: 'Situacions de lectura, debat i línia del temps.',
                 launch: () => {
                   hideAllTopViews();
                   document.getElementById('view-prl-expressio-oral')?.classList.remove('hidden');
@@ -6194,6 +6174,7 @@ function migrarCens_(generarNoves) {
         await flushOutbox();
         await syncFromGoogleAppsScript(false);
         refreshTeacherPanelData();
+        openSubjectChooser();
       } finally {
         teacherLoginInFlight = false;
         setLoginBusy(teacherBtn, false);
@@ -6282,7 +6263,7 @@ function migrarCens_(generarNoves) {
       const row = (left, right) => `<li class="py-3 flex items-center justify-between gap-3 text-sm">${left}${right}</li>`;
       const recentResults = results.slice(0, 5).map(r => row(
         `<span class="min-w-0"><strong class="tp-h">${esc(r.studentName)}</strong> <span class="tp-m">· ${esc(r.studentGroup)} · ${esc(axLabel(r.blockName))}</span></span>`,
-        `<span class="shrink-0 font-mono font-bold tp-h">${esc(String(r.score))}/${esc(String(r.total))}</span>`)).join('');
+        `<span class="shrink-0 font-mono font-bold tp-h">${esc(scoreTxt(r))}</span>`)).join('');
       const recentComments = comments.slice(0, 4).map(c => `
         <li class="py-3 text-sm"><strong class="tp-h">${esc(c.studentName)}</strong> <span class="tp-m">· ${esc(c.topic)}</span>
           <div class="tp-m truncate">${esc(c.message)}</div></li>`).join('');
@@ -6542,8 +6523,8 @@ function migrarCens_(generarNoves) {
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.studentGroup)}</td>
             <td class="py-2.5 px-3.5 text-xs font-semibold text-slate-800">${esc(axLabel(r.blockName))}</td>
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.detail)}</td>
-            <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${r.score}/${r.total}</td>
-            <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.percentage >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.percentage}%</span></td>
+            <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${scoreTxt(r)}</td>
+            <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${isUngraded(r) ? 'bg-slate-100 text-slate-700' : r.percentage >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isUngraded(r) ? 'Sense nota' : r.percentage + '%'}</span></td>
           </tr>
         `).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Cap registre coincideix amb el filtre.</td></tr>`;
       }
@@ -6588,17 +6569,17 @@ function migrarCens_(generarNoves) {
       const offRecs = officialRecs(d.recs);
       const gi = gradeInfo(d.recs);
       const avg = offRecs.length ? Math.round(offRecs.reduce((a, b) => a + (Number(b.percentage) || 0), 0) / offRecs.length) : null;
-      const chrono = d.recs.slice().reverse().slice(-12);
+      const chrono = d.recs.filter(r => !isUngraded(r)).reverse().slice(-12);
       const initials = d.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
       const byBlock = {};
-      d.recs.forEach(r => { const k = r.blockName || '—'; (byBlock[k] = byBlock[k] || []).push(Number(r.percentage) || 0); });
+      d.recs.filter(r => !isUngraded(r)).forEach(r => { const k = r.blockName || '—'; (byBlock[k] = byBlock[k] || []).push(Number(r.percentage) || 0); });
       const blocks = Object.entries(byBlock).map(([k, v]) => ({ k, n: v.length, avg: Math.round(v.reduce((a, b) => a + b, 0) / v.length) }))
         .sort((a, b) => b.n - a.n);
       const col = (p) => p >= 50 ? '#10B981' : '#F43F5E';
       const stat = (label, value) => `<div class="tp-card" style="padding:14px"><div class="tp-num" style="font-size:22px">${esc(String(value))}</div><div class="tp-label">${esc(label)}</div></div>`;
       const bars = chrono.length ? `<div class="tp-bars">${chrono.map(r =>
         `<div class="tp-bar" title="${esc(axLabel(r.blockName))} · ${esc(r.dateFormatted)} · ${esc(String(r.percentage))}%" style="height:${Math.max(4, Math.min(100, Number(r.percentage) || 0))}%;background:${col(Number(r.percentage) || 0)}"></div>`).join('')}</div>`
-        : '<p class="tp-m text-sm">Encara no hi ha activitats.</p>';
+        : '<p class="tp-m text-sm">Encara no hi ha activitats amb nota.</p>';
       const blockRows = blocks.map(b => `
         <div>
           <div class="flex items-center justify-between text-sm"><span class="tp-h">${esc(b.k)} <span class="tp-m font-normal">· ${b.n} ${b.n === 1 ? 'sessió' : 'sessions'}</span></span><span class="font-mono font-bold tp-h">${b.avg}%</span></div>
@@ -6607,7 +6588,7 @@ function migrarCens_(generarNoves) {
       const resRows = d.recs.slice(0, 15).map(r => `
         <li class="py-2.5 flex items-center justify-between gap-3 text-sm">
           <span class="min-w-0"><strong class="tp-h">${esc(axLabel(r.blockName))}</strong> <span class="tp-m">· ${esc(r.detail)} · ${esc(r.dateFormatted)}</span></span>
-          <span class="shrink-0 font-mono font-bold" style="color:${col(Number(r.percentage) || 0)}">${esc(String(r.score))}/${esc(String(r.total))}</span>
+          <span class="shrink-0 font-mono font-bold" style="color:${col(isUngraded(r) ? 100 : Number(r.percentage) || 0)}">${esc(scoreTxt(r))}</span>
         </li>`).join('');
       const comRows = d.comments.slice(0, 6).map(c => `
         <li class="py-2.5 text-sm"><strong class="tp-h">${esc(c.topic)}</strong> <span class="tp-m">· ${esc(c.dateFormatted)}</span><div class="tp-m">${esc(c.message)}</div></li>`).join('');
@@ -7004,7 +6985,8 @@ function migrarCens_(generarNoves) {
       const mBox = document.getElementById('bot-global-metrics');
       if (!mBox) return;
       const totalSessions = studentResultsLog.length;
-      const avgPct = totalSessions ? Math.round(studentResultsLog.reduce((a, b) => a + b.percentage, 0) / totalSessions) : 0;
+      const gradedLog = studentResultsLog.filter(r => !isUngraded(r));
+      const avgPct = gradedLog.length ? Math.round(gradedLog.reduce((a, b) => a + b.percentage, 0) / gradedLog.length) : 0;
       mBox.innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Sessions registrades</div><div class="text-2xl font-extrabold text-slate-900">${totalSessions}</div></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-xs text-slate-500">Mitjana global</div><div class="text-2xl font-extrabold text-emerald-700">${avgPct}%</div></div>
@@ -7023,7 +7005,7 @@ function migrarCens_(generarNoves) {
     }
 
     function exportResultsToExcelCSV() {
-      downloadCSVFile('Resultats_LlenguaCat.csv', [['Data', 'Alumne', 'Grup', 'Bloc', 'Detall', 'Encerts', 'Total', 'Percentatge'], ...studentResultsLog.map(r => [r.dateFormatted, r.studentName, r.studentGroup, r.blockName, r.detail, r.score, r.total, r.percentage])]);
+      downloadCSVFile('Resultats_' + (teacherSubject === 'cas' ? 'Castellano' : 'Valencia') + '_LlenguaCat.csv', [['Data', 'Alumne', 'Grup', 'Bloc', 'Detall', 'Encerts', 'Total', 'Percentatge'], ...studentResultsLog.map(r => [r.dateFormatted, r.studentName, r.studentGroup, r.blockName, r.detail, ...(isUngraded(r) ? ['Feta', '', ''] : [r.score, r.total, r.percentage])])]);
     }
     function exportCommentsToExcelCSV() {
       downloadCSVFile('Comentaris_LlenguaCat.csv', [['Data', 'Alumne', 'Grup', 'Tema', 'Missatge'], ...studentCommentsLog.map(c => [c.dateFormatted, c.studentName, c.studentGroup, c.topic, c.message])]);
@@ -7229,19 +7211,13 @@ function migrarCens_(generarNoves) {
       session: 'Sessió 1 · Inici',
       wordStatuses: [],
       isRecording: false,
-      hasRecordedSpeech: false,
       startTime: 0,
       elapsedSeconds: 0,
       timerInterval: null,
-      recognition: null,
       mediaRecorder: null,
       audioChunks: [],
       audioUrl: null,
-      transcriptBuffer: '',
-      audioCtx: null,
-      analyserNode: null,
-      prosodySampleTimer: null,
-      speechBursts: []
+      audioFile: null
     };
 
     function initPrlModule() {
@@ -7251,15 +7227,10 @@ function migrarCens_(generarNoves) {
     function updatePrlFinishButtonState() {
       const finishBtn = document.getElementById('prl-finish-btn');
       if (!finishBtn) return;
-      if (prlState.isRecording) {
-        finishBtn.disabled = false;
-        finishBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        return;
-      }
-      const hasSpeech = Boolean(prlState.hasRecordedSpeech && (prlState.transcriptBuffer || '').trim().length > 0);
-      finishBtn.disabled = !hasSpeech;
-      finishBtn.classList.toggle('opacity-50', !hasSpeech);
-      finishBtn.classList.toggle('cursor-not-allowed', !hasSpeech);
+      const on = prlState.isRecording;
+      finishBtn.disabled = !on;
+      finishBtn.classList.toggle('opacity-50', !on);
+      finishBtn.classList.toggle('cursor-not-allowed', !on);
     }
 
     function onPrlLevelChange() {
@@ -7274,7 +7245,7 @@ function migrarCens_(generarNoves) {
     }
 
     function loadSelectedPrlList(resetPhases = true) {
-      if (prlState.isRecording) stopPrlMicrophone();
+      if (prlState.isRecording) stopPrlMicrophone().then(discardPrlAudio); else discardPrlAudio();
       const lvl = prlState.level;
       const listId = document.getElementById('prl-list-select')?.value;
       const lists = PRL_LISTS_DB[lvl] || [];
@@ -7290,8 +7261,6 @@ function migrarCens_(generarNoves) {
 
       const flat = getPrlFlatWords(found);
       prlState.wordStatuses = flat.map(() => 'pending');
-      prlState.hasRecordedSpeech = false;
-      prlState.transcriptBuffer = '';
       prlState.elapsedSeconds = 0;
       document.getElementById('prl-timer-display').textContent = '00:00.0';
       document.getElementById('prl-result-card')?.classList.add('hidden');
@@ -7391,14 +7360,12 @@ function migrarCens_(generarNoves) {
 
     function selectUnlockedPrlPhase(idx) {
       if (idx > prlState.maxUnlockedPhase) return;
-      if (prlState.isRecording) stopPrlMicrophone();
+      if (prlState.isRecording) stopPrlMicrophone().then(discardPrlAudio); else discardPrlAudio();
       stopPrlModelVoice();
       prlState.phaseIndex = idx;
       prlState.session = PRL_CLOSED_PHASES[idx].id;
       const flat = getPrlFlatWords(prlState.listObj);
       prlState.wordStatuses = flat.map(() => 'pending');
-      prlState.hasRecordedSpeech = false;
-      prlState.transcriptBuffer = '';
       prlState.elapsedSeconds = 0;
       document.getElementById('prl-timer-display').textContent = '00:00.0';
       document.getElementById('prl-result-card')?.classList.add('hidden');
@@ -7509,9 +7476,9 @@ function migrarCens_(generarNoves) {
       if (prlState.isRecording) return;
       const resultVisible = !document.getElementById('prl-result-card')?.classList.contains('hidden');
       if (resultVisible) {
-        prlState.wordStatuses[idx] = prlState.wordStatuses[idx] === 'ok' ? 'error' : 'ok';
+        // Marca personal de repàs: no es guarda ni s'envia
+        prlState.wordStatuses[idx] = prlState.wordStatuses[idx] === 'error' ? 'pending' : 'error';
         renderPrlWordsGrid();
-        recalculatePrlSummaryFromStatuses(false);
         return;
       }
       if (prlState.phaseIndex === 1) {
@@ -8025,284 +7992,10 @@ function migrarCens_(generarNoves) {
       refreshModDominiListView();
     }
 
-    // --- RECONEIXEMENT DE VEU SEQÜENCIAL I ANALITZADOR DE LECTURA RÀPIDA ---
-    const PRL_HOMOPHONES_MAP = {
-      'la': ['a', 'là', 'las'],
-      'se': ['sé', 'ce', 'es'],
-      'el': ['al', 'ell', 'èl'],
-      'de': ['da', 'te'],
-      'els': ['als', 'ells', 'èls'],
-      'que': ['ké', 'ke', 'què'],
-      'amb': ['am', 'an', 'en', 'em', 'amp'],
-      'per': ['par', 'pel'],
-      'les': ['las', 'es'],
-      'al': ['el', 'a'],
-      'un': ['on', 'um'],
-      'me': ['ma', 'm'],
-      'fa': ['va', 'fà'],
-      'lleig': ['llet', 'llei', 'lleitx', 'leig'],
-      'veí': ['vehí', 'vei', 'beí'],
-      'hui': ['vui', 'ui', 'avui', 'oi'],
-      'sé': ['se', 'ce'],
-      'llig': ['llit', 'lli', 'llitx', 'lig'],
-      'ala': ['a la', 'alà', 'àla'],
-      'hora': ['ora', 'hores'],
-      'son': ['són', 'som'],
-      'nen': ['nens', 'nem'],
-      'cal': ['kal', 'gal'],
-      'lleó': ['lleo', 'leó'],
-      'pren': ['prem', 'prén'],
-      'raïm': ['raim', 'raïms'],
-      'tia': ['dia', 'tía'],
-      'vent': ['ven', 'vént'],
-      'vaig': ['bach', 'vaix', 'vatx', 'baig'],
-      'obri': ['obre', 'obrí'],
-      'amén': ['amen', 'amem'],
-      'bala': ['vala', 'bàla'],
-      'visa': ['bisa', 'vísa'],
-      'cedix': ['cedeix', 'sedix', 'cedis'],
-      'farà': ['fara', 'varà'],
-      'mire': ['mira', 'miré'],
-      'allà': ['alla', 'ayà'],
-      'pata': ['pàta', 'bata'],
-      'botó': ['boto', 'votó'],
-      'posa': ['pòsa', 'bosa'],
-      'dura': ['dúra', 'tura'],
-      'fuga': ['fúga', 'fuca'],
-      'boda': ['voda', 'bòda'],
-      'pell': ['vell', 'peu', 'pells'],
-      'duran': ['durant', 'dúran'],
-      'hagué': ['ague', 'hague', 'agé'],
-      'gatet': ['gats', 'catet'],
-      'anell': ['a nell', 'anyell', 'anel']
-    };
-
-    function normalizePrlPhoneticToken(str) {
-      return (str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/·/g, '')
-        .replace(/[^a-zçñ]/g, '')
-        .replace(/^h/, '')
-        .replace(/v/g, 'b')
-        .replace(/ll/g, 'y')
-        .replace(/ix/g, 'x')
-        .replace(/ig$/g, 'x')
-        .replace(/tx/g, 'x')
-        .replace(/tg|tj|dj/g, 'j')
-        .replace(/ss|ç|z/g, 's')
-        .replace(/qu|c(?=[aou])/g, 'k')
-        .replace(/gu(?=[ei])/g, 'g');
-    }
-
-    function levenshteinPrl(a, b) {
-      if (a === b) return 0;
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-        }
-      }
-      return dp[a.length][b.length];
-    }
-
-    function detectTargetStressType(word) {
-      const w = (word || '').toLowerCase().trim();
-      if (!w) return null;
-      // Paraules amb accent gràfic a l'última vocal -> agudes
-      if (/[àèéíòóú][^aeiouàèéíòóú]*$/i.test(w)) return 'aguda';
-      // Paraules de 2 o més síl·labes acabades en vocal sense accent -> planes
-      const vowelGroups = w.match(/[aeiouàèéíòóúïü]+/gi) || [];
-      if (vowelGroups.length >= 2 && /[aeiou]$/i.test(w)) return 'plana';
-      return null;
-    }
-
-    function getProsodyStressAtIndex(burstIdx, totalItems) {
-      const bursts = prlState.speechBursts || [];
-      if (!bursts.length) return null;
-      // Alineació proporcional del cop de veu enregistrat amb l'ítem
-      const mappedIdx = Math.min(bursts.length - 1, Math.floor((burstIdx / Math.max(1, totalItems)) * bursts.length));
-      return bursts[mappedIdx]?.stress || null;
-    }
-
-    function isPrlTokenMatch(targetRaw, spokenRaw, allowLoosePseudo = false, expectedStress = null, detectedStress = null) {
-      const tLow = (targetRaw || '').toLowerCase().trim();
-      const sLow = (spokenRaw || '').toLowerCase().trim();
-      if (!tLow || !sLow) return false;
-
-      // Si hi ha contrast d'accentuació (ex. dola / dolà) i tenim detecció prosòdica clara, la verifiquem primer
-      if (expectedStress && detectedStress && expectedStress !== detectedStress) {
-        return false;
-      }
-
-      if (tLow === sLow) return true;
-
-      // Comprovació d'homòfons del reconeixedor (només si no contradiu una detecció prosòdica diferent)
-      const homs = PRL_HOMOPHONES_MAP[tLow];
-      if (!expectedStress && homs && homs.includes(sLow)) return true;
-
-      // Si tenen exactament les mateixes lletres base (ex. dola vs dolà), comprovem accent gràfic i prosòdia
-      const tStrip = tLow.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const sStrip = sLow.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      if (tStrip === sStrip) {
-        const tHasAccent = /[àèéíòóú]/.test(tLow);
-        const sHasAccent = /[àèéíòóú]/.test(sLow);
-        if (tHasAccent && sHasAccent && tLow !== sLow) return false;
-        if (expectedStress && detectedStress && expectedStress !== detectedStress) return false;
-        return true;
-      }
-
-      if (expectedStress) return false;
-
-      const tNorm = normalizePrlPhoneticToken(tLow);
-      const sNorm = normalizePrlPhoneticToken(sLow);
-      if (!tNorm || !sNorm) return false;
-      if (tNorm === sNorm) return true;
-
-      const dist = levenshteinPrl(tNorm, sNorm);
-      if (tNorm.length >= 3 && dist <= 1) return true;
-      if (tNorm.length >= 6 && dist <= 2) return true;
-      if (allowLoosePseudo && tNorm.length >= 2 && dist <= 1) return true;
-      return false;
-    }
-
-    function evaluatePrlTranscriptAgainstGrid(transcriptText, isFinal = false) {
-      const flatItems = getPrlFlatWords(prlState.listObj);
-      if (!flatItems.length) return;
-
-      const isPseudoList = ['N1_L3', 'N1_L4', 'N1_L5', 'N1_L6', 'N1_L7', 'N1_L8', 'N1_L9', 'N1_L10', 'N2_L7', 'N2_L10'].includes(prlState.listObj?.id);
-      const isStressContrastList = ['N1_L5', 'N1_L6', 'N1_L7', 'N1_L8', 'N1_L9', 'N1_L10'].includes(prlState.listObj?.id);
-      const rawTokens = (transcriptText || '')
-        .toLowerCase()
-        .replace(/[-']/g, ' ')
-        .split(/\s+/)
-        .map(t => t.replace(/^[^a-zàèéíòóúïüçñ]+|[^a-zàèéíòóúïüçñ]+$/gi, ''))
-        .filter(Boolean);
-
-      if (!rawTokens.length) return;
-
-      // 1. Pre-expandeix tokens enganxats o partits respecte al vocabulari de la llista
-      const normTokens = [...rawTokens];
-      const n = flatItems.length;
-      const m = normTokens.length;
-      const matched = new Array(n).fill(false);
-
-      // Funció auxiliar que comprova si l'ítem i (1 o 2 paraules) encaixa a la posició j de normTokens
-      // Retorna el nombre de tokens consumits (1, 2 o 3), o 0 si no coincideix
-      const matchItemAtToken = (i, j) => {
-        if (j >= m) return 0;
-        const itemParts = flatItems[i].split(/[\s-]+/).filter(Boolean);
-        const expStress = isStressContrastList ? detectTargetStressType(itemParts[0]) : null;
-        const detStress = isStressContrastList ? getProsodyStressAtIndex(i, n) : null;
-
-        if (itemParts.length === 1) {
-          const target = itemParts[0];
-          // Coincidència directa 1-a-1
-          if (isPrlTokenMatch(target, normTokens[j], isPseudoList, expStress, detStress)) return 1;
-          // El reconeixedor ha partit la paraula en 2 trossos (ex: "a la" -> "ala")
-          if (j + 1 < m && isPrlTokenMatch(target, normTokens[j] + normTokens[j + 1], isPseudoList, expStress, detStress)) return 2;
-          return 0;
-        } else {
-          // Ítem de 2 paraules (Nivell 2)
-          if (j + 1 < m &&
-              isPrlTokenMatch(itemParts[0], normTokens[j], isPseudoList) &&
-              isPrlTokenMatch(itemParts[1], normTokens[j + 1], isPseudoList)) {
-            return 2;
-          }
-          // El reconeixedor ha fusionat les 2 paraules en 1 sol token
-          if (isPrlTokenMatch(itemParts[0] + itemParts[1], normTokens[j], isPseudoList)) {
-            return 1;
-          }
-          return 0;
-        }
-      };
-
-      // 2. Alineació global òptima (Programació Dinàmica): maximitza encerts en ordre sense salts destructius
-      // dp[i][j] = màxim d'ítems de [i..n-1] encertats usant tokens de [j..m-1]
-      const dp = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
-      const choice = Array.from({ length: n + 1 }, () => new Int8Array(m + 1)); // 0: skip item, -1: skip token, 1..3: match consuming k tokens
-
-      for (let i = n - 1; i >= 0; i--) {
-        for (let j = m - 1; j >= 0; j--) {
-          // Opció A: Ometre l'ítem i (error a la paraula i, però sense saltar tokens!)
-          let bestScore = dp[i + 1][j];
-          let bestMove = 0;
-
-          // Opció B: Ignorar un token sobrant/soroll j
-          if (dp[i][j + 1] > bestScore) {
-            bestScore = dp[i][j + 1];
-            bestMove = -1;
-          }
-
-          // Opció C: Encertar l'ítem i a la posició j
-          const consumed = matchItemAtToken(i, j);
-          if (consumed > 0 && j + consumed <= m) {
-            const candScore = 1 + dp[i + 1][j + consumed];
-            if (candScore >= bestScore) {
-              bestScore = candScore;
-              bestMove = consumed;
-            }
-          }
-
-          // Opció D: Dins un mateix token j hi ha fusionades l'ítem i i l'ítem i+1 (ex: "lase" -> "la" + "se")
-          if (i + 1 < n) {
-            const p0 = flatItems[i].split(/[\s-]+/)[0] || '';
-            const p1 = flatItems[i + 1].split(/[\s-]+/)[0] || '';
-            if (p0 && p1 && isPrlTokenMatch(p0 + p1, normTokens[j], isPseudoList)) {
-              const candMerged = 2 + dp[i + 2][j + 1];
-              if (candMerged >= bestScore) {
-                bestScore = candMerged;
-                bestMove = 9; // Marca especial: 2 ítems dins 1 token
-              }
-            }
-          }
-
-          dp[i][j] = bestScore;
-          choice[i][j] = bestMove;
-        }
-      }
-
-      // 3. Reconstrucció del camí òptim d'encerts
-      let ci = 0;
-      let cj = 0;
-      while (ci < n && cj < m) {
-        const mv = choice[ci][cj];
-        if (mv === 9) {
-          matched[ci] = true;
-          matched[ci + 1] = true;
-          ci += 2;
-          cj += 1;
-        } else if (mv > 0) {
-          matched[ci] = true;
-          ci += 1;
-          cj += mv;
-        } else if (mv === -1) {
-          cj += 1;
-        } else {
-          ci += 1;
-        }
-      }
-
-      // 4. Actualitza l'estat visual: només marca en roig les ja sobrepassades (o totes si isFinal)
-      // 4. Actualitza l'estat visual:
-      // Durant la lectura en directe només es marquen en verd ('ok') les paraules ja reconegudes;
-      // mai no es posen paraules o blocs futurs en roig fins que es finalitza i avalua (isFinal = true).
-      prlState.wordStatuses = flatItems.map((_, idx) => {
-        if (matched[idx]) return 'ok';
-        if (isFinal) return 'error';
-        return 'pending';
-      });
-
-      renderPrlWordsGrid();
-
-      // La gravació només s'atura quan l'usuari ho indica manualment
-    }
-
+    // --- LECTURA EN VEU ALTA: CRONÒMETRE I GRAVACIÓ AL DISPOSITIU ---
+    // Privadesa: la veu no ix mai del dispositiu des de l'app. No s'envia al servidor ni es fa servir el reconeixement
+    // de veu del navegador (que pot enviar l'àudio a l'empresa del navegador). La gravació només és en memòria fins
+    // que l'alumne la descarrega o la comparteix ell mateix per correu.
     function togglePrlMicrophone() {
       if (prlState.isRecording) {
         finishPrlReadingSession();
@@ -8311,27 +8004,51 @@ function migrarCens_(generarNoves) {
       }
     }
 
-    async function startPrlMicrophone() {
-      stopPrlModelVoice();
-      const flat = getPrlFlatWords(prlState.listObj);
-      prlState.wordStatuses = flat.map(() => 'pending');
-      prlState.transcriptBuffer = '';
-      prlState.hasRecordedSpeech = false;
-      prlState.audioChunks = [];
+    function discardPrlAudio() {
+      if (prlState.audioUrl) URL.revokeObjectURL(prlState.audioUrl);
       prlState.audioUrl = null;
-      prlState.speechBursts = [];
+      prlState.audioFile = null;
+      prlState.audioChunks = [];
+    }
+
+    let prlMicStarting = false;
+    async function startPrlMicrophone() {
+      if (prlMicStarting) return;
+      prlMicStarting = true;
+      stopPrlModelVoice();
+      discardPrlAudio();
+      prlState.mediaRecorder = null;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          // M4A si es pot (s'obri a qualsevol ordinador o mòbil); si no, el format propi del navegador
+          const mime = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+          const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+          mr.ondataavailable = e => { if (e.data.size > 0) prlState.audioChunks.push(e.data); };
+          mr.start(250);
+          prlState.mediaRecorder = mr;
+        } catch (e) {
+          stream.getTracks().forEach(t => t.stop());
+          throw e;
+        }
+      } catch (e) {
+        showToast('No es pot gravar: comprova el permís del micròfon. Pots llegir igualment amb el cronòmetre.', true);
+      }
+      prlMicStarting = false;
+
+      prlState.wordStatuses = getPrlFlatWords(prlState.listObj).map(() => 'pending');
       prlState.isRecording = true;
       prlState.startTime = performance.now();
-
       document.body.classList.add('prl-immersive-recording');
       document.getElementById('prl-result-card')?.classList.add('hidden');
       const micLbl = document.getElementById('prl-mic-btn-label');
-      if (micLbl) micLbl.textContent = "Atura l'enregistrament";
+      if (micLbl) micLbl.textContent = 'Acaba la lectura';
       const micBtn = document.getElementById('prl-mic-toggle-btn');
       if (micBtn) {
         micBtn.classList.remove('bg-[#3D6B5E]', 'hover:bg-[#2B5247]');
         micBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
       }
+      updatePrlFinishButtonState();
       renderPrlWordsGrid();
 
       if (prlState.timerInterval) clearInterval(prlState.timerInterval);
@@ -8340,124 +8057,6 @@ function migrarCens_(generarNoves) {
         const tDisp = document.getElementById('prl-timer-display');
         if (tDisp) tDisp.textContent = formatPrlSeconds(prlState.elapsedSeconds);
       }, 100);
-
-      // 1. Enregistrament d'àudio real + Analitzador acústic d'intensitat sil·làbica (plana vs aguda)
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        prlState.mediaRecorder = new MediaRecorder(stream);
-        prlState.mediaRecorder.ondataavailable = e => {
-          if (e.data.size > 0) {
-            prlState.audioChunks.push(e.data);
-          }
-        };
-        prlState.mediaRecorder.start(250);
-
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          const ctx = new AudioCtx();
-          const src = ctx.createMediaStreamSource(stream);
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 512;
-          src.connect(analyser);
-          prlState.audioCtx = ctx;
-          prlState.analyserNode = analyser;
-
-          const dataArr = new Uint8Array(analyser.frequencyBinCount);
-          let currentBurstFrames = [];
-          let silenceFrames = 0;
-
-          prlState.prosodySampleTimer = setInterval(() => {
-            if (!prlState.isRecording || !prlState.analyserNode) return;
-            analyser.getByteTimeDomainData(dataArr);
-            let sumSq = 0;
-            for (let k = 0; k < dataArr.length; k++) {
-              const v = (dataArr[k] - 128) / 128;
-              sumSq += v * v;
-            }
-            const rms = Math.sqrt(sumSq / dataArr.length);
-
-            if (rms > 0.025) {
-              currentBurstFrames.push(rms);
-              silenceFrames = 0;
-            } else if (currentBurstFrames.length > 0) {
-              silenceFrames++;
-              if (silenceFrames >= 3 && currentBurstFrames.length >= 3) {
-                // Compara la 1a síl·laba (plana) vs la 2a síl·laba (aguda) en energia i durada
-                const mid = Math.floor(currentBurstFrames.length / 2);
-                const firstHalf = currentBurstFrames.slice(0, Math.max(1, mid));
-                const secondHalf = currentBurstFrames.slice(Math.max(1, mid));
-                const maxFirst = Math.max(...firstHalf);
-                const maxSecond = Math.max(...secondHalf);
-                const avgFirst = firstHalf.reduce((a, b) => a + b, 0) / Math.max(1, firstHalf.length);
-                const avgSecond = secondHalf.reduce((a, b) => a + b, 0) / Math.max(1, secondHalf.length);
-
-                const scoreFirst = maxFirst * 0.6 + avgFirst * 0.4;
-                const scoreSecond = maxSecond * 0.6 + avgSecond * 0.4;
-                const isAguda = scoreSecond > scoreFirst * 1.03 || secondHalf.length > firstHalf.length + 1;
-                const stress = isAguda ? 'aguda' : 'plana';
-                prlState.speechBursts.push({ stress, frames: currentBurstFrames.length });
-                currentBurstFrames = [];
-              } else if (silenceFrames >= 3) {
-                currentBurstFrames = [];
-              }
-            }
-          }, 25);
-        }
-      } catch (e) {}
-
-      // 2. Reconeixement de veu en temps real (amb continuïtat automàtica per a lectures ràpides)
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRec) {
-        const rec = new SpeechRec();
-        rec.lang = 'ca-ES';
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.maxAlternatives = 3;
-
-        let committedTranscript = '';
-
-        rec.onresult = event => {
-          let interimTranscript = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            // Comprova les 3 alternatives fonètiques del reconeixedor per triar la que millor encaixa amb la llista
-            let bestAlt = event.results[i][0].transcript;
-            if (event.results[i].length > 1) {
-              const flatSet = new Set(getPrlFlatWords(prlState.listObj).join(' ').toLowerCase().split(/\s+/));
-              let bestHits = -1;
-              for (let a = 0; a < event.results[i].length; a++) {
-                const cand = event.results[i][a].transcript;
-                const hits = cand.toLowerCase().split(/\s+/).filter(w => flatSet.has(w)).length;
-                if (hits > bestHits) {
-                  bestHits = hits;
-                  bestAlt = cand;
-                }
-              }
-            }
-
-            if (event.results[i].isFinal) {
-              committedTranscript += ' ' + bestAlt;
-            } else {
-              interimTranscript += ' ' + bestAlt;
-            }
-          }
-
-          prlState.transcriptBuffer = (committedTranscript + ' ' + interimTranscript).trim();
-          if (prlState.transcriptBuffer.length > 0) {
-            prlState.hasRecordedSpeech = true;
-            updatePrlFinishButtonState();
-            evaluatePrlTranscriptAgainstGrid(prlState.transcriptBuffer, false);
-          }
-        };
-
-        rec.onend = () => {
-          if (prlState.isRecording) {
-            try { rec.start(); } catch (e) {}
-          }
-        };
-
-        prlState.recognition = rec;
-        try { rec.start(); } catch (e) {}
-      }
     }
 
     function stopPrlMicrophone() {
@@ -8465,12 +8064,6 @@ function migrarCens_(generarNoves) {
         prlState.isRecording = false;
         document.body.classList.remove('prl-immersive-recording');
         if (prlState.timerInterval) clearInterval(prlState.timerInterval);
-        if (prlState.prosodySampleTimer) clearInterval(prlState.prosodySampleTimer);
-        if (prlState.audioCtx) {
-          try { prlState.audioCtx.close(); } catch (e) {}
-          prlState.audioCtx = null;
-          prlState.analyserNode = null;
-        }
         document.getElementById('prl-mic-btn-label').textContent = 'Comença la lectura';
         const micBtn = document.getElementById('prl-mic-toggle-btn');
         if (micBtn) {
@@ -8479,98 +8072,90 @@ function migrarCens_(generarNoves) {
         }
         updatePrlFinishButtonState();
 
-        if (prlState.recognition) {
-          try { prlState.recognition.stop(); } catch (e) {}
-          prlState.recognition = null;
-        }
-
         const mr = prlState.mediaRecorder;
-        if (mr && mr.state !== 'inactive') {
-          mr.onstop = () => {
-            try {
-              const blob = new Blob(prlState.audioChunks, { type: mr.mimeType || 'audio/webm' });
-              if (blob.size > 0) prlState.audioUrl = URL.createObjectURL(blob);
-              mr.stream?.getTracks().forEach(t => t.stop());
-            } catch (e) {}
-            resolve();
-          };
-          try { mr.stop(); } catch (e) { resolve(); }
-        } else {
+        prlState.mediaRecorder = null;
+        if (!mr) { resolve(); return; }
+        const stream = mr.stream;
+        const done = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const type = (mr.mimeType || 'audio/webm').split(';')[0];
+          const blob = new Blob(prlState.audioChunks, { type });
+          prlState.audioChunks = [];
+          if (blob.size > 0) {
+            const ext = type.includes('mp4') ? 'm4a' : (type.includes('ogg') ? 'ogg' : 'webm');
+            const who = (currentStudent?.name || 'alumne').replace(/[^\p{L}\p{N}]+/gu, '_');
+            prlState.audioFile = new File([blob], `${who}_${prlState.listObj?.id || 'llista'}_F${prlState.phaseIndex + 1}.${ext}`, { type });
+            prlState.audioUrl = URL.createObjectURL(prlState.audioFile);
+          }
           resolve();
-        }
+        };
+        if (mr.state === 'inactive') { done(); return; }
+        mr.onstop = done;
+        mr.stop();
       });
     }
 
     async function finishPrlReadingSession() {
-      const wasRecording = prlState.isRecording;
-      if (wasRecording) {
-        await stopPrlMicrophone();
-      }
-
-      const spokenClean = (prlState.transcriptBuffer || '').trim();
-      if (!prlState.hasRecordedSpeech || !spokenClean) {
-        const card = document.getElementById('prl-result-card');
-        if (card) {
-          card.classList.remove('hidden');
-          card.innerHTML = `
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-semibold">
-              No s'ha detectat cap paraula pronunciada al micròfon. Prem «Comença la lectura» i llig la llista en veu alta abans d'avaluar.
-            </div>
-          `;
-        }
-        return;
-      }
-
-      evaluatePrlTranscriptAgainstGrid(spokenClean, true);
-      recalculatePrlSummaryFromStatuses(true);
+      if (!prlState.isRecording) return;
+      prlState.elapsedSeconds = (performance.now() - prlState.startTime) / 1000;
+      await stopPrlMicrophone();
+      const listShort = (prlState.listObj?.title || 'Llista').split('·')[0].trim();
+      const total = prlState.wordStatuses.length;
+      const sec = Math.max(0.1, prlState.elapsedSeconds);
+      // Sense nota: 1/1 només indica que la lectura està feta (vegeu isUngraded). La nota la posa el docent.
+      recordStudentActivity('PRL · Fluïdesa', `${listShort} | ${prlState.session} | Temps: ${sec.toFixed(1)} s | ${total} ítems | Sense nota automàtica`, 1, 1);
+      renderPrlFinishedCard(listShort, total, sec);
     }
 
-    function recalculatePrlSummaryFromStatuses(saveRecord = false) {
-      const total = prlState.wordStatuses.length;
-      const correct = prlState.wordStatuses.filter(s => s === 'ok').length;
-      const errors = total - correct;
-      const sec = Math.max(0.1, prlState.elapsedSeconds);
-      const wpm = Math.round((correct / sec) * 60);
+    function prlMailSubject() {
+      const listShort = (prlState.listObj?.title || 'Llista').split('·')[0].trim();
+      const lvl = prlState.level === 'N2' ? 'Nivell 2' : 'Nivell 1';
+      return `Lectura en veu alta · ${lvl} · ${listShort} · ${prlState.session.split('·')[0].trim()}${currentStudent?.name ? ' · ' + currentStudent.name : ''}`;
+    }
 
-      if (saveRecord) {
-        const listShort = (prlState.listObj?.title || 'Llista').split('·')[0].trim();
-        recordStudentActivity('PRL · Fluïdesa', `${listShort} | ${prlState.session} | Temps: ${sec.toFixed(1)} s | Errors: ${errors}`, correct, total);
+    // Obri el menú de compartir del dispositiu amb l'àudio adjunt: l'alumne tria el correu i el destinatari
+    async function sharePrlAudio() {
+      if (!prlState.audioFile) return;
+      try {
+        await navigator.share({ files: [prlState.audioFile], title: prlMailSubject(), text: prlMailSubject() });
+      } catch (e) {
+        if (e && e.name !== 'AbortError') showToast('No s\'ha pogut obrir el correu. Descarrega l\'àudio i adjunta\'l tu.', true);
       }
+    }
 
-      const fileSlug = `${(currentStudent?.name || 'alumne').replace(/\s+/g, '_')}_${(prlState.listObj?.id || 'llista')}_F${prlState.phaseIndex + 1}.webm`;
-      const heardText = (prlState.transcriptBuffer || '').trim();
-
+    function renderPrlFinishedCard(listShort, total, sec) {
       const card = document.getElementById('prl-result-card');
       if (card) {
+        const file = prlState.audioFile;
+        const canShare = Boolean(file && navigator.canShare && navigator.canShare({ files: [file] }));
+        const main = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#3D6B5E] hover:bg-[#2B5247] text-white text-sm font-extrabold transition-colors';
+        const alt = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors';
+        const download = `<a href="${prlState.audioUrl}" download="${esc(file ? file.name : '')}" class="${canShare ? alt : main}"><i data-lucide="download" class="w-4 h-4"></i><span>${canShare ? '' : '1. '}Descarrega l'àudio</span></a>`;
         card.classList.remove('hidden');
         card.innerHTML = `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">Avaluació automàtica · ${prlState.session}</span>
-              <h4 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Resultat de la lectura</h4>
+              <span class="text-xs font-bold text-emerald-700">${esc(listShort)} · ${esc(prlState.session)}</span>
+              <h4 class="font-serif text-xl sm:text-2xl font-bold text-slate-900">Lectura acabada</h4>
             </div>
             <div class="flex flex-wrap gap-2 text-xs font-mono font-bold">
-              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900">Encerts: ${correct}/${total}</span>
-              <span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-900">Errors: ${errors}</span>
-              <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800">Temps: ${sec.toFixed(1)} s (${wpm} p/min)</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800">Temps: ${sec.toFixed(1)} s</span>
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800">${total} ítems · ${Math.round(total / sec * 60)} per minut</span>
             </div>
           </div>
-          <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1">
-            <div class="font-bold text-slate-900">Transcripció captada pel micròfon:</div>
-            <div class="font-mono text-slate-600 break-words">«${heardText}»</div>
-            <div class="text-[11px] text-slate-500 pt-1">Fes clic damunt qualsevol paraula si vols corregir manualment la seua avaluació (encert / error).</div>
-          </div>
-          ${prlState.audioUrl ? `
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <audio controls src="${prlState.audioUrl}" class="flex-1 h-10"></audio>
-              <a href="${prlState.audioUrl}" download="${fileSlug}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition-colors">
-                <i data-lucide="download" class="w-4 h-4 text-emerald-300"></i>
-                <span>Descarrega àudio</span>
-              </a>
+          ${file ? `
+            <p class="text-sm text-slate-700">Escolta't i toca en la llista les paraules que vols repassar. Les marques són només per a tu.</p>
+            <audio controls src="${prlState.audioUrl}" class="w-full h-11"></audio>
+            <div class="flex flex-col sm:flex-row gap-3">
+              ${canShare
+                ? `<button type="button" onclick="sharePrlAudio()" class="${main}"><i data-lucide="send" class="w-4 h-4"></i><span>Envia per correu</span></button>${download}`
+                : `${download}<a href="mailto:?subject=${encodeURIComponent(prlMailSubject())}&body=${encodeURIComponent('Adjunte l\'àudio de la meua lectura: ' + file.name)}" class="${alt}"><i data-lucide="send" class="w-4 h-4"></i><span>2. Obri el correu i adjunta'l</span></a>`}
             </div>
-          ` : ''}
+            <p class="text-xs text-slate-600">${canShare ? 'Tria la teua aplicació de correu i escriu l\'adreça del teu professor o professora. ' : 'Escriu l\'adreça del teu professor o professora i adjunta el fitxer descarregat. '}L'app no envia ni guarda l'àudio: si canvies de fase o de llista sense enviar-lo ni descarregar-lo, es perd.</p>
+          ` : `<p class="text-sm text-slate-700">Aquesta lectura no té àudio. S'ha apuntat només el temps.</p>`}
         `;
         if (typeof lucide !== 'undefined') lucide.createIcons();
+        requestAnimationFrame(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }));
       }
       updatePrlNextPhaseButtonState();
     }
@@ -9219,15 +8804,18 @@ function migrarCens_(generarNoves) {
     // Nota oficial: només compta el primer intent de cada activitat (l'alumne veu la resposta després).
     function officialActKey(r) {
       const parts = String(r.detail || '').split(' | ');
-      const n = /A la deriva|Paraules amb arrels|Camps lèxics/.test(r.blockName || '') ? 2 : 1;
+      const n = /A la deriva|Paraules amb arrels|Camps lèxics|El carnet del nom/.test(r.blockName || '') ? 2 : 1;
       return String(r.studentName) + '||' + String(r.blockName) + '||' + parts.slice(0, n).join(' | ');
     }
     function officialDateNum(r) {
       const m = String(r.dateFormatted || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
       return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : NaN;
     }
-    function officialRecs(recs) {
-      const arr = (recs || []).map((r, i) => ({ r, i, t: officialDateNum(r) }));
+    // Fluïdesa no té nota automàtica: la posa el docent després d'escoltar l'àudio. El registre només diu que està feta.
+    function isUngraded(r) { return r.blockName === 'PRL · Fluïdesa' || r.blockName === 'Castellano · Fluidez'; }
+    function scoreTxt(r) { return isUngraded(r) ? 'Feta' : r.score + '/' + r.total; }
+    function officialRecs(recs, withUngraded) {
+      const arr = (recs || []).filter(r => withUngraded || !isUngraded(r)).map((r, i) => ({ r, i, t: officialDateNum(r) }));
       const first = new Map();
       arr.forEach(x => {
         const k = officialActKey(x.r), cur = first.get(k);
@@ -9517,8 +9105,7 @@ function migrarCens_(generarNoves) {
     const MURAL_PHASES = [
       { id: 'situacions', title: '1. Situacions de lectura' },
       { id: 'videos', title: '2. Vídeos i debat' },
-      { id: 'mural', title: '3. Plantilla 1 i mural' },
-      { id: 'timeline', title: '4. Línia del temps' }
+      { id: 'timeline', title: '3. Línia del temps' }
     ];
     function muralPhaseGo(delta) {
       const i = MURAL_PHASES.findIndex(p => p.id === muralState.activeTab);
@@ -9561,81 +9148,6 @@ function migrarCens_(generarNoves) {
     });
     const _mlVerify = verifyMuralSituations;
     verifyMuralSituations = function () { _mlVerify(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); };
-    // ===== Mural lector compartit per classe (servidor): cada grup té el seu mural =====
-    const MURAL_SRV = { group: '', timer: null, busy: false };
-    function muralUseServer() { return hasAppsScript() && !!sessionToken && (isTeacherAuthenticated || !!currentStudent); }
-    function muralGroupNow() {
-      if (isTeacherAuthenticated) {
-        const sel = document.getElementById('ml-group-select');
-        return (sel && sel.value) || MURAL_SRV.group || (classGroups && classGroups[0]) || '';
-      }
-      return currentStudent ? (currentStudent.group || '') : '';
-    }
-    function muralScopeRender() {
-      const box = document.getElementById('ml-board-scope');
-      const clr = document.getElementById('ml-clear-btn');
-      if (!box) return;
-      if (!muralUseServer()) { box.innerHTML = ''; if (clr) { clr.classList.remove('hidden'); clr.textContent = 'Restaura mural base'; } return; }
-      if (isTeacherAuthenticated) {
-        const groups = Array.from(new Set((classGroups || []).filter(Boolean)));
-        if (!MURAL_SRV.group || groups.indexOf(MURAL_SRV.group) < 0) MURAL_SRV.group = groups[0] || '';
-        box.innerHTML = '<label class="text-[11px] font-bold uppercase text-slate-500">Mural del grup</label> '
-          + '<select id="ml-group-select" onchange="MURAL_SRV.group=this.value; muralBoardRefresh()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">'
-          + groups.map(g => '<option value="' + esc(g) + '"' + (g === MURAL_SRV.group ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select>';
-        if (clr) { clr.classList.remove('hidden'); clr.textContent = 'Buida el mural d\'aquest grup'; }
-      } else {
-        box.innerHTML = '<span class="text-[11px] font-bold uppercase text-slate-500">Mural de la teua classe:</span> <span class="font-extrabold text-sm text-slate-900">' + esc(currentStudent.group || '') + '</span>';
-        if (clr) clr.classList.add('hidden');
-      }
-    }
-    async function muralBoardRefresh() {
-      if (!muralUseServer()) { renderMuralBoardColumns(); return; }
-      const g = muralGroupNow();
-      if (!g || MURAL_SRV.busy) return;
-      MURAL_SRV.busy = true;
-      try {
-        const r = await apiCall('mural_get', { group: g });
-        if (r && r.ok && g === muralGroupNow()) { muralState.boardIdeas = r.ideas || []; renderMuralBoardColumns(); }
-        else if (r && !r.ok && r.error !== 'xarxa') showToast('No s\'ha pogut carregar el mural: ' + errText(r), true);
-      } finally { MURAL_SRV.busy = false; }
-    }
-    function muralPollStop() { if (MURAL_SRV.timer) { clearInterval(MURAL_SRV.timer); MURAL_SRV.timer = null; } }
-    function muralPollStart() {
-      muralPollStop();
-      if (!muralUseServer()) return;
-      MURAL_SRV.timer = setInterval(() => {
-        if (muralState.activeTab !== 'mural' || !document.body.classList.contains('ml-immersive-mode') || document.hidden) { if (muralState.activeTab !== 'mural' || !document.body.classList.contains('ml-immersive-mode')) muralPollStop(); return; }
-        muralBoardRefresh();
-      }, 10000);
-    }
-    const _mlSwitch2 = switchMuralLectorTab;
-    switchMuralLectorTab = function (tab) {
-      _mlSwitch2(tab);
-      if (tab === 'mural') { muralScopeRender(); muralBoardRefresh(); muralPollStart(); } else muralPollStop();
-    };
-    const _mlAdd = addIdeaToMuralBoard;
-    addIdeaToMuralBoard = async function () {
-      if (!muralUseServer()) return _mlAdd();
-      const team = (document.getElementById('ml-team-name')?.value || 'Equip').trim();
-      const cat = document.getElementById('ml-category-select')?.value || 'plaer';
-      const input = document.getElementById('ml-idea-input');
-      const text = (input?.value || '').trim();
-      if (!text) return;
-      const r = await apiCall('mural_add', { payload: { group: muralGroupNow(), team: team, cat: cat, text: text } });
-      if (r && r.ok) { if (input) input.value = ''; showToast('Frase penjada al mural de la classe.'); muralBoardRefresh(); }
-      else showToast('No s\'ha pogut penjar la frase: ' + errText(r), true);
-    };
-    const _mlClear = clearMuralBoard;
-    clearMuralBoard = async function () {
-      if (!muralUseServer()) return _mlClear();
-      if (!isTeacherAuthenticated) return;
-      const g = muralGroupNow();
-      if (!g) return;
-      const yes = await appConfirm('Vols buidar el mural del grup «' + g + '»? Se n\'esborraran totes les frases i no es pot desfer.', { okText: 'Buida el mural', danger: true });
-      if (!yes) return;
-      const r = await apiCall('mural_clear', { group: g });
-      if (r && r.ok) { showToast('Mural buidat.'); muralBoardRefresh(); } else showToast('No s\'ha pogut buidar: ' + errText(r), true);
-    };
     // Entre lletres: en encertar, es llig la paraula en veu alta (veu catalana del dispositiu) i hi ha botó per repetir-la.
     function elCurrentWord() {
       const lvl = ENTRE_LLETRES_LEVELS.find(l => l.id === elState.levelId) || ENTRE_LLETRES_LEVELS[0];
@@ -9668,6 +9180,8 @@ function migrarCens_(generarNoves) {
         box.appendChild(d);
       }
     };
+    // Una tasca sense data límit continua pendent fins que el docent l'elimina
+    function agendaPending(i, today) { return (i.tasca && !i.dateEnd) || (i.dateEnd || i.date || '') >= today; }
     // Avisos de totes les matèries, a la dreta de «Tria la matèria» (pantalla de selecció de l'alumne)
     function homeAvisosPill() {
       // El docent revisa activitats des del seu compte: les píndoles de tasques/avisos són per alumne i no es mostren
@@ -9675,13 +9189,11 @@ function migrarCens_(generarNoves) {
       const g = (typeof currentStudent !== 'undefined' && currentStudent && currentStudent.group) || 'ALL';
       const okG = x => g === 'ALL' || !x.group || x.group === 'ALL' || x.group === g;
       const today = new Date().toISOString().slice(0, 10);
-      const agenda = (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).filter(okG).filter(i => (i.dateEnd || i.date || '') >= today);
+      const agenda = (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).filter(okG).filter(i => agendaPending(i, today));
       // Avisos: els avisos del professorat + les entrades de tipus «Avís» de l'agenda.
       const nAvisos = (teacherNoticeItems || []).filter(okG).length + agenda.filter(i => i.type === 'Avís').length;
-      // Tasques, proves i entregues: la resta d'entrades de l'agenda i les tasques assignades.
-      const tasquesAgenda = agenda.filter(i => i.type !== 'Avís').length;
-      const tasquesAssig = (typeof thmTasksList === 'function' ? thmTasksList() : []).filter(t => t && t.data_assignada >= today && (g === 'ALL' || t.grup === g || t.grup === 'ALL')).length;
-      const nTasques = tasquesAgenda + tasquesAssig;
+      // Tasques, proves i entregues: la resta d'entrades de l'agenda (les tasques assignades també hi són).
+      const nTasques = agenda.filter(i => i.type !== 'Avís').length;
       const base = 'display:inline-flex;align-items:center;min-height:80px;gap:10px;padding:16px 22px;border-radius:18px;font-size:20px;font-weight:800;cursor:pointer;min-width:140px;justify-content:center;color:#fff;';
       const pTasques = nTasques ? '<button type="button" onclick="openHomeCalPopup && openHomeCalPopup()" style="' + base + 'border:1px solid #B77DFF;background:rgba(183,125,255,.16)">📝 ' + nTasques + (nTasques === 1 ? ' tasca' : ' tasques') + '</button>' : '';
       const pAvisos = nAvisos ? '<button type="button" onclick="homeAvisosPopup()" style="' + base + 'border:1px solid #C86D51;background:rgba(200,109,81,.14)">📢 ' + nAvisos + (nAvisos === 1 ? ' avís' : ' avisos') + '</button>' : '';
@@ -9731,7 +9243,7 @@ function migrarCens_(generarNoves) {
     }
     setInterval(() => { try { homeStripRender(); } catch (e) {} }, 500); // manté la franja d'avisos amagada dins de les matèries
     const _hsAg = renderHomeAgendaSection;
-    renderHomeAgendaSection = function () { const r = _hsAg.apply(this, arguments); try { homeStripRender(); } catch (e) {} return r; };
+    renderHomeAgendaSection = function () { const r = _hsAg.apply(this, arguments); try { homeStripRender(); if (currentStudent && !currentSubject) shRender(); } catch (e) {} return r; };
     const _hsNo = renderHomeTeacherNotices;
     renderHomeTeacherNotices = function () { const r = _hsNo.apply(this, arguments); try { homeStripRender(); } catch (e) {}
       try { if (!currentSubject && currentStudent && document.getElementById('sh-select')?.innerHTML && !document.querySelector('.subj-head button') && (teacherNoticeItems || []).length) { _subjSig = ''; shRender(); } } catch (e) {}
@@ -9862,7 +9374,7 @@ function migrarCens_(generarNoves) {
       el.classList.remove('cal-collapsed');
       const bar = document.createElement('div'); bar.style.cssText = 'display:flex;justify-content:flex-end;padding:10px 10px 0';
       bar.appendChild(x); card.appendChild(bar); card.appendChild(el);
-      if (currentStudent && !isTeacherAuthenticated) { const f = document.createElement('div'); f.innerHTML = ownFormHtml(); card.appendChild(f); }
+      if (currentStudent && !isTeacherAuthenticated) { const f = document.createElement('div'); f.innerHTML = homeTasksHtml() + ownFormHtml(); card.appendChild(f); }
       ov.appendChild(card);
       ov.addEventListener('click', e => { if (e.target === ov) closeHomeCalPopup(); });
       document.body.appendChild(ov);
@@ -9882,6 +9394,17 @@ function migrarCens_(generarNoves) {
     }
     const _ownRenderAg = renderHomeAgendaSection;
     renderHomeAgendaSection = function () { try { ownMerge(); } catch (e) {} return _ownRenderAg.apply(this, arguments); };
+    // Tasques assignades al grup de l'alumne que encara no han vençut
+    function homeTasksHtml() {
+      const today = getTodayIsoLocal();
+      const list = (courseAgendaItems || []).filter(i => i.tasca && (i.group === 'ALL' || i.group === currentStudent.group) && agendaPending(i, today))
+        .sort((a, b) => (a.dateEnd || '9').localeCompare(b.dateEnd || '9'));
+      if (!list.length) return '';
+      return '<div id="home-tasks" style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border-soft,rgba(255,255,255,.2))">' +
+        '<h3 style="font-size:15px;font-weight:700;margin:0">Tasques assignades</h3>' +
+        list.map(i => '<div style="padding:8px 10px;border-radius:12px;border:1px solid var(--border-soft,rgba(255,255,255,.2));font-size:14px"><b>' + esc(i.title) + '</b><br>' +
+          (i.date > today ? 'A partir del ' + esc(formatAgendaDateCa(i.date)) + ' · ' : '') + esc(i.desc || 'Sense data límit') + '</div>').join('') + '</div>';
+    }
     function ownFormHtml() {
       const today = new Date().toISOString().slice(0, 10);
       const inp = 'padding:8px 10px;border-radius:10px;border:1.5px solid var(--border-soft,rgba(255,255,255,.3));background:transparent;color:inherit;font-size:14px';
@@ -9932,8 +9455,8 @@ function migrarCens_(generarNoves) {
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cmtSetup); else cmtSetup();
     })();
-    const AXLAB = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
-    function axLabel(b) { const raw = String(b || ''); const k = raw.replace(/^PRL · /, ''); const a = AXLAB[k]; return a ? a + ' · ' + k : raw; }
+    const AXLAB = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre', 'Entre letras': 'Llegir', 'Fluidez': 'Llegir' };
+    function axLabel(b) { const raw = String(b || ''); const k = shortActivity(raw); const a = AXLAB[k]; return a ? a + ' · ' + k : raw; }
     window.axLabel = axLabel;
     const GRP_KEY = 'applicat_saved_group';
     let grpSession = null;
@@ -10192,7 +9715,7 @@ function migrarCens_(generarNoves) {
       }
     };
     const _ux3Start = startEntreLletresSeries;
-    startEntreLletresSeries = function () { if (!elReviewing) { elFailed = []; } _ux3Start.apply(this, arguments); };
+    startEntreLletresSeries = function () { elRestoreCards(); elFailed = []; _ux3Start.apply(this, arguments); }; // començar un nivell tanca qualsevol repàs obert
     function elFullRestart() { elRestoreCards(); elFailed = []; _ux3Start(); }
     function elReviewErrors() {
       if (!elFailed.length) return;
@@ -10243,7 +9766,7 @@ function migrarCens_(generarNoves) {
     function upgradeActHeaders() {
       const cfg = [
         ['view-prl-vocabulari', '#F59E0B', '🌊', 'A la deriva', 'Troba l’arrel de les paraules i descobreix com se’n formen de noves.', 'Vocabulari'],
-        ['view-prl-expressio-oral', '#F59E0B', '🗺️', 'Mural lector', "Classifica situacions de lectura i construeix el mural de l'aula.", 'Expressió oral'],
+        ['view-prl-expressio-oral', '#F59E0B', '🗺️', 'Mural lector', "Classifica situacions de lectura, debat els vídeos i fes la línia del temps.", 'Expressió oral'],
         ['view-prl-comprensio', '#10B981', '🔤', 'Entre lletres', 'Ordena les lletres i descobreix la paraula.', 'Precisió i descodificació'],
         ['view-prl-workspace', '#10B981', '⏱️', 'Domini de la paraula', 'Llig llistes de paraules en veu alta, amb temps i àudio.', 'Velocitat i fluïdesa'],
         ['view-prl-microtextos', '#A855F7', '🔎', 'Microtextos', 'Llig textos breus per inferir, raonar i comprendre.', 'Estratègies de comprensió']
@@ -10280,7 +9803,7 @@ function migrarCens_(generarNoves) {
       ['act_sil_tonica', 'Síl·laba tònica', '#FFC233', 'wave', null, 'Escolta i toca'],
       ['act_a_la_deriva', 'A la deriva', '#B77DFF', 'wave', null, 'Famílies, prefixos i sufixos'],
       ['act_carnet_nom', 'El carnet del nom', '#B77DFF', 'wave', null, 'Tipus de noms, gènere i nombre'],
-      ['act_mural_lector', 'Mural lector', '#B77DFF', 'map', null, 'Situacions de lectura i mural'],
+      ['act_mural_lector', 'Mural lector', '#B77DFF', 'map', null, 'Situacions de lectura i debat'],
       ['act_camps_lexics', 'Camps lèxics', '#B77DFF', 'search', null, 'Paraules per temes'],
       ['act_entre_lletres', 'Entre lletres', '#FFC233', 'letters', 'entre_lletres', 'Ordena les lletres'],
       ['act_fluidesa', 'Domini de la paraula', '#FFC233', 'clock', null, 'Llig llistes en veu alta'],
@@ -10392,7 +9915,7 @@ function migrarCens_(generarNoves) {
         const top = document.getElementById('sh-top'), list = document.getElementById('sh-list');
         if (top) top.innerHTML = ''; if (list) list.innerHTML = ''; _shSig = '';
         const first = String(currentStudent.name || '').trim().split(/\s+/)[0].replace(/[<>&]/g, '');
-        const sig = first + '|' + CAS_READY; if (sig === _subjSig && sel && sel.innerHTML) return; _subjSig = sig;
+        const sig = first + '|' + CAS_READY + '|' + homeAvisosPill(); if (sig === _subjSig && sel && sel.innerHTML) return; _subjSig = sig;
         const lock = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
         sel.innerHTML = '<div class="subj-head" style="display:flex;justify-content:space-between;align-items:stretch;gap:12px;flex-wrap:wrap"><div class="sh-hello"><h1 class="sh-h1">Hola, ' + first + '!</h1><p class="sh-sub">Tria la matèria · Elige la materia</p></div>' + homeAvisosPill() + '</div>' +
           '<button type="button" class="subj-card subj-val" onclick="subjSet(\'val\')"><span class="subj-n">Valencià</span><span class="subj-s">Projecte de Reforç Lector</span></button>' +
@@ -10433,6 +9956,64 @@ function migrarCens_(generarNoves) {
     function tpDetailBack() { document.getElementById('teacher-results-class-container')?.classList.remove('tp-detail'); }
     const _tpModeOrig = setTeacherResultsMode;
     setTeacherResultsMode = function (m) { tpDetailBack(); _tpModeOrig(m); };
+
+    // --- ASSIGNATURA: pantalla inicial, selector i ajuda del docent ---
+    let tsGuideOpen = false;
+    function tsSwitchHtml() {
+      return '<div class="ts-seg" role="group" aria-label="Assignatura">' + Object.keys(SUBJECTS).map(k =>
+        '<button type="button" class="ts-b ts-' + k + '" aria-pressed="' + (k === teacherSubject) + '" onclick="setTeacherSubject(\'' + k + '\')">' + SUBJECTS[k] + '</button>').join('') + '</div>';
+    }
+    function tsBarHtml() {
+      return '<div class="ts-bar"><div class="ts-l"><span class="ts-t">Assignatura</span>' + tsSwitchHtml() + '</div>' +
+        '<button type="button" class="ts-help" aria-expanded="' + tsGuideOpen + '" onclick="tsToggleGuide()">? Com mire els resultats</button></div>' +
+        (tsGuideOpen ? '<ol class="ts-guide">' +
+          '<li><b>Tria l’assignatura.</b> Les tasques, les mitjanes i les notes són només d’eixa assignatura.</li>' +
+          '<li><b>Tria el grup.</b> A «Resultats per grup» veus tota la classe, amb una columna per activitat.</li>' +
+          '<li><b>Obri l’alumne o l’activitat.</b> Toca un nom per a veure les seues notes, o una activitat per a veure com la porta el grup.</li>' +
+          '</ol>' : '');
+    }
+    function tsToggleGuide() { tsGuideOpen = !tsGuideOpen; window.thmRefresh(); }
+    function tsRenderPanel() {
+      const head = document.querySelector('#teacher-panel-content .tp-head > div');
+      if (!head) return;
+      let box = document.getElementById('ts-panel');
+      if (!box) { box = document.createElement('div'); box.id = 'ts-panel'; head.appendChild(box); }
+      box.innerHTML = tsSwitchHtml();
+      // El filtre d'exercicis només ofereix activitats de l'assignatura triada
+      const sel = document.getElementById('teacher-filter-type'); if (!sel) return;
+      if (!sel.dataset.val) sel.dataset.val = sel.innerHTML;
+      if (sel.dataset.subj === teacherSubject) return;
+      sel.dataset.subj = teacherSubject;
+      sel.innerHTML = teacherSubject === 'val' ? sel.dataset.val : '<option value="ALL">Tots els exercicis</option>' +
+        [...new Set(studentResultsLog.map(r => r.blockName))].sort().map(b => '<option value="' + esc(b) + '">' + esc(shortActivity(b)) + '</option>').join('');
+    }
+    function setTeacherSubject(k) {
+      if (!SUBJECTS[k]) return;
+      teacherSubject = k;
+      applyTeacherSubject();
+      document.getElementById('ts-choose')?.remove();
+      const pane = document.getElementById('teacher-student-detail-pane'); if (pane) pane.innerHTML = '';
+      tpDetailBack();
+      closeStudentFile();
+      refreshTeacherPanelData();
+      window.thmRefresh();
+      window.scrollTo({ top: 0 });
+    }
+    function openSubjectChooser() {
+      if (!isTeacherAuthenticated) return;
+      document.getElementById('ts-choose')?.remove();
+      const o = document.createElement('div'); o.id = 'ts-choose';
+      o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'ts-choose-h');
+      const n = k => { const c = allResultsLog.filter(r => subjectOf(r.blockName) === k).length; return c + (c === 1 ? ' resultat' : ' resultats'); };
+      o.innerHTML = '<div class="ts-choose-in"><h2 id="ts-choose-h">Quina assignatura vols veure?</h2><p>La pots canviar en qualsevol moment.</p>' +
+        '<div class="ts-cards">' + Object.keys(SUBJECTS).map(k => '<button type="button" class="subj-card subj-' + k + '" onclick="setTeacherSubject(\'' + k + '\')"><span class="subj-n">' + SUBJECTS[k] + '</span><span class="subj-s">' + n(k) + '</span></button>').join('') + '</div></div>';
+      document.body.appendChild(o);
+      o.querySelector('button').focus();
+    }
+    const _tsRefresh = refreshTeacherPanelData;
+    refreshTeacherPanelData = function () { tsRenderPanel(); _tsRefresh.apply(this, arguments); };
+    const _tsLogout = logoutSession;
+    logoutSession = function () { document.getElementById('ts-choose')?.remove(); return _tsLogout.apply(this, arguments); };
     // --- PANELL DOCENT NOU ---
     function tpMoreToggle(force) {
       const sh = document.getElementById('tp-more-sheet'); if (!sh) return;
@@ -10453,9 +10034,10 @@ function migrarCens_(generarNoves) {
       const more = document.getElementById('teacher-subtab-more');
       if (more) { if (['comments', 'bot', 'activities', 'sync'].indexOf(tab) >= 0) more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current'); }
     };
-    function tpSeen(kind) { try { const v = localStorage.getItem('tp_seen_' + kind); return v === null ? 0 : Number(v) || 0; } catch (e) { return 0; } }
+    function tpSeenKey(kind) { return 'tp_seen_' + kind + (kind === 'res' && teacherSubject === 'cas' ? '_cas' : ''); }
+    function tpSeen(kind) { try { const v = localStorage.getItem(tpSeenKey(kind)); return v === null ? 0 : Number(v) || 0; } catch (e) { return 0; } }
     function tpMarkSeen() {
-      try { localStorage.setItem('tp_seen_res', String((studentResultsLog || []).length)); localStorage.setItem('tp_seen_com', String((studentCommentsLog || []).length)); } catch (e) {}
+      try { localStorage.setItem(tpSeenKey('res'), String((studentResultsLog || []).length)); localStorage.setItem('tp_seen_com', String((studentCommentsLog || []).length)); } catch (e) {}
       renderTeacherOverview();
     }
     renderTeacherOverview = function () {
@@ -10478,10 +10060,10 @@ function migrarCens_(generarNoves) {
       const colOf = n => cols[String(n || '').length % cols.length];
       const stat = (v, l, go) => `<button type="button" onclick="switchTeacherSubtab('${go}')" class="tpn-stat"><b>${esc(String(v))}</b><span>${esc(l)}</span></button>`;
       const resRows = results.slice(0, 4).map(r => {
-        const good = Number(r.percentage) >= 60;
+        const good = isUngraded(r) || Number(r.percentage) >= 60;
         return `<li class="tpn-row"><span class="tpn-av" style="background:${colOf(r.studentName)}">${esc(initials(r.studentName))}</span>
           <span class="tpn-rt"><strong>${esc(r.studentName)}</strong><small>${esc(axLabel(r.blockName))} · ${esc(String(r.dateFormatted || '').slice(0, 5))}</small></span>
-          <span class="tpn-pill ${good ? 'ok' : 'ko'}">${esc(String(r.score))}/${esc(String(r.total))}</span></li>`;
+          <span class="tpn-pill ${good ? 'ok' : 'ko'}">${esc(scoreTxt(r))}</span></li>`;
       }).join('');
       const done = new Set(results.map(r => r.studentName));
       const idle = roster.filter(s => !done.has(s.name));
@@ -10863,7 +10445,7 @@ function migrarCens_(generarNoves) {
         const row = (a, b) => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.3)"><span>' + a + '</span><strong>' + b + '</strong></div>';
         const p = sum.querySelector('p');
         if (p) p.outerHTML = '<div class="text-left text-sm" style="max-width:320px;margin:0 auto"><div style="text-align:center;font-size:34px;font-weight:800;margin-bottom:6px">' + elState.points + ' <span style="font-size:16px;opacity:.7">/ ' + tot + ' punts</span></div>' +
-          row('Sense cap pista', s.none + ' cartes') + row('Amb la inicial (−1)', s.ini + ' cartes') + row('Amb el dibuix (−2)', s.pic + ' cartes') + row('Amb inicial i dibuix (−3)', s.both + ' cartes') + row('No resoltes', s.wrong + ' cartes') + '</div>';
+          row('Sense cap pista', s.none + ' cartes') + row('Amb la inicial (−1)', s.ini + ' cartes') + row('Amb el dibuix (−2)', s.pic + ' cartes') + row('Amb inicial i dibuix (−3)', s.both + ' cartes') + row('Fora de temps (1 punt)', (s.late || 0) + ' cartes') + row('No resoltes', s.wrong + ' cartes') + '</div>';
       }
     };
     const _elChkP = checkEntreLletresAnswer;
@@ -10885,7 +10467,7 @@ function migrarCens_(generarNoves) {
       if (a === 'PRL · Entre lletres' && !elInRev()) {
         const st = elState.stats;
         s = elState.points; t = t * 4;
-        d = String(d).replace(/\| Símbol:.*$/, '') + '| Pistes: cap ' + st.none + ', inicial ' + st.ini + ', dibuix ' + st.pic + ', totes ' + st.both;
+        d = String(d).replace(/\| Símbol:.*$/, '') + '| Pistes: cap ' + st.none + ', inicial ' + st.ini + ', dibuix ' + st.pic + ', totes ' + st.both + ', fora de temps ' + (st.late || 0);
       }
       return _elRecP.call(this, a, d, s, t);
     };
@@ -10923,6 +10505,105 @@ function migrarCens_(generarNoves) {
       if (bar && bar.parentElement) {
         bar.parentElement.innerHTML = '<label class="block text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">Com es puntua</label><p class="text-sm text-slate-600 dark:text-slate-300" style="line-height:1.5">Cada carta val <b>4 punts</b>. Si necessites ajuda, pots demanar la <b>inicial</b> (−1) o el <b>dibuix</b> (−2). Amb les dues pistes, la carta val 1 punt.</p>';
       }
+    };
+    // --- ENTRE LLETRES · COMPTE ENRERE PER PARAULA ---
+    // Segons per paraula segons el nivell. En arribar a zero es pot continuar, però la carta val com a màxim 1 punt.
+    const EL_SECONDS = { morat: 20, blau: 25, lila: 25, rosa: 30 };
+    const elTime = { left: 0, total: 0, last: 0, on: false, out: false };
+    const _elMaxT = elMax;
+    elMax = function () { return elTime.out ? Math.min(1, _elMaxT()) : _elMaxT(); };
+    function elSecondsFor(lvl, card) { return EL_SECONDS[(card && card.__lvl) || lvl.id] || 25; }
+    function elTimeSay(t) {
+      let r = document.getElementById('el-time-live');
+      if (!r) { r = document.createElement('div'); r.id = 'el-time-live'; r.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none'; r.setAttribute('aria-live', 'polite'); document.body.appendChild(r); }
+      r.textContent = t;
+    }
+    function elTimePaint() {
+      const row = document.querySelector('#el-head2 .ad2-row');
+      if (!row) return;
+      let t = document.getElementById('el-time');
+      if (!t) {
+        t = document.createElement('span'); t.id = 'el-time'; t.setAttribute('role', 'timer');
+        t.innerHTML = '<span aria-hidden="true">⏱</span><span class="el-time-n"></span>';
+        row.appendChild(t);
+      }
+      const n = Math.max(0, Math.ceil(elTime.left));
+      t.className = 'el-time' + (n <= 5 ? ' low' : '');
+      t.setAttribute('aria-label', 'Temps: ' + n + ' segons');
+      t.querySelector('.el-time-n').textContent = n + ' s';
+    }
+    // Fora de temps: actualitza la nota màxima i les pistes sense redibuixar la carta (no s'ha de perdre cap toc).
+    function elLatePaint() {
+      if (!elTime.out || elState.answered) return;
+      const m = document.querySelector('#el-hints .el-maxchip');
+      if (m) m.innerHTML = 'Fora de temps · nota màxima: <b>1 punt</b>';
+      document.querySelectorAll('#el-hints .el-hint small').forEach(x => { x.textContent = 'ja no resta'; });
+    }
+    // El temps es para si la pantalla no es veu o si hi ha una finestra oberta al damunt.
+    function elTimePaused() {
+      const c = document.getElementById('el-card-container');
+      const rp = document.getElementById('read-prefs');
+      return document.hidden || !c || c.offsetParent === null || !!(rp && !rp.classList.contains('hidden')) || !!document.getElementById('app-dialog') || !!(typeof topVisibleModal === 'function' && topVisibleModal());
+    }
+    setInterval(() => {
+      if (!elTime.on) return;
+      const now = performance.now(), dt = Math.min(1, (now - elTime.last) / 1000);
+      elTime.last = now;
+      if (elState.answered || elTimePaused()) return;
+      const before = Math.ceil(elTime.left);
+      elTime.left -= dt;
+      if (elTime.left <= 0) {
+        elTime.left = 0; elTime.on = false; elTime.out = true;
+        elTimeSay("S'ha acabat el temps. Pots continuar." + (elInRev() ? '' : ' Ara la carta val com a màxim 1 punt.'));
+        elTimePaint(); elLatePaint();
+        return;
+      }
+      if (before > 5 && Math.ceil(elTime.left) <= 5) elTimeSay('Queden 5 segons.');
+      elTimePaint();
+    }, 100);
+    const _elPrepT = prepareEntreLletresCard;
+    prepareEntreLletresCard = function () {
+      const lvl = ENTRE_LLETRES_LEVELS.find(l => l.id === elState.levelId) || ENTRE_LLETRES_LEVELS[0];
+      elTime.total = elTime.left = elSecondsFor(lvl, lvl.cards[elState.cardIndex]);
+      elTime.last = performance.now(); elTime.out = false; elTime.on = true;
+      _elPrepT.apply(this, arguments);
+    };
+    const _elRenderT = renderEntreLletresCard;
+    renderEntreLletresCard = function () {
+      _elRenderT.apply(this, arguments);
+      elTimePaint();
+      elLatePaint();
+      if (!elState.answered || !elTime.out || !elState.lastOk || elInRev()) return;
+      const fb = document.querySelector('#el-card-container .bg-emerald-50');
+      if (fb && !fb.querySelector('.el-timeout')) { const d = document.createElement('div'); d.className = 'el-timeout font-extrabold'; d.textContent = '⏱ Fora de temps: màxim 1 punt.'; fb.insertBefore(d, fb.firstChild); }
+    };
+    // Les cartes encertades fora de temps es compten a banda, no com a resoltes «sense cap pista» o amb pistes.
+    const _elChkT = checkEntreLletresAnswer;
+    checkEntreLletresAnswer = function () {
+      const was = elState.answered, k = elState.hintIni && elState.hintPic ? 'both' : elState.hintPic ? 'pic' : elState.hintIni ? 'ini' : 'none';
+      _elChkT.apply(this, arguments);
+      if (was || !elState.answered || !elState.lastOk || !elTime.out || elInRev()) return;
+      elState.stats[k]--; elState.stats.late = (elState.stats.late || 0) + 1;
+    };
+    const _elNextT = nextEntreLletresCard;
+    nextEntreLletresCard = function () {
+      elTime.on = false;
+      _elNextT.apply(this, arguments);
+    };
+    const _elSetupT = renderEntreLletresSetup;
+    renderEntreLletresSetup = function () {
+      _elSetupT.apply(this, arguments);
+      document.querySelectorAll('#el-color-levels-bar > button').forEach((b, i) => {
+        const l = ENTRE_LLETRES_LEVELS[i], sub = b.children[1];
+        if (l && sub) sub.innerHTML = l.subtitle + '<br><b>' + elSecondsFor(l) + ' s</b> per paraula';
+      });
+    };
+    const _elInitT = initEntreLletresModule;
+    initEntreLletresModule = function () {
+      elTime.on = false; elTime.out = false;
+      _elInitT.apply(this, arguments);
+      const p = document.querySelector('#el-setup-card p.text-sm');
+      if (p && !p.querySelector('.el-time-help')) p.insertAdjacentHTML('beforeend', '<span class="el-time-help"> Cada paraula té un <b>compte enrere</b>. Quan arriba a zero pots continuar, però la carta val com a màxim 1 punt.</span>');
     };
     // --- CAMPS LÈXICS · PILOT «LA CUINA» ---
     const CL_FIELDS = [{
@@ -11490,9 +11171,9 @@ function migrarCens_(generarNoves) {
       if (it.k === 'fam' && it.a !== 'cap') (S.pl[it.a] = S.pl[it.a] || []).push(it.w);
       draw(); $('#ar-nx').focus({ preventScroll: true }); $('#ar-nx').scrollIntoView({ block: 'nearest' });
     }
-    // Desa la sessió (contestades amb la resposta de l'alumne; les que falten, «-») al registre de respostes
+    // Desa les respostes del nivell acabat. Un nivell deixat a mitges no compta com a intent i no es desa.
     function saveSession() {
-      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b), nv = (S.n === undefined || S.n === null) ? '' : String(S.n);
+      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b), nv = (S.n === undefined || S.n === null) ? '' : String(S.n + 1); // 1-3, com les estrelles del registre
       const items = S.q.map((it, j) => {
         const a = ans.find(y => y.i === j);
         return { tasca_id: '', activitat: BLOCK_NAME, bloc: bl, nivell: nv, intent: 1,
@@ -11505,15 +11186,8 @@ function migrarCens_(generarNoves) {
       try { if (RESP_SAVE_ENABLED && typeof pushToGoogleAppsScript === 'function') { const pr = pushToGoogleAppsScript('response_save', items); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {}
       return items;
     }
-    // Sessió a mitges: es desa el que s'ha contestat i es queda la resta com a no contestada
-    function leavePlay() {
-      if (!S || S.v !== 'play' || S.test || S.gt || !S.q || !S.q.length || S.i >= S.q.length) return;
-      const ans = S.ans || [], N = S.q.length, bl = bnom(S.b);
-      saveSession();
-      try { recordStudentActivity(BLOCK_NAME, bl + ' | ' + NIV[S.n].s + ' ' + NIV[S.n].t, ans.filter(x => x.ok).length, N); } catch (e) {}
-    }
     const A = {
-      home() { leavePlay(); S = { v: 'home' }; }, bloc(v) { leavePlay(); S = { v: 'bloc', b: v }; },
+      home() { S = { v: 'home' }; }, bloc(v) { S = { v: 'bloc', b: v }; },
       play(v) { S = Object.assign({ v: 'play', b: S.b, n: +v, i: 0, r: null, err: [], pl: {}, cut: [] }, tanda(S.b, +v)); },
       test() { S = { v: 'play', b: S.b, n: S.n, f: S.f, q: S.b === 'tex' ? S.err : shuf(S.err), i: 0, r: null, err: [], pl: {}, cut: [], test: true }; },
       gtest() { // Test d'errades de tot el curs: preguntes fallades de qualsevol bloc i nivell
@@ -11612,7 +11286,7 @@ function migrarCens_(generarNoves) {
       { w: 'sentiran', s: ['sen', 'ti', 'ran'], t: 2, k: 'aguda', a: 0 },
       { w: 'finestra', s: ['fi', 'nes', 'tra'], t: 1, k: 'plana', a: 0 },
       { w: 'cadira', s: ['ca', 'di', 'ra'], t: 1, k: 'plana', a: 0 },
-      { w: 'medulla', s: ['me', 'dul', 'la'], t: 1, k: 'plana', a: 0 },
+      { w: 'medul·la', s: ['me', 'dul', 'la'], t: 1, k: 'plana', a: 0 },
       { w: 'tauleta', s: ['tau', 'le', 'ta'], t: 1, k: 'plana', a: 0 },
       { w: 'llibreta', s: ['lli', 'bre', 'ta'], t: 1, k: 'plana', a: 0 },
       { w: 'màquina', s: ['mà', 'qui', 'na'], t: 0, k: 'esdrúixola', a: 1 },
@@ -11777,12 +11451,6 @@ function migrarCens_(generarNoves) {
     let muralState = {
       activeTab: 'situacions',
       selections: {},
-      boardIdeas: [
-        { team: 'Equip Base', cat: 'plaer', text: 'Per viatjar a altres mons sense moure\'ns de casa.' },
-        { team: 'Equip Base', cat: 'estudiar', text: 'Per comprendre el que expliquen les assignatures.' },
-        { team: 'Equip Base', cat: 'treballar', text: 'Per poder desenvolupar qualsevol ofici en el futur.' },
-        { team: 'Equip Base', cat: 'viure', text: 'Per entendre avisos, receptes i notícies del dia a dia.' }
-      ],
       timeline: [
         { date: 'Inici de curs', title: 'Mural lector: Per què llegim?', desc: 'Reflexió inicial en petits grups sobre la lectura.' }
       ],
@@ -11800,7 +11468,7 @@ function migrarCens_(generarNoves) {
 
     function switchMuralLectorTab(tab) {
       muralState.activeTab = tab;
-      ['situacions', 'videos', 'mural', 'timeline'].forEach(k => {
+      ['situacions', 'videos', 'timeline'].forEach(k => {
         document.getElementById('ml-panel-' + k)?.classList.toggle('hidden', k !== tab);
         const btn = document.getElementById('ml-tab-' + k);
         if (btn) {
@@ -11814,7 +11482,6 @@ function migrarCens_(generarNoves) {
         }
       });
       if (tab === 'situacions') renderMuralSituationsGrid();
-      if (tab === 'mural') renderMuralBoardColumns();
       if (tab === 'timeline') renderMuralTimeline();
     }
 
@@ -11860,6 +11527,17 @@ function migrarCens_(generarNoves) {
     }
 
     function verifyMuralSituations() {
+      // Amb situacions sense classificar encara no és un intent: no es corregix ni es desa
+      const left = MURAL_SITUATIONS_DATA.filter(s => !muralState.selections[s.id]).length;
+      if (left) {
+        const box = document.getElementById('ml-situations-feedback');
+        if (box) {
+          box.classList.remove('hidden');
+          box.className = 'rounded-2xl p-4 border text-xs sm:text-sm font-bold bg-amber-50 border-amber-200 text-amber-950';
+          box.textContent = left === 1 ? 'Et falta 1 situació per classificar.' : `Et falten ${left} situacions per classificar.`;
+        }
+        return;
+      }
       let hits = 0;
       MURAL_SITUATIONS_DATA.forEach(s => {
         if (muralState.selections[s.id] === s.correct) hits++;
@@ -11894,48 +11572,6 @@ function migrarCens_(generarNoves) {
           muralState.timerInterval = null;
         }
       }, 1000);
-    }
-
-    function addIdeaToMuralBoard() {
-      const team = (document.getElementById('ml-team-name')?.value || 'Equip').trim();
-      const cat = document.getElementById('ml-category-select')?.value || 'plaer';
-      const text = (document.getElementById('ml-idea-input')?.value || '').trim();
-      if (!text) return;
-      muralState.boardIdeas.push({ team, cat, text });
-      document.getElementById('ml-idea-input').value = '';
-      renderMuralBoardColumns();
-    }
-
-    function clearMuralBoard() {
-      muralState.boardIdeas = muralState.boardIdeas.slice(0, 4);
-      renderMuralBoardColumns();
-    }
-
-    function renderMuralBoardColumns() {
-      const box = document.getElementById('ml-board-columns');
-      if (!box) return;
-      const cols = [
-        { id: 'plaer', title: 'Llegir per plaer', color: 'bg-purple-50 border-purple-200 text-purple-900' },
-        { id: 'estudiar', title: 'Llegir per a estudiar', color: 'bg-blue-50 border-blue-200 text-blue-900' },
-        { id: 'treballar', title: 'Llegir per a treballar', color: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
-        { id: 'viure', title: 'Llegir per a viure', color: 'bg-amber-50 border-amber-200 text-amber-900' }
-      ];
-      box.innerHTML = cols.map(c => {
-        const items = muralState.boardIdeas.filter(i => i.cat === c.id);
-        return `
-          <div class="rounded-2xl border p-4 space-y-2.5 ${c.color}">
-            <h4 class="font-extrabold text-sm">${c.title}</h4>
-            <div class="space-y-2">
-              ${items.map(it => `
-                <div class="p-2.5 rounded-xl bg-white/90 border border-slate-200 text-xs text-slate-800 shadow-sm">
-                  <div class="font-bold text-[10px] text-slate-400 uppercase">${esc(it.team)}</div>
-                  <div class="mt-0.5">${esc(it.text)}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function addTimelineMilestone() {
@@ -12890,6 +12526,12 @@ function migrarCens_(generarNoves) {
       renderALaDerivaStep();
     }
 
+    // Nivell 3 · Construeix són tres exercicis diferents: cadascun té el seu primer intent
+    function adExerciseTag() {
+      if (adState.levelId !== 'lila' || adState.phaseId !== 'construeix') return '';
+      return { prefix: ' (prefixos)', suffix: ' (sufixos)', pseudo: ' (pseudoparaules)' }[adState.lilaSubmode] || '';
+    }
+
     function nextALaDerivaStep() {
       const lvl = A_LA_DERIVA_LEVELS.find(l => l.id === adState.levelId) || A_LA_DERIVA_LEVELS[0];
       const ph = A_LA_DERIVA_PHASES.find(p => p.id === adState.phaseId) || A_LA_DERIVA_PHASES[0];
@@ -12908,7 +12550,7 @@ function migrarCens_(generarNoves) {
       adState.lilaBlank2 = '';
 
       if (adState.stepIndex >= items.length) {
-        recordStudentActivity('PRL · A la deriva', `${lvl.name} | ${ph.title}`, adState.score, totalPossible);
+        recordStudentActivity('PRL · A la deriva', `${lvl.name} | ${ph.title}${adExerciseTag()}`, adState.score, totalPossible);
 
         const card = document.getElementById('ad-workspace-card');
         if (card) {
@@ -15153,10 +14795,10 @@ function migrarCens_(generarNoves) {
     const colOf = n => cols[String(n || '').length % cols.length];
     const stat = (v, l, go) => `<button type="button" onclick="switchTeacherSubtab('${go}')" class="tpn-stat"><b>${esc(String(v))}</b><span>${esc(l)}</span></button>`;
     const resRows = results.slice(0, 4).map(r => {
-      const good = Number(r.percentage) >= 60;
+      const good = isUngraded(r) || Number(r.percentage) >= 60;
       return `<li class="tpn-row"><span class="tpn-av" style="background:${colOf(r.studentName)}">${esc(initials(r.studentName))}</span>
         <span class="tpn-rt"><strong>${esc(r.studentName)}</strong><small>${esc(axLabel(r.blockName))} · ${esc(String(r.dateFormatted || '').slice(0, 5))}</small></span>
-        <span class="tpn-pill ${good ? 'ok' : 'ko'}">${esc(String(r.score))}/${esc(String(r.total))}</span></li>`;
+        <span class="tpn-pill ${good ? 'ok' : 'ko'}">${esc(scoreTxt(r))}</span></li>`;
     }).join('');
     const dubRows = comments.slice(0, 3).map(c => `<li class="tpn-row"><span class="tpn-av" style="background:${colOf(c.studentName)}">${esc(initials(c.studentName))}</span>
         <span class="tpn-rt"><strong>${esc(c.studentName)}</strong><small>${esc(c.topic || '')} · ${esc(String(c.dateFormatted || '').slice(0, 5))}</small><small class="tpn-msg">${esc(c.message || '')}</small></span></li>`).join('');
@@ -15210,8 +14852,8 @@ function migrarCens_(generarNoves) {
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.studentGroup)}</td>
             <td class="py-2.5 px-3.5 text-xs font-semibold text-slate-800">${esc(axLabel(r.blockName))}</td>
             <td class="py-2.5 px-3.5 text-xs text-slate-600">${esc(r.detail)}</td>
-            <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${r.score}/${r.total}</td>
-            <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r.percentage >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.percentage}%</span></td>
+            <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${scoreTxt(r)}</td>
+            <td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${isUngraded(r) ? 'bg-slate-100 text-slate-700' : r.percentage >= 50 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isUngraded(r) ? 'Sense nota' : r.percentage + '%'}</span></td>
           </tr>`;
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">Cap registre coincideix amb el filtre.</td></tr>';
@@ -15383,7 +15025,7 @@ function migrarCens_(generarNoves) {
         '<div class="mp-bar"><div style="width:' + p + '%;height:6px;border-radius:3px;background:' + g.col + '"></div></div><span class="mp-muted" style="min-width:110px;text-align:right">' + p + ' % · ' + done + ' de ' + it[3] + '</span>';
       const head = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">' +
         '<p style="font-size:15px;margin:0">' + it[1] + (on ? '' : ' <span class="mp-muted">· Inactiva - pràctica lliure</span>') + '</p>' +
-        '<p style="font-size:14px;font-weight:500;margin:0">' + (nota === null ? 'Sense començar' : 'Mitjana ' + f1(nota) + '/10' + (mine.length > 1 ? ' · ' + mine.length + ' nivells' : '')) + '</p></div>' +
+        '<p style="font-size:14px;font-weight:500;margin:0">' + (nota === null ? (recs.some(r => r.blockName === it[2]) ? 'Feta · nota del professorat' : 'Sense començar') : 'Mitjana ' + f1(nota) + '/10' + (mine.length > 1 ? ' · ' + mine.length + ' nivells' : '')) + '</p></div>' +
         '<div style="display:flex;align-items:center;gap:8px;margin-top:8px">' + bar + '</div>';
       if (it[0] !== 'arrels') return '<div class="mp-card" style="' + (on ? '' : 'opacity:.75;') + '">' + head + '</div>';
       const LV = ['★ Amb ajuda', '★★ Amb pistes', '★★★ Sense ajuda'];
@@ -16381,6 +16023,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     return (window.msgLog || []).filter(m => m.from === 'alumne' && m.ts > (s[m.studentUsername] || 0)).length + (window.grupUnread ? window.grupUnread() : 0);
   }
   // Assignació = activitat + grup. Una activitat assignada a diversos grups apareix una vegada amb tots els grups.
+  const thmKey = x => String(x || '').replace(/^PRL · /, '').trim().toLowerCase();
+  // Nom amb què es guarden els resultats d'una activitat del formulari de tasques
+  function thmBlockName(act) {
+    return ({ 'identificació': 'Identificació', 'pronoms febles': 'Pronoms Febles' })[thmKey(act)] || (subjectOf(act) === 'cas' ? act : 'PRL · ' + act);
+  }
   function taskList() {
     const map = {};
     res().forEach(r => {
@@ -16388,8 +16035,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const g = r.studentGroup || '(sense grup)';
       map[k] = map[k] || { name: k, groups: {} };
       map[k].groups[g] = map[k].groups[g] || {};
-      const o = map[k].groups[g][r.studentName] = map[k].groups[g][r.studentName] || { n: 0, sum: 0 };
-      o.n++; o.sum += Number(r.percentage) || 0;
+      const o = map[k].groups[g][r.studentName] = map[k].groups[g][r.studentName] || { n: 0, recs: [] };
+      o.n++; o.recs.push(r);
+    });
+    const today = getTodayIsoLocal();
+    thmTasksList().filter(x => x.data_assignada <= today).forEach(x => {
+      const k = Object.keys(map).find(n => thmKey(n) === thmKey(x.activitat)) || thmBlockName(x.activitat);
+      map[k] = map[k] || { name: k, groups: {} };
+      map[k].groups[x.grup] = map[k].groups[x.grup] || {};
     });
     return Object.values(map).map(t => {
       const gs = Object.keys(t.groups).sort().map(g => {
@@ -16400,13 +16053,17 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       return { name: t.name, gs: gs };
     }).sort((x, y) => x.name.localeCompare(y.name));
   }
-  function groupSummary() {
+  function groupSummary(tl) {
     const groups = [...new Set(roster().map(x => x.group || '').filter(Boolean))].sort();
     return groups.map(g => {
       const names = roster().filter(x => x.group === g).map(x => x.name);
       const rs = res().filter(r => r.studentGroup === g);
       const withAny = new Set(rs.map(r => r.studentName)).size;
-      const avg = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : 0;
+      const per = {};
+      tl.forEach(t => t.gs.filter(x => x.g === g).forEach(x => thmNames(x).forEach(nm => {
+        (per[nm] = per[nm] || []).push(thmNotaOf(thmGroupGrade(thmRecs(x, nm), t.name, g, nm)));
+      })));
+      const avg = thmMean(Object.values(per).map(thmMean));
       return { g: g, total: names.length, withAny: withAny, avg: avg, rs: rs };
     });
   }
@@ -16439,16 +16096,16 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const items = [];
     (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).forEach(x => {
-      if (!x || !x.date) return;
+      if (!x || !x.date || x.tasca) return;
       const end = x.dateEnd || x.date;
       if (end < today) return;
       if (!(gf === 'ALL' || !x.group || x.group === 'ALL' || x.group === gf)) return;
       items.push({ date: x.date, end: end, title: x.title || '', type: x.type || 'Activitat', group: x.group || 'ALL' });
     });
     thmTasksList().forEach(t => {
-      if (!t || !t.data_assignada || t.data_assignada < today) return;
+      if (!t || !t.data_assignada || (t.data_limit || t.data_assignada) < today) return;
       if (!(gf === 'ALL' || t.grup === gf)) return;
-      items.push({ date: t.data_assignada, end: t.data_limit || '', title: t.activitat || '', type: 'Tasca', group: t.grup || '' });
+      items.push({ date: t.data_assignada, end: t.data_limit || '', title: thmLabel(t.activitat) + (t.bloc ? ' · ' + t.bloc : ''), type: 'Tasca', group: t.grup || '' });
     });
     items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     const top = items.slice(0, 5);
@@ -16479,7 +16136,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const gf = window.thmGroupFilter || 'ALL';
     const gOk = g => gf === 'ALL' || !g || g === 'ALL' || g === gf;
     (typeof courseAgendaItems !== 'undefined' && Array.isArray(courseAgendaItems) ? courseAgendaItems : []).forEach(x => {
-      if (!x || !x.date || !gOk(x.group)) return;
+      if (!x || !x.date || x.tasca || !gOk(x.group)) return;
       const t = x.type || 'Activitat';
       const hit = axisOf(x.title);
       rangeDays(x.date, x.dateEnd || x.date).forEach(dk => {
@@ -16512,14 +16169,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     if (!teacher) { document.body.classList.remove('thm-ready'); placeAgenda(false); return; }
     const m = ensure(); if (!m) return;
     document.body.classList.add('thm-ready');
-    const tl = taskList(), gsum = groupSummary(), u = unreadTotal(), nAv = (teacherNoticeItems || []).length;
-    const s = [u, tl.length, res().length, roster().length, nAv, picked || '', thmOpen.join(',')].join('|');
+    const tl = taskList(), gsum = groupSummary(taskList()), u = unreadTotal(), nAv = (teacherNoticeItems || []).length;
+    const s = [teacherSubject, u, tl.length, res().length, roster().length, nAv, picked || '', thmOpen.join(','), gsum.map(x => x.avg).join()].join('|');
     if (s === sig && m.childElementCount) { placeAgenda(true); return; }
     sig = s;
     const on = k => thmOpen.indexOf(k) >= 0;
     const tot = tl.length;
     const tasksRows = tl.length ? tl.map(t => {
-      const lbl = t.name.replace(/^PRL · /, '');
+      const lbl = thmLabel(t.name);
       const ax = THM_AX[lbl] || '';
       const done = t.gs.reduce((a, x) => a + x.done, 0), all = t.gs.reduce((a, x) => a + x.total, 0);
       const pr = all ? Math.round(done / all * 100) : 0;
@@ -16527,9 +16184,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       return '<div class="thm-tr" data-thm-act="task" data-task="' + esc(t.name) + '" role="button" tabindex="0" style="border-left:4px solid ' + thmCol(lbl) + '">' +
         '<div class="thm-td thm-tk"><b>' + esc(lbl) + '</b></div>' +
         '<div class="thm-td" style="color:' + thmCol(lbl) + ';font-weight:700">' + esc(ax) + '</div>' +
-        '<div class="thm-td">' + (/^PRL · /.test(t.name) ? '<span class="thm-course">Valencià</span>' : '') + '</div>' +
+        '<div class="thm-td">' + '<span class="thm-course' + (teacherSubject === 'cas' ? ' cas' : '') + '">' + SUBJECTS[teacherSubject] + '</span>' + '</div>' +
         '<div class="thm-td thm-chips">' + chips + '</div>' +
-        '<div class="thm-td thm-due" title="Encara no hi ha data límit guardada">—</div>' +
+        '<div class="thm-td thm-due">' + (t.gs.map(x => [x.g, thmDueTxt(t.name, x.g)]).filter(x => x[1]).map(x => esc(x[0] + ': ' + x[1])).join('<br>') || '—') + '</div>' +
         '<div class="thm-td"><div class="thm-prog"><i style="width:' + pr + '%;background:' + thmCol(lbl) + '"></i></div><span class="thm-mut">' + pr + ' %</span></div>' +
         '</div>';
     }).join('') : '<p class="thm-mut">Encara no hi ha tasques amb resultats.</p>';
@@ -16537,7 +16194,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const aulesHtml = gsum.length ? gsum.map(x => {
       return '<button type="button" class="thm-grp-row" data-nm="' + esc(x.g) + '" data-thm-act="class" data-grp="' + esc(x.g) + '">' +
         '<span><b>' + esc(x.g) + '</b><span class="thm-mut" style="margin-left:8px">' + x.total + ' alumnes</span></span>' +
-        '<span class="thm-mut">' + x.withAny + '/' + x.total + ' han començat · mitjana ' + pct(x.avg) + '</span></button>';
+        '<span class="thm-mut">' + x.withAny + '/' + x.total + ' han començat · mitjana ' + thmNota(x.avg) + '</span></button>';
     }).join('') : '<p class="thm-mut">Encara no hi ha cens de grups.</p>';
     const agKeep = document.getElementById('home-agenda-section');
     if (agKeep && m.contains(agKeep)) {
@@ -16545,7 +16202,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       if (!hold) { hold = document.createElement('div'); hold.id = 'thm-hold'; hold.style.display = 'none'; document.body.appendChild(hold); }
       hold.appendChild(agKeep);
     }
-    m.innerHTML =
+    m.innerHTML = tsBarHtml() +
       '<div class="thm-top">' +
         '<div class="thm-cal-box"><div class="thm-cal-h"><b>Calendari</b>' + thmGroupSelHtml() + '</div>' +
           thmMiniCal() + '<p class="thm-mut" style="margin:6px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#B77DFF;margin-right:4px"></i>Tasca (color de l’eix)</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FF6B6B;margin-right:4px"></i>Prova</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#5AA9FF;margin-right:4px"></i>Entrega</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#9AA3B2;margin-right:4px"></i>Avís</span></p></div>' +
@@ -16603,20 +16260,18 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const f = fullEl();
     const rows = [];
     taskList().forEach(t => t.gs.forEach(g => {
-      const vals = Object.keys(g.per).map(nm => g.per[nm]);
-      const sum = vals.reduce((a, o) => a + o.sum / o.n, 0);
-      const mean = vals.length ? sum / vals.length : null;
+      const mean = thmMean(thmNames(g).map(nm => thmNotaOf(thmGroupGrade(thmRecs(g, nm), t.name, g.g, nm))));
       const lbl = thmLabel(t.name);
-      rows.push({ task: t.name, lbl: lbl, ax: THM_AX[lbl] || '', prl: /^PRL · /.test(t.name), g: g.g, done: g.done, total: g.total, mean: mean });
+      rows.push({ task: t.name, lbl: lbl, ax: THM_AX[lbl] || '', g: g.g, done: g.done, total: g.total, mean: mean });
     }));
     rows.sort((x, y) => x.g.localeCompare(y.g) || x.lbl.localeCompare(y.lbl));
     const groups = [...new Set(rows.map(r => r.g))];
     const trs = rows.length ? rows.map(r => '<button type="button" class="thm-frow" style="border-left:4px solid ' + thmCol(r.lbl) + '" data-thm-act="grp" data-task="' + esc(r.task) + '" data-grp="' + esc(r.g) + '" data-q="' + esc(norm(r.lbl + ' ' + r.g + ' ' + r.ax)) + '" data-cls="' + esc(r.g) + '">' +
-      '<span><b>' + esc(r.lbl) + '</b></span><span style="color:' + thmCol(r.lbl) + ';font-weight:700">' + esc(r.ax) + '</span><span>' + (r.prl ? 'Valencià' : '') + '</span><span>' + esc(r.g) + '</span><span>—</span><span>' + r.done + '/' + r.total + '</span><span>' + (r.mean === null ? '—' : pct(r.mean)) + '</span></button>').join('') :
+      '<span><b>' + esc(r.lbl) + '</b></span><span style="color:' + thmCol(r.lbl) + ';font-weight:700">' + esc(r.ax) + '</span><span>' + SUBJECTS[teacherSubject] + '</span><span>' + esc(r.g) + '</span><span>' + (esc(thmDueTxt(r.task, r.g)) || '—') + '</span><span>' + r.done + '/' + r.total + '</span><span>' + thmNota(r.mean) + '</span></button>').join('') :
       '<p style="opacity:.7">Encara no hi ha tasques amb resultats.</p>';
     const stHits = roster().map(x => '<button type="button" class="thm-stu2" data-thm-act="notes" data-st="' + esc(x.name) + '" data-grp="' + esc(x.group || '') + '" data-q="' + esc(norm(x.name + ' ' + (x.group || ''))) + '"><span>' + esc(x.name) + '</span><span style="opacity:.7">' + esc(x.group || '') + ' · ' + new Set(res().filter(r => r.studentName === x.name).map(r => r.blockName)).size + '/' + taskList().length + ' tasques</span></button>').join('');
     f.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Seguiment de resultats per tasques</h2><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Seguiment de resultats per tasques · ' + SUBJECTS[teacherSubject] + '</h2><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
       '<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start">' +
         '<section><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><input id="thm-full-q" type="search" placeholder="Filtra per tasca, eix, classe…" class="thm-input" style="flex:1;min-width:200px"><select id="thm-full-cls" class="thm-input" style="width:auto"><option value="">Totes les classes</option>' + groups.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('') + '</select></div>' +
           '<div class="thm-fhead"><span>Tasca</span><span>Eix</span><span>Matèria</span><span>Classe</span><span>Data límit</span><span>Fets</span><span>Mitjana</span></div><div id="thm-full-rows">' + trs + '</div></section>' +
@@ -16654,32 +16309,78 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     return f;
   }
   const nota10 = v => (Math.round((Number(v) || 0) / 10 * 10) / 10).toFixed(1).replace('.', ',');
-  // ---- Nota real: la part feta puntua, i la nota és proporcional al que s'ha completat ----
-  // Exemple: 10 amb el 50% completat dona un 5 provisional. Es fa definitiva quan passa la data límit de la tasca.
-  // Parts d'una activitat: capítol × nivell (Paraules amb arrels: 7 × 3 = 21). Les altres activitats compten com una part.
+  // ---- Nota d'una activitat ----
+  // Regla: compta el primer intent de cada part, i els intents repetits sumen fins a 2 punts de millora (gradeInfo).
+  // Encert i completat són dades diferents: la nota és la mitjana de les parts fetes i el completat es mostra a part.
+  // Només quan passa la data límit, si es coneix el total (Paraules amb arrels: 7 capítols × 3 nivells), les parts no fetes compten com a 0.
   const THM_PARTS_TOTAL = { 'PRL · Paraules amb arrels': 21 };
-  function thmPartsTotal(taskName) { return THM_PARTS_TOTAL[taskName] || 1; }
-  function thmPartKey(detail) {
-    const d = String(detail || '');
-    return d.split('|')[0].trim() + '|' + ((d.match(/★/g) || []).length);
+  function thmPartsTotal(taskName) { return THM_PARTS_TOTAL[taskName] || 0; }
+  // Clau d'una part: capítol|nivell si hi ha estrelles; si no, els mateixos trams del detall que usa la nota oficial
+  function thmPartKey(r) {
+    const segs = officialActKey(r).split('||').slice(2).join('||').split(' | ').map(x => x.trim());
+    const stars = (segs.join(' ').match(/★/g) || []).length;
+    return stars ? segs[0] + '|' + stars : segs.join(' · ') + '|';
   }
-  function thmDeadlinePassed(taskName, grp) {
-    const today = new Date().toISOString().slice(0, 10);
-    const norm = x => String(x || '').replace(/^PRL · /, '').trim();
-    const t = (thmTasksList() || []).find(x => norm(x.activitat) === norm(taskName) && (x.grup === grp || x.grup === 'ALL'));
-    return !!(t && t.data_limit && today > t.data_limit);
+  // Última tasca assignada al grup per a una activitat (i un capítol, si se'n demana un): és la que mana
+  function thmTaskOf(taskName, grp, bloc) {
+    const k = thmKey;
+    return thmTasksList().filter(x => k(x.activitat) === k(taskName) && (x.grup === grp || x.grup === 'ALL') && (!x.bloc || x.bloc === bloc)).pop();
   }
-  // parts: [{ pct, n, answered }]; n = elements de la part (0 si només hi ha puntuació), answered = contestats
-  function thmGradeParts(parts, total, passed) {
-    if (!parts.length) return { nota: 0, compl: 0, done: 0, total: total, passed: passed, pct: 0 };
-    const mean = parts.reduce((t, p) => t + p.pct, 0) / parts.length;
-    const frac = parts.reduce((t, p) => t + (p.n ? p.answered / p.n : 1), 0);
-    const compl = Math.min(1, frac / total);
-    // Regla: les paraules no respostes compten com a 0 a la nota (sobre el total de parts);
-    // el completat es mostra a part i no redueix la nota una segona vegada.
-    const sumPct = parts.reduce((t, p) => t + p.pct, 0);
-    const nota = Math.min(10, sumPct / Math.max(total, 1) / 10);
-    return { nota: nota, compl: compl, done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: mean };
+  function thmDueTxt(taskName, grp) {
+    const k = thmKey;
+    const t = thmTasksList().filter(x => k(x.activitat) === k(taskName) && x.grup === grp).pop();
+    return t && t.data_limit ? formatAgendaDateCa(t.data_limit) : '';
+  }
+  function thmOverdue(taskName, grp, bloc) {
+    const t = thmTaskOf(taskName, grp, bloc);
+    return !!(t && t.data_limit && getTodayIsoLocal() > t.data_limit);
+  }
+  // Passada la data límit, les parts sense fer compten com a 0. Si la tasca és d'un sol capítol, només les d'eixe capítol.
+  function thmDeadline(parts, taskName, grp) {
+    const blocs = THM_BLOCS[thmNorm(taskName)];
+    if (!blocs) return { passed: thmOverdue(taskName, grp), missing: 0 };
+    const late = blocs.filter(b => thmOverdue(taskName, grp, b));
+    const levels = thmPartsTotal(taskName) / blocs.length;
+    return { passed: late.length === blocs.length,
+      missing: late.reduce((n, b) => n + Math.max(0, levels - parts.filter(p => p.bloc === b).length), 0) };
+  }
+  // Alguna part de l'activitat ja té la data límit passada: qui no ha començat té un 0
+  function thmLate(taskName, grp) {
+    const d = thmDeadline([], taskName, grp);
+    return d.passed || d.missing > 0;
+  }
+  // Alumnes d'un grup: els del cens i els que tenen resultats encara que ja no hi siguen
+  function thmNames(x) { return [...new Set(x.members.concat(Object.keys(x.per)))]; }
+  function thmRecs(x, nm) { return x.per[nm] ? x.per[nm].recs : []; }
+  // Parts fetes: puntuació del primer intent i del millor, i respostes paraula a paraula si n'hi ha
+  function thmParts(recs, els) {
+    const by = {};
+    const part = k => by[k] = by[k] || { key: k, bloc: k.split('|')[0], nivell: k.split('|')[1], tries: 0, els: [] };
+    recs.forEach(r => { const p = part(thmPartKey(r)), v = Number(r.percentage) || 0; p.tries++; p.best = Math.max(p.best || 0, v); });
+    officialRecs(recs, true).forEach(r => { part(thmPartKey(r)).pct = Number(r.percentage) || 0; });
+    els.forEach(r => part((r.bloc || 'Sense capítol') + '|' + String(r.nivell || '')).els.push(r));
+    return Object.values(by).map(p => {
+      p.n = p.els.length;
+      p.ok = p.els.filter(r => String(r.encert) === '1').length;
+      p.answered = p.n ? p.els.filter(r => String(r.encert) !== '-').length : 1;
+      // Completat: el de l'intent més complet (cada intent es desa amb la seua data)
+      const byTry = {};
+      p.els.forEach(r => { const t = byTry[r.dataHora || r.data_hora || ''] = byTry[r.dataHora || r.data_hora || ''] || { a: 0, n: 0 }; t.n++; if (String(r.encert) !== '-') t.a++; });
+      p.frac = p.n ? Math.max.apply(null, Object.values(byTry).map(t => t.a / t.n)) : 1;
+      if (!p.tries) { p.pct = p.best = p.ok / p.n * 100; p.tries = 1; }
+      return p;
+    }).sort((x, y) => x.key.localeCompare(y.key, 'ca'));
+  }
+  function thmGradeParts(parts, total, passed, missing) {
+    const n = parts.length, den = n + (missing || 0);
+    if (!n) return { nota: 0, first: 0, bonus: 0, compl: 0, done: 0, total: total, passed: passed, pct: 0 };
+    const gi = gradeInfo(parts.reduce((a, p, i) => a.concat(
+      { studentName: '', blockName: '', detail: String(i), percentage: p.best },
+      { studentName: '', blockName: '', detail: String(i), percentage: p.pct }), []));
+    const frac = parts.reduce((t, p) => t + p.frac, 0);
+    const k = n / den / 10;
+    return { nota: gi.final * k, first: gi.first * k, bonus: (gi.final - gi.first) * k, compl: total ? Math.min(1, frac / total) : null,
+      done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: gi.first };
   }
   // Respostes de tots els alumnes (sincronitzades amb el servidor); si no n'hi ha, es fa servir la puntuació
   window.thmRespCache = window.thmRespCache || [];
@@ -16691,28 +16392,27 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     pushToGoogleAppsScript('sync').then(function (r) { window.thmSyncRaw = r || {}; window.thmSyncAt = Date.now(); window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
       .catch(function () { cb(); });
   }
-  function thmGroupGrade(hs, taskName, grp) {
-    const nm = hs.length ? hs[0].studentName : '';
+  // Nota d'un alumne en una activitat. hs: els seus registres d'eixa activitat (del més nou al més antic)
+  // Sense començar: null, o un 0 si ha passat la data límit (la nota manual ho pot corregir)
+  function thmGroupGrade(hs, taskName, grp, name) {
+    const nm = name || (hs.length ? hs[0].studentName : '');
     const act = thmNorm(taskName);
+    const total = thmPartsTotal(taskName);
+    const parts = thmParts(hs, (window.thmRespCache || []).filter(r => r.alumne === nm && thmNorm(r.activitat) === act));
     const man = thmManualOf(nm, taskName);
-    if (man) return { nota: Number(man.nota), compl: Number(man.completat) / 100, done: 1, total: thmPartsTotal(taskName), passed: true, pct: Number(man.nota) * 10, manual: true };
+    if (man) return { nota: Number(man.nota), first: Number(man.nota), bonus: 0, compl: Number(man.completat) / 100, done: parts.length, total: total, passed: true, pct: Number(man.nota) * 10, manual: true, parts: parts };
+    if (!parts.length) return thmLate(taskName, grp) ? { nota: 0, first: 0, bonus: 0, compl: 0, done: 0, total: total, passed: true, pct: 0, absent: true, parts: parts } : null;
     // Fluïdesa: la nota és la que apunta el docent després d'escoltar els audios; l'automàtica no compta
-    if (act === 'Fluïdesa') return { nota: 0, compl: 0, done: 0, total: thmPartsTotal(taskName), passed: false, pct: 0, pendent: true };
-    const els = (window.thmRespCache || []).filter(r => r.alumne === nm && thmNorm(r.activitat) === act);
-    const total = thmPartsTotal(taskName), passed = thmDeadlinePassed(taskName, grp);
-    if (els.length) {
-      const by = {};
-      els.forEach(r => { const k = (r.bloc || '') + '|' + String(r.nivell || ''); (by[k] = by[k] || []).push(r); });
-      const parts = Object.values(by).map(rs => {
-        const ok = rs.filter(r => String(r.encert) === '1').length;
-        return { pct: ok / rs.length * 100, n: rs.length, answered: rs.filter(r => String(r.encert) !== '-').length };
-      });
-      return thmGradeParts(parts, total, passed);
-    }
-    const latest = {};
-    hs.forEach(r => { latest[thmPartKey(r.detail)] = Number(r.percentage) || 0; });
-    return thmGradeParts(Object.values(latest).map(pct => ({ pct: pct, n: 0, answered: 1 })), total, passed);
+    if (act === 'Fluïdesa' || act === 'Castellano · Fluidez') return { nota: null, first: 0, bonus: 0, compl: null, done: parts.length, total: total, passed: false, pct: 0, pendent: true, parts: parts };
+    const dl = thmDeadline(parts, taskName, grp);
+    return Object.assign(thmGradeParts(parts, total, dl.passed, dl.missing), { parts: parts });
   }
+  const thmMean = notes => { const v = notes.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const thmNota = n => n === null ? '—' : nota10(n * 10);
+  const thmNotaOf = g => g ? g.nota : null;
+  const thmNotaTxt = g => g.pendent ? 'pendent d’audios' : 'nota ' + thmNota(g.nota);
+  const thmPartsTxt = g => g.absent ? 'no començada' : g.total ? Math.round(g.compl * 100) + '% fet' : (g.manual ? Math.round(g.compl * 100) + '% fet' : g.done + (g.done === 1 ? ' apartat' : ' apartats'));
+  const thmState = g => g.manual ? 'manual' : g.absent ? 'data límit passada' : (g.pendent ? 'pendent d’audios' : (g.passed ? 'definitiva' : 'provisional'));
   function openClass(grp) {
     // Les dades del servidor es reutilitzen 30 s: obrir un grup no ha d'esperar una sincronització completa cada vegada
     if (!window.__thmRespFresh || Date.now() - (window.__thmRespAt || 0) > 30000) { thmLoadResp(function () { window.__thmRespFresh = true; window.__thmRespAt = Date.now(); openClass(grp); }); return; }
@@ -16723,11 +16423,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const parseD = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
     const firstOf = t => {
       const ds = grpRes.filter(r => r.blockName === t.name).map(r => parseD(r.dateFormatted)).filter(Boolean);
-      const asg = (thmTasksList().find(x => x.activitat === t.name && x.grup === grp) || {}).data_assignada;
+      const asg = (thmTasksList().find(x => thmKey(x.activitat) === thmKey(t.name) && x.grup === grp) || {}).data_assignada;
       const a = asg ? new Date(asg + 'T12:00:00').getTime() : Infinity;
       return Math.min(a, ds.length ? Math.min.apply(null, ds) : Infinity);
     };
-    const activeOf = t => grpRes.some(r => r.blockName === t.name && parseD(r.dateFormatted) >= since);
+    const taskSince = t => thmTasksList().some(x => x.grup === grp && thmKey(x.activitat) === thmKey(t.name) && new Date((x.data_limit || x.data_assignada) + 'T12:00:00').getTime() >= since);
+    const activeOf = t => grpRes.some(r => r.blockName === t.name && parseD(r.dateFormatted) >= since) || taskSince(t);
     // Activitats per ordre d'assignació; les inactives només si es demana
     const tl = taskList().filter(t => window.thmShowInactive || activeOf(t)).sort((a, b) => firstOf(a) - firstOf(b));
     const names = [...new Set(roster().filter(x => x.group === grp).map(x => x.name).concat(res().filter(r => r.studentGroup === grp).map(r => r.studentName)))];
@@ -16738,28 +16439,30 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     }).join('');
     const body = names.map(nm => {
       const rs = res().filter(r => r.studentName === nm);
+      const notes = [];
+      let started = 0;
       const cells = tl.map(t => {
         const lbl = thmLabel(t.name), hs = rs.filter(r => r.blockName === t.name);
-        if (!hs.length) return '<td style="padding:6px;text-align:center;opacity:.4">—</td>';
-        const g = thmGroupGrade(hs, t.name, grp);
-        const mean = g.nota * 10;
-        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="detail" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + '<div style="font-size:18px;line-height:1.2">' + nota10(mean) + '</div><div style="font-size:11px;opacity:.85;font-weight:500;margin-top:2px">' + Math.round(g.compl * 100) + '% fet · ' + (g.manual ? 'manual' : (g.pendent ? 'pendent d’audios' : (g.passed ? 'definitiva' : 'provisional'))) + '</div></button></td>';
+        const g = thmGroupGrade(hs, t.name, grp, nm);
+        if (hs.length) started++;
+        if (!g) return '<td style="padding:6px;text-align:center;opacity:.4">—</td>';
+        notes.push(g.nota);
+        return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="detail" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + '<div style="font-size:18px;line-height:1.2">' + thmNota(g.nota) + '</div><div style="font-size:11px;opacity:.85;font-weight:500;margin-top:2px">' + (g.bonus >= 0.05 ? '1r intent ' + thmNota(g.first) + ' · millora +' + thmNota(g.bonus) + '<br>' : '') + thmPartsTxt(g) + ' · ' + thmState(g) + '</div></button></td>';
       }).join('');
-      const started = new Set(rs.map(r => r.blockName)).size;
-      const mean = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : null;
-      return '<tr data-nm="' + esc(norm(nm)) + '" style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:8px 6px;position:sticky;left:0;background:#17122b;white-space:nowrap"><button type="button" data-thm-act="notes" data-st="' + esc(nm) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;font-weight:700;cursor:pointer">' + esc(nm) + '</button><div style="font-size:11px;opacity:.65">' + started + '/' + tl.length + ' tasques · ' + (mean === null ? '—' : pct(mean)) + '</div></td>' + cells + '</tr>';
+      const mean = thmMean(notes);
+      return '<tr data-nm="' + esc(norm(nm)) + '" style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:8px 6px;position:sticky;left:0;background:#17122b;white-space:nowrap"><button type="button" data-thm-act="notes" data-st="' + esc(nm) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;font-weight:700;cursor:pointer">' + esc(nm) + '</button><div style="font-size:11px;opacity:.65">' + started + '/' + tl.length + ' tasques · mitjana ' + thmNota(mean) + '</div></td>' + cells + '</tr>';
     }).join('');
     const startedN = names.filter(nm => res().some(r => r.studentName === nm && r.studentGroup === grp)).length;
     const footCells = tl.map(t => {
-      const means = names.map(nm => res().filter(r => r.studentName === nm && r.blockName === t.name)).filter(a => a.length)
-        .map(hs => thmGroupGrade(hs, t.name, grp).nota * 10);
-      return '<td style="text-align:center;font-weight:800;padding:8px 6px;border-top:2px solid rgba(255,255,255,.2)">' + (means.length ? nota10(means.reduce((a, b) => a + b, 0) / means.length) : '—') + '</td>';
+      const mean = thmMean(names.map(nm => res().filter(r => r.studentName === nm && r.blockName === t.name))
+        .map((hs, i) => thmNotaOf(thmGroupGrade(hs, t.name, grp, names[i]))));
+      return '<td style="text-align:center;font-weight:800;padding:8px 6px;border-top:2px solid rgba(255,255,255,.2)">' + thmNota(mean) + '</td>';
     }).join('');
     const foot = '<tfoot><tr><td style="position:sticky;left:0;background:#17122b;padding:8px 6px;font-weight:800;white-space:nowrap">Mitjana del grup (sobre 10)</td>' + footCells + '</tr></tfoot>';
     f.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe · ' + SUBJECTS[teacherSubject] + '</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
         '<div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
-      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b> i percentatge a cada cel·la · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
+      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b>: encert de les parts fetes; compta el primer intent, i repetir pot sumar fins a 2 punts · <b>% fet</b>: quantes parts ha completat · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
       '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
     f.style.display = 'flex';
     f.querySelector('#thm-class-inact').onchange = e => { window.thmShowInactive = e.target.checked; openClass(f.dataset.grp); };
@@ -16794,61 +16497,39 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   function thmDetailHtml(st) {
     const AX = (typeof THM_AX !== 'undefined') ? THM_AX : {};
     const actName = thmNorm(st.task);
-    const eix = AX[actName] || '';
+    const eix = AX[thmLabel(actName)] || '';
     const NIV = { '1': 'Amb ajuda', '2': 'Amb pistes', '3': 'Sense ajuda' };
     const isOk = r => String(r.encert) === '1';
     const cell = 'padding:8px 6px';
     // Parts: les de la puntuació (resultats) i les de les respostes paraula a paraula
-    const latest = {};
-    (st.res.results || []).filter(r => r.studentName === st.nm && thmNorm(r.blockName) === actName)
-      .forEach(r => { latest[thmPartKey(r.detail)] = r; });
-    const elBy = {};
-    (st.res.respostes || []).filter(r => r.alumne === st.nm && thmNorm(r.activitat) === actName).forEach(r => {
-      const k = (r.bloc || 'Sense capítol') + '|' + String(r.nivell || '');
-      (elBy[k] = elBy[k] || []).push(r);
-    });
-    const keys = Array.from(new Set(Object.keys(latest).concat(Object.keys(elBy))))
-      .sort((x, y) => x.localeCompare(y, 'ca'));
-    st.keys = keys;
-    const parts = keys.map(k => {
-      const els = elBy[k] || [];
-      const r = latest[k];
-      const ok = els.filter(isOk).length, n = els.length;
-      const answered = els.filter(x => String(x.encert) !== '-').length;
-      const pct = n ? ok / n * 100 : (r ? (Number(r.percentage) || 0) : 0);
-      const bl = k.split('|')[0], lv = k.split('|')[1];
-      return { key: k, bloc: bl, nivell: lv, label: NIV[lv] || '', els: els, ok: ok, n: n, answered: n ? answered : 1, pct: pct };
-    });
-    const man = thmManualOf(st.nm, st.task);
-    const gr = man
-      ? { nota: Number(man.nota), compl: Number(man.completat) / 100, done: 1, total: thmPartsTotal(st.task), passed: true, pct: Number(man.nota) * 10 }
-      : (thmNorm(st.task) === 'Fluïdesa'
-        ? { nota: 0, compl: 0, done: 0, total: thmPartsTotal(st.task), passed: false, pct: 0, pendent: true }
-        : thmGradeParts(parts.map(p => ({ pct: p.pct, n: p.n, answered: p.answered })), thmPartsTotal(st.task), thmDeadlinePassed(st.task, st.grp)));
+    const gr = thmGroupGrade((st.res.results || []).filter(r => r.studentName === st.nm && thmNorm(r.blockName) === actName), st.task, st.grp, st.nm) || { parts: [] };
+    const man = gr.manual, sn = isUngraded({ blockName: st.task });
+    const parts = gr.parts.map(p => Object.assign(p, { label: NIV[p.nivell] || '' }));
+    st.keys = parts.map(p => p.key);
     const head = '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-thm-act="back" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">← Tornar</button><button type="button" data-thm-act="close" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Tanca</button></div>';
-    const title = '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + (eix ? ' · ' + esc(eix) : '') + '</div><h3 style="margin:2px 0 0;font-size:22px">' + esc(actName) + '</h3><div style="font-size:15px;opacity:.9;margin-top:2px">' + esc(st.nm) + '</div></div>';
-    if (!parts.length) return head + title + '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:14px"><b>Encara no ha fet cap apartat d’aquesta activitat.</b></div>';
-    const sum = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : (gr.pendent ? 'pendent d’audios' : (gr.passed ? 'definitiva' : 'provisional'))) + '</div><div style="font-size:30px;font-weight:800">' + nota10(gr.nota * 10) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + gr.done + ' de ' + gr.total + ' parts fetes (' + Math.round(gr.compl * 100) + '%) · mitjana de les parts ' + nota10(gr.pct) + '</div></div>';
+    const title = '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + (eix ? ' · ' + esc(eix) : '') + '</div><h3 style="margin:2px 0 0;font-size:22px">' + esc(thmLabel(actName)) + '</h3><div style="font-size:15px;opacity:.9;margin-top:2px">' + esc(st.nm) + '</div></div>';
+    const sum = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : thmState(gr)) + '</div><div style="font-size:30px;font-weight:800">' + thmNota(gr.nota) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + (man || gr.pendent || gr.absent ? '' : 'primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + '<br>') + (gr.absent ? 'no començada' : gr.total ? 'Completat: ' + gr.done + ' de ' + gr.total + ' parts (' + Math.round(gr.compl * 100) + '%)' + (gr.passed && !man && gr.done < gr.total ? ' · les parts no fetes compten com a 0' : '') : gr.done + (gr.done === 1 ? ' apartat fet' : ' apartats fets')) + '</div></div>';
     const back = '<button type="button" onclick="thmPartOpen(null)" style="background:none;border:0;color:#c4b5fd;font-weight:700;cursor:pointer;padding:0;margin-top:12px;display:block">← Totes les parts</button>';
     const mBtn = '<button type="button" onclick="thmManualOpen()" style="margin-top:12px;padding:8px 14px;border-radius:12px;border:1px solid rgba(196,181,253,.5);background:none;color:#c4b5fd;font-weight:700;cursor:pointer">✎ Nota manual</button>';
+    if (!parts.length) return head + title + (gr.nota === undefined ? '' : sum) + mBtn + '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:14px"><b>' + (gr.absent ? 'No ha començat aquesta activitat i la data límit ja ha passat: té un 0. Si la falta és justificada, posa-li una nota manual.' : 'Encara no ha fet cap apartat d’aquesta activitat.') + '</b></div>';
     if (st.part === null) {
-      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer"><td style="' + cell + '">' + esc(p.bloc) + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + Math.round(p.pct) + '%</td><td style="' + cell + ';text-align:center;font-weight:800">' + nota10(p.pct) + '</td></tr>').join('');
-      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">% encert</th><th style="' + cell + ';text-align:center">Nota</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>';
+      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer"><td style="' + cell + '">' + esc(p.bloc) + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + (sn ? '—' : nota10(p.pct)) + '</td><td style="' + cell + ';text-align:center">' + (p.tries > 1 && !sn ? nota10(p.best) : '—') + '</td><td style="' + cell + ';text-align:center">' + p.tries + '</td></tr>').join('');
+      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">Primer intent</th><th style="' + cell + ';text-align:center">Millor intent</th><th style="' + cell + ';text-align:center">Intents</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>';
       return head + title + sum + mBtn + tbl;
     }
     const p = parts.find(x => x.key === st.part);
     if (!p) return head + title + sum + back;
     const det = p.n
       ? '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Element</th><th style="' + cell + '">Resposta</th><th style="' + cell + '">Correcta</th><th style="' + cell + ';text-align:center">Encert</th></tr></thead><tbody>' + p.els.map(r => '<tr style="border-top:1px solid rgba(255,255,255,.08);' + (String(r.encert) === '-' ? 'opacity:.55' : '') + '"><td style="' + cell + '">' + esc(r.element) + '</td><td style="' + cell + '">' + esc(r.resposta_alumne || '-') + '</td><td style="' + cell + '">' + esc(r.resposta_correcta || '—') + '</td><td style="' + cell + ';text-align:center;font-weight:800;color:' + (isOk(r) ? '#3DDC97' : '#FF6B6B') + '">' + (isOk(r) ? '✓' : (String(r.encert) === '0' ? '✗' : '-')) + '</td></tr>').join('') + '</tbody></table></div>'
-      : '<div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:12px;font-size:14px">Aquest apartat només té puntuació global: no hi ha respostes paraula a paraula.</div>';
-    return head + title + sum + back + '<div style="margin-top:12px;font-weight:700">' + esc(p.bloc) + (p.label ? ' · ' + esc(p.label) : '') + ' · ' + (p.n ? p.ok + ' de ' + p.n + ' encerts · ' : '') + nota10(p.pct) + '</div>' + det;
+      : '<div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:12px;font-size:14px">' + (sn ? 'Lectura feta. La nota la poses tu quan escoltes l’àudio que t’envien per correu.' : 'Aquest apartat només té puntuació global: no hi ha respostes paraula a paraula.') + '</div>';
+    return head + title + sum + back + '<div style="margin-top:12px;font-weight:700">' + esc(p.bloc) + (p.label ? ' · ' + esc(p.label) : '') + ' · ' + (p.n ? p.ok + ' de ' + p.n + ' encerts · ' : '') + (sn ? 'feta' : nota10(p.pct)) + '</div>' + det;
   }
   // Nota manual: prima sobre la de l'app (una per alumne i activitat)
   window.thmManualOpen = function () {
     const st = thmDetailSt; if (!st) return;
     const man = thmManualOf(st.nm, st.task) || {};
     const inp = 'width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:15px;box-sizing:border-box';
-    thmShow('<div style="margin-top:8px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + '</div><h3 style="margin:2px 0 12px;font-size:20px">Nota manual · ' + esc(thmNorm(st.task)) + '</h3><div style="font-size:15px;margin-bottom:12px">' + esc(st.nm) + '</div>' +
+    thmShow('<div style="margin-top:8px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + '</div><h3 style="margin:2px 0 12px;font-size:20px">Nota manual · ' + esc(thmLabel(st.task)) + '</h3><div style="font-size:15px;margin-bottom:12px">' + esc(st.nm) + '</div>' +
       '<label style="display:block;margin-bottom:10px;font-size:13px">Nota (sobre 10)<input id="thm-man-nota" type="number" min="0" max="10" step="0.1" value="' + (man.nota != null ? man.nota : '') + '" style="' + inp + '"></label>' +
       '<label style="display:block;margin-bottom:10px;font-size:13px">Percentatge completat<input id="thm-man-pct" type="number" min="0" max="100" step="1" value="' + (man.completat != null ? man.completat : 100) + '" style="' + inp + '"></label>' +
       '<label style="display:block;margin-bottom:12px;font-size:13px">Comentari<textarea id="thm-man-com" rows="3" style="' + inp + '">' + esc(man.comentari || '') + '</textarea></label>' +
@@ -16902,8 +16583,8 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     else if (a === 'task') { e.preventDefault(); e.stopPropagation(); openTask(b.dataset.task); }
   }, true);
   let thmBackFn = null;
-  const THM_AX = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre' };
-  function thmLabel(task) { return String(task).replace(/^PRL · /, ''); }
+  const THM_AX = { 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre', 'Entre letras': 'Llegir', 'Fluidez': 'Llegir' };
+  function thmLabel(task) { return shortActivity(task); }
   const THM_COL = { 'Paraules i veu': '#B77DFF', 'Llegir': '#FFC233', 'Comprendre': '#3DDC97', 'Gaudir': '#FF8A6B' };
   function thmCol(lbl) { return THM_COL[THM_AX[lbl]] || '#6A47F0'; }
   function thmHead(back, extra) {
@@ -16923,11 +16604,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       document.body.appendChild(ov);
     }
     const box = ov.firstElementChild;
-    const items = (typeof courseAgendaItems !== 'undefined' ? courseAgendaItems : []).filter(x => x && x.date === date);
+    const items = (courseAgendaItems || []).filter(x => x && (x.tasca ? (x.date === date || x.dateEnd === date) && subjectOf(x.tasca.activitat) === teacherSubject : x.date === date));
     const pretty = new Date(date + 'T12:00:00').toLocaleDateString('ca', { weekday: 'long', day: 'numeric', month: 'long' });
     const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML) || '<option value="ALL">Tots els grups</option>';
     const list = items.length
-      ? items.map(x => '<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + '</span></div>').join('')
+      ? items.map(x => '<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + (x.tasca && x.desc ? ' · ' + esc(x.desc) : '') + '</span>' + (x.tasca ? '<button type="button" class="thm-small" data-thm-dact="deltask" data-thm-id="' + esc(x.id) + '" data-thm-date="' + date + '" style="float:right">Elimina</button>' : '') + '</div>').join('')
       : '<p style="opacity:.7;font-size:13px;margin:6px 0 0">Cap activitat aquest dia.</p>';
     let form = '';
     if (typ) {
@@ -16955,6 +16636,10 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     if (act === 'close' || act === 'cancel') { document.getElementById('thm-day-ov').style.display = 'none'; return; }
     if (act === 'new') { thmDayOpen(a.dataset.thmDate, a.dataset.thmType); return; }
     if (act === 'task') { thmTaskOpen(a.dataset.thmDate); return; }
+    if (act === 'deltask') {
+      appConfirm('Vols eliminar esta tasca? L\'alumnat deixarà de veure-la. Els resultats no s\'esborren.', { okText: 'Elimina' }).then(yes => yes && thmAgendaSave(list => list.filter(x => x.id !== a.dataset.thmId)).then(r => { if (r.ok) thmDayOpen(a.dataset.thmDate); else showToast('No s\'ha eliminat. Comprova la connexió i torna-ho a provar.', true); }));
+      return;
+    }
     if (act === 'save') {
       const title = (document.getElementById('thm-day-title').value || '').trim();
       if (!title) { document.getElementById('thm-day-title').focus(); return; }
@@ -16966,21 +16651,31 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       set('agenda-new-group', document.getElementById('thm-day-group').value);
       set('agenda-new-desc', (document.getElementById('thm-day-desc').value || '').trim());
       const endV = (document.getElementById('thm-day-end')?.value || '').trim();
-      addTeacherAgendaItem();
-      if (endV && endV >= a.dataset.thmDate && courseAgendaItems.length) {
-        courseAgendaItems[courseAgendaItems.length - 1].dateEnd = endV;
-        try { localStorage.setItem('llenguacat_course_agenda_v1', JSON.stringify(courseAgendaItems)); } catch (e) {}
-        pushToGoogleAppsScript('agenda_save', courseAgendaItems);
-      }
-      document.getElementById('thm-day-ov').style.display = 'none';
-      sig = ''; render();
+      a.disabled = true;
+      addTeacherAgendaItem(endV && endV >= a.dataset.thmDate ? endV : '').then(r => {
+        a.disabled = false;
+        if (!r.ok) return;
+        document.getElementById('thm-day-ov').style.display = 'none';
+        sig = ''; render();
+      });
     }
   }, true);
 
   // ---- Tasques assignades (model Classroom): activitat + grup + data assignada + data límit opcional ----
   const THM_BLOCS = { 'Paraules amb arrels': ['Famílies', 'Persones i llocs', 'El principi canvia el significat', 'Com és i com es fa', 'Talla la paraula', 'Munta paraules', 'Dins d’un text'] };
   const THM_ACT_LIST = ['Paraules amb arrels', 'Síl·laba tònica', 'Camps lèxics', 'A la deriva', 'El carnet del nom', 'Entre lletres', 'Microtextos', 'Mural lector', 'Fluïdesa', 'Identificació', 'Pronoms febles'];
-  function thmTasksList() { return Array.isArray(window.thmTasks) ? window.thmTasks : []; }
+  const THM_ACT_LIST_CAS = ['Entre letras', 'Fluidez', 'Microtextos'].map(a => CAS_PREFIX + a);
+  // Cada tasca és una entrada de l'agenda amb el camp «tasca»: el servidor ja guarda l'agenda i la torna al docent i a l'alumnat.
+  function thmTasksList() {
+    return (courseAgendaItems || []).filter(x => x && x.tasca && (!isTeacherAuthenticated || subjectOf(x.tasca.activitat) === teacherSubject))
+      .map(x => ({ id: x.id, activitat: x.tasca.activitat, bloc: x.tasca.bloc || '', grup: x.group, data_assignada: x.date, data_limit: x.dateEnd || '' }));
+  }
+  window.thmTasksList = thmTasksList;
+  async function thmAgendaSave(change) {
+    const r = await agendaSave(change);
+    sig = ''; render();
+    return r;
+  }
   function thmGroupSelHtml() {
     const src = document.getElementById('agenda-new-group');
     const groups = src ? [...src.options].filter(o => o.value && o.value !== 'ALL').map(o => o.value) : [];
@@ -17027,9 +16722,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const lbl = 'display:block;margin-top:12px;font-size:12px;font-weight:700;opacity:.85';
     const box = ov.firstElementChild;
     box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Assignar tasca a un grup</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Assignar tasca a un grup · ' + SUBJECTS[teacherSubject] + '</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
       '<label style="' + lbl + '">Grup<select id="thm-task-group" style="' + fld + '">' + grpOpts + '</select></label>' +
-      '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + THM_ACT_LIST.map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join('') + '</select></label>' +
+      '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + (teacherSubject === 'cas' ? THM_ACT_LIST_CAS : THM_ACT_LIST).map(a => '<option value="' + esc(a) + '">' + esc(thmLabel(a)) + '</option>').join('') + '</select></label>' +
       '<label style="' + lbl + '">Bloc (opcional)<select id="thm-task-bloc" style="' + fld + '"></select></label>' +
       '<label style="' + lbl + '">Data assignada<input type="date" id="thm-task-date" value="' + esc(date || '') + '" style="' + fld + '"></label>' +
       '<label style="' + lbl + '">Data límit (opcional)<input type="date" id="thm-task-limit" style="' + fld + '"></label>' +
@@ -17058,12 +16753,18 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       if (!payload.data_assignada) { msg.textContent = 'Indica la data assignada.'; return; }
       if (payload.data_limit && payload.data_limit < payload.data_assignada) { msg.textContent = 'La data límit no pot ser abans de l\u2019assignada.'; return; }
       msg.textContent = 'Desant…';
-      let r = null;
-      try { r = await pushToGoogleAppsScript('task_save', payload); } catch (e) { r = null; }
-      if (!r || !r.ok) { msg.textContent = 'No s\u2019ha pogut desar: ' + ((r && r.error) || 'el servidor encara no admet tasques.'); return; }
-      window.thmTasks = thmTasksList().concat([Object.assign({ id: r.id || ('t' + Date.now()), estat: 'assignada' }, payload)]);
+      const btn = box.querySelector('#thm-task-save'); btn.disabled = true;
+      const lim = payload.data_limit ? 'Data límit: ' + formatAgendaDateCa(payload.data_limit) : '';
+      const r = await thmAgendaSave(list => list.concat([Object.assign({
+        id: 'ts_' + Date.now(), date: payload.data_assignada, group: payload.grup, type: 'Tasca',
+        title: thmLabel(payload.activitat) + (payload.bloc ? ' · ' + payload.bloc : ''), desc: lim,
+        tasca: { activitat: payload.activitat, bloc: payload.bloc }
+      }, payload.data_limit ? { dateEnd: payload.data_limit } : {})]));
+      btn.disabled = false;
+      if (!r.ok) { msg.textContent = 'No s\u2019ha pogut desar la tasca. Comprova la connexió i torna-ho a provar.'; return; }
       close();
-      sig = ''; render();
+      const dayOv = document.getElementById('thm-day-ov'); if (dayOv) dayOv.style.display = 'none';
+      showToast('Tasca assignada a ' + payload.grup + '.');
     };
     ov.style.display = 'flex';
   }
@@ -17072,6 +16773,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     thmBackFn = back || null;
     document.getElementById('thm-ov-box').innerHTML = html;
     o.style.display = 'flex';
+  }
+  // Text d'un alumne en les llistes: intents i nota, o «no començada» (amb la nota, si ja ha vençut o té nota manual)
+  function thmTryTxt(recs, task, grp, nm) {
+    const g = thmGroupGrade(recs, task, grp, nm), n = recs.length;
+    return (n ? n + (n === 1 ? ' intent' : ' intents') : '<i>no començada</i>') + (g ? ' · ' + thmNotaTxt(g) : '');
   }
   function openTask(task) {
     const t = taskList().find(x => x.name === task);
@@ -17086,9 +16792,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     });
     rows.sort((x, y) => x.g.localeCompare(y.g) || x.nm.localeCompare(y.nm));
     const started = rows.filter(x => x.o).length;
-    const list = rows.length ? rows.map(x => '<button type="button" data-thm-act="st" data-st="' + esc(x.nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(x.g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nm) + ' <span style="opacity:.6;font-size:12px">· ' + esc(x.g) + '</span></span><span style="opacity:.8">' + (x.o ? (x.o.n + (x.o.n === 1 ? ' intent · ' : ' intents · ') + pct(x.o.sum / x.o.n)) : '<i>no començada</i>') + '</span></button>').join('') : '<p style="opacity:.7">Ningú no ha començat aquesta tasca.</p>';
+    const list = rows.length ? rows.map(x => '<button type="button" data-thm-act="st" data-st="' + esc(x.nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(x.g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nm) + ' <span style="opacity:.6;font-size:12px">· ' + esc(x.g) + '</span></span><span style="opacity:.8">' + thmTryTxt(x.o ? x.o.recs : [], task, x.g, x.nm) + '</span></button>').join('') : '<p style="opacity:.7">Ningú no ha començat aquesta tasca.</p>';
     thmShow(thmHead(true) +
-      '<div style="margin-top:12px;font-size:12px;opacity:.75"><span style="background:#6A47F0;color:#fff;border-radius:999px;padding:2px 9px;font-weight:700">' + esc(task.indexOf('PRL') === 0 ? 'Valencià' : '') + '</span> <span style="margin-left:6px;color:' + thmCol(thmLabel(task)) + ';font-weight:700">' + esc(THM_AX[thmLabel(task)] || '') + '</span></div>' +
+      '<div style="margin-top:12px;font-size:12px;opacity:.75"><span style="background:' + (subjectOf(task) === 'cas' ? '#D8431F' : '#6A47F0') + ';color:#fff;border-radius:999px;padding:2px 9px;font-weight:700">' + SUBJECTS[subjectOf(task)] + '</span> <span style="margin-left:6px;color:' + thmCol(thmLabel(task)) + ';font-weight:700">' + esc(THM_AX[thmLabel(task)] || '') + '</span></div>' +
       '<h3 style="margin:8px 0 2px;font-size:22px;font-weight:800">' + esc(thmLabel(task)) + '</h3>' +
       '<p style="opacity:.7;margin:6px 0 4px">' + started + ' de ' + rows.length + ' alumnes han començat</p>' + list);
   }
@@ -17097,21 +16803,21 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const g = t && t.gs.find(x => x.g === grp);
     if (!g) return;
     const rows = g.members.length ? g.members.map(nm => {
-      const o = g.per[nm];
-      const st = o ? (o.n + (o.n === 1 ? ' intent · ' : ' intents · ') + pct(o.sum / o.n)) : '<i>no començada</i>';
+      const st = thmTryTxt(thmRecs(g, nm), task, grp, nm);
       return '<button type="button" class="thm-row" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(nm) + '</span><span style="opacity:.75">' + st + '</span></button>';
     }).join('') : '<p style="opacity:.7">Sense alumnes al cens d’aquest grup.</p>';
-    thmShow('<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12px;opacity:.7">Tasca · grup</div><h3 style="margin:2px 0 0;font-size:20px">' + esc(task) + ' · ' + esc(grp) + '</h3></div><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
+    thmShow('<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12px;opacity:.7">Tasca · grup</div><h3 style="margin:2px 0 0;font-size:20px">' + esc(thmLabel(task)) + ' · ' + esc(grp) + '</h3></div><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
       '<p style="opacity:.7;margin:10px 0 4px">' + g.done + ' de ' + g.total + ' alumnes han començat</p>' + rows, () => openTask(task));
   }
   function openStudent(name, task, grp) {
     const rs = res().filter(r => r.studentName === name && r.blockName === task);
     const head = thmHead(true, '<button type="button" class="thm-small" data-thm-act="notes" data-st="' + esc(name) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp || '') + '">Notes de l’alumne</button>') +
       '<h3 style="margin:12px 0 2px;font-size:20px">' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + esc(thmLabel(task)) + ' · ' + esc(grp || (rs[0] && rs[0].studentGroup) || '') + '</div>';
-    if (!rs.length) { thmShow(head + '<p style="opacity:.7">Encara no ha començat aquesta tasca.</p>', () => openTask(task)); return; }
-    const avg = rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length;
+    const g0 = rs.length ? null : thmGroupGrade([], task, grp, name);
+    if (!rs.length) { thmShow(head + '<p style="opacity:.7">' + (g0 && g0.absent ? 'No ha començat aquesta tasca i la data límit ja ha passat: nota 0.' : 'Encara no ha començat aquesta tasca.' + (g0 ? ' Nota manual: ' + thmNota(g0.nota) + '.' : '')) + '</p>', () => openTask(task)); return; }
+    const gr = thmGroupGrade(rs, task, grp || rs[0].studentGroup);
     const list = rs.slice().sort((a, b) => String(a.dateFormatted).localeCompare(String(b.dateFormatted))).map(r =>
-      '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span>' + esc(r.detail) + '</span><span style="white-space:nowrap;opacity:.85">' + esc(r.score) + '/' + esc(r.total) + ' · ' + pct(Number(r.percentage) || 0) + ' · ' + esc(r.dateFormatted || '') + '</span></div>').join('');
+      '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span>' + esc(r.detail) + '</span><span style="white-space:nowrap;opacity:.85">' + (isUngraded(r) ? 'Feta · ' : esc(r.score) + '/' + esc(r.total) + ' · ' + pct(Number(r.percentage) || 0) + ' · ') + esc(r.dateFormatted || '') + '</span></div>').join('');
     let grid = '';
     if (/Paraules amb arrels/.test(task)) {
       const BL = ['Famílies', 'Persones i llocs', 'El principi canvia el significat', 'Com és i com es fa', 'Talla la paraula', 'Munta paraules', 'Dins d’un text'];
@@ -17130,32 +16836,33 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         '</tbody></table></div>' +
         '<details style="margin-top:12px"><summary style="cursor:pointer;opacity:.8">Tots els registres</summary>' + list + '</details>';
     } else { grid = list; }
-    thmShow(head + '<p style="opacity:.7;margin:0 0 6px">' + rs.length + (rs.length === 1 ? ' registre' : ' registres') + ' · mitjana ' + pct(avg) + '</p>' + grid, () => openTask(task));
+    thmShow(head + '<p style="opacity:.7;margin:0 0 6px">' + rs.length + (rs.length === 1 ? ' registre' : ' registres') + ' · ' + thmNotaTxt(gr) + (gr.bonus >= 0.05 ? ' (primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + ')' : '') + '</p>' + grid, () => openTask(task));
   }
   function openNotes(name, task, grp) {
     const rs = res().filter(r => r.studentName === name);
     const g = grp || ((roster().find(x => x.name === name) || {}).group) || ((rs[0] && rs[0].studentGroup) || '');
     const all = taskList().map(t => t.name);
     const started = all.filter(tn => rs.some(r => r.blockName === tn)).length;
-    const avg = rs.length ? rs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / rs.length : 0;
+    const notes = [];
     const per = all.map(tn => {
       const hs = rs.filter(r => r.blockName === tn);
-      const mean = hs.length ? hs.reduce((a, r) => a + (Number(r.percentage) || 0), 0) / hs.length : null;
+      const gr = thmGroupGrade(hs, tn, g, name);
+      if (gr) notes.push(gr.nota);
       return '<button type="button" data-thm-act="st" data-st="' + esc(name) + '" data-task="' + esc(tn) + '" data-grp="' + esc(g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer">' +
-        '<div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(thmLabel(tn)) + '</span><span style="opacity:.8">' + (mean === null ? '<i>no començada</i>' : (hs.length + (hs.length === 1 ? ' intent · ' : ' intents · ') + pct(mean))) + '</span></div>' +
-        '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden"><div style="width:' + (mean === null ? 0 : Math.round(mean)) + '%;height:6px;background:#8B5CF6"></div></div></button>';
+        '<div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(thmLabel(tn)) + '</span><span style="opacity:.8">' + thmTryTxt(hs, tn, g, name) + '</span></div>' +
+        '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden"><div style="width:' + Math.round((gr && gr.nota || 0) * 10) + '%;height:6px;background:#8B5CF6"></div></div></button>';
     }).join('');
     thmShow(thmHead(!!task, '') +
-      '<h3 style="margin:12px 0 2px;font-size:20px">Notes de ' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + esc(g) + '</div>' +
-      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + pct(avg) + '</div><div style="opacity:.7;font-size:12px">mitjana</div></div></div>' + per,
+      '<h3 style="margin:12px 0 2px;font-size:20px">Notes de ' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + SUBJECTS[teacherSubject] + ' · ' + esc(g) + '</div>' +
+      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + thmNota(thmMean(notes)) + '</div><div style="opacity:.7;font-size:12px">mitjana de totes les tasques</div></div></div>' + per,
       task ? () => openStudent(name, task, g) : null);
   }
   function studentDetail(name) {
     const rs = res().filter(r => r.studentName === name);
     if (!rs.length) return '<b>' + esc(name) + '</b>: encara no té resultats.';
     const by = {};
-    rs.forEach(r => { const k = r.blockName || r.detail; by[k] = by[k] || { n: 0, sum: 0 }; by[k].n++; by[k].sum += Number(r.percentage) || 0; });
-    return '<b>' + esc(name) + '</b>' + Object.keys(by).map(k => '<div class="thm-row"><span>' + esc(k) + '</span><span class="thm-mut">' + by[k].n + ' intents · ' + pct(by[k].sum / by[k].n) + '</span></div>').join('');
+    rs.forEach(r => { const k = r.blockName || r.detail; by[k] = by[k] || { n: 0, sum: 0, un: isUngraded(r) }; by[k].n++; by[k].sum += Number(r.percentage) || 0; });
+    return '<b>' + esc(name) + '</b>' + Object.keys(by).map(k => '<div class="thm-row"><span>' + esc(k) + '</span><span class="thm-mut">' + by[k].n + ' intents · ' + (by[k].un ? 'sense nota automàtica' : pct(by[k].sum / by[k].n)) + '</span></div>').join('');
   }
   // Panell docent: només gestió tècnica (cens, activitats, bot, dades i còpies, configuració). La resta ja és a la pàgina d'inici.
   (function () {
@@ -17230,6 +16937,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     if (window.__thmPreview) return { ok: true, preview: true };
     return _pushOrig.apply(this, arguments);
   };
+  window.thmRefresh = function () { sig = ''; render(); };
   setInterval(render, 800);
 })();
     // ===== PRL · EIX 1 · VOCABULARI: «EL CARNET DEL NOM» =====

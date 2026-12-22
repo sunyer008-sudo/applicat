@@ -8103,7 +8103,7 @@ function migrarCens_(generarNoves) {
       const total = prlState.wordStatuses.length;
       const sec = Math.max(0.1, prlState.elapsedSeconds);
       // Sense nota: 1/1 només indica que la lectura està feta (vegeu isUngraded). La nota la posa el docent.
-      recordStudentActivity('PRL · Fluïdesa', `${listShort} | ${prlState.session} | Temps: ${sec.toFixed(1)} s | ${total} ítems | Sense nota automàtica`, 1, 1);
+      recordStudentActivity('PRL · Fluïdesa', `${prlState.level === 'N2' ? 'Nivell 2' : 'Nivell 1'} · ${listShort} | ${prlState.session} | Temps: ${sec.toFixed(1)} s | ${total} ítems | Sense nota automàtica`, 1, 1);
       renderPrlFinishedCard(listShort, total, sec);
     }
 
@@ -16106,7 +16106,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     thmTasksList().forEach(t => {
       if (!t || !t.data_assignada || (t.data_limit || t.data_assignada) < today) return;
       if (!(gf === 'ALL' || t.grup === gf)) return;
-      items.push({ date: t.data_assignada, end: t.data_limit || '', title: thmLabel(t.activitat) + (t.bloc ? ' · ' + t.bloc : ''), type: 'Tasca', group: t.grup || '' });
+      items.push({ date: t.data_assignada, end: t.data_limit || '', title: t.titol || thmLabel(t.activitat), type: 'Tasca', group: t.grup || '' });
     });
     items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     const top = items.slice(0, 5);
@@ -16313,42 +16313,84 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   // ---- Nota d'una activitat ----
   // Regla: compta el primer intent de cada part, i els intents repetits sumen fins a 2 punts de millora (gradeInfo).
   // Encert i completat són dades diferents: la nota és la mitjana de les parts fetes i el completat es mostra a part.
-  // Només quan passa la data límit, si es coneix el total (Paraules amb arrels: 7 capítols × 3 nivells), les parts no fetes compten com a 0.
-  const THM_PARTS_TOTAL = { 'PRL · Paraules amb arrels': 21 };
-  function thmPartsTotal(taskName) { return THM_PARTS_TOTAL[taskName] || 0; }
+  // Amb una tasca assignada només compten les parts que ha triat el docent; passada la data límit, les que falten compten com a 0.
+  // Parts de cada activitat: es lligen de les dades de l'app, així que una llista nova hi apareix tota sola.
+  // id: codi curt que es guarda en la tasca (no l'has de canviar mai); keys: claus de resultat (thmPartKey); g: grup; n: nom.
+  const NIV3 = ['★ Amb ajuda', '★★ Amb pistes', '★★★ Sense ajuda'];
+  const partsByLevel = blocs => [].concat.apply([], blocs.map((b, i) => NIV3.map((n, k) => ({ id: (i + 1) + '.' + (k + 1), keys: [b + '|' + (k + 1)], g: b, n: n }))));
+  const THM_PARTS = {
+    'paraules amb arrels': () => partsByLevel(THM_BLOCS['Paraules amb arrels']),
+    'el carnet del nom': () => partsByLevel(window.CARNET_BLOCS || []),
+    'síl·laba tònica': () => NIV3.map((n, k) => ({ id: String(k + 1), keys: [n + '|' + (k + 1)], g: '', n: n })),
+    'entre lletres': () => ENTRE_LLETRES_LEVELS.map(l => ({ id: l.id, keys: [l.name + '|'], g: '', n: l.name })),
+    'camps lèxics': () => [].concat.apply([], CZ_CAMPS.map(c => c.zones.map(z => ({ id: c.id + '.' + z.id, keys: [c.name + ' · ' + z.name + '|'], g: c.name, n: z.name })))),
+    'a la deriva': () => [].concat.apply([], A_LA_DERIVA_LEVELS.map(l => [].concat.apply([], A_LA_DERIVA_PHASES.map(p =>
+      (l.id === 'lila' && p.id === 'construeix' ? ['prefixos', 'sufixos', 'pseudoparaules'] : ['']).map(x => {
+        const n = p.title + (x ? ' (' + x + ')' : '');
+        return { id: l.id + '.' + p.id + (x ? '.' + x : ''), keys: [l.name + ' · ' + n + '|'], g: l.name, n: n };
+      }))))),
+    // Microtextos: cada text té la seua nota, però es trien per blocs
+    'microtextos': () => {
+      const NM = { inferir: 'Inferir', retorica: 'Retòrica', raonar: 'Raonar', meta: 'Meta' }, out = [];
+      MICROTEXTOS_VAL_CARDS.forEach(c => {
+        const two = c.mode === 'inferir' || c.mode === 'raonar', id = c.mode + (two ? c.block : '');
+        let p = out.find(x => x.id === id);
+        if (!p) out.push(p = { id: id, keys: [], g: '', n: NM[c.mode] + (two ? ' · bloc ' + c.block : '') });
+        p.keys.push(NM[c.mode] + (two ? ' B' + c.block : '') + ' T.' + c.num + '|');
+      });
+      return out;
+    },
+    'mural lector': () => [{ id: '1', keys: ['Classificació 12 situacions|'], g: '', n: 'Classificació de 12 situacions' }],
+    'fluïdesa': () => [].concat.apply([], Object.keys(PRL_LISTS_DB).map(lv => PRL_LISTS_DB[lv].map(l => {
+      const g = lv === 'N2' ? 'Nivell 2' : 'Nivell 1', n = l.title.split('·')[0].trim();
+      return { id: l.id, keys: [g + ' · ' + n + '|'], g: g, n: n };
+    }))),
+    'identificació': () => ['1', '2', '3'].map(n => ({ id: n, keys: ['Nivell: ' + n + '|'], g: '', n: 'Nivell ' + n })),
+    'pronoms febles': () => [['CD', 'CD'], ['CI', 'CI'], ['CC_CRV', 'CC i CRV'], ['COMB', 'Combinacions binàries']].map(x => ({ id: x[0], keys: ['Bloc: ' + x[0] + '|'], g: '', n: x[1] }))
+  };
+  window.THM_PARTS = THM_PARTS; // les activitats noves hi afigen les seues parts
+  function thmPartsOf(act) { const f = THM_PARTS[thmKey(act)]; return f ? f() : []; }
+  window.thmPartsOf = thmPartsOf;
+  // Noms d'unes parts, agrupats: un grup sencer es diu pel seu nom
+  function thmPartsNames(act, ids) {
+    const all = thmPartsOf(act), out = [];
+    [...new Set(all.map(p => p.g))].forEach(g => {
+      const inG = all.filter(p => p.g === g), sel = inG.filter(p => ids.includes(p.id)).map(p => p.n);
+      if (!g) out.push.apply(out, sel);
+      else if (sel.length === inG.length) out.push(g);
+      else if (sel.length) out.push(g + ' (' + sel.join(', ') + ')');
+    });
+    return out;
+  }
+  // Un qüestionari «Tots els nivells» compta com a fet en cada nivell
+  function thmExpand(recs, taskName) {
+    if (!/^(identificació|pronoms febles)$/.test(thmKey(taskName))) return recs;
+    const ps = thmPartsOf(taskName);
+    return [].concat.apply([], recs.map(r => / ALL$/.test(r.detail || '') ? ps.map(p => Object.assign({}, r, { detail: p.keys[0].slice(0, -1) })) : [r]));
+  }
   // Clau d'una part: capítol|nivell si hi ha estrelles; si no, els mateixos trams del detall que usa la nota oficial
   function thmPartKey(r) {
     const segs = officialActKey(r).split('||').slice(2).join('||').split(' | ').map(x => x.trim());
     const stars = (segs.join(' ').match(/★/g) || []).length;
     return stars ? segs[0] + '|' + stars : segs.join(' · ') + '|';
   }
-  // Última tasca assignada al grup per a una activitat (i un capítol, si se'n demana un): és la que mana
-  function thmTaskOf(taskName, grp, bloc) {
-    const k = thmKey;
-    return thmTasksList().filter(x => k(x.activitat) === k(taskName) && (x.grup === grp || x.grup === 'ALL') && (!x.bloc || x.bloc === bloc)).pop();
-  }
   function thmDueTxt(taskName, grp) {
     const k = thmKey;
     const t = thmTasksList().filter(x => k(x.activitat) === k(taskName) && x.grup === grp).pop();
     return t && t.data_limit ? formatAgendaDateCa(t.data_limit) : '';
   }
-  function thmOverdue(taskName, grp, bloc) {
-    const t = thmTaskOf(taskName, grp, bloc);
-    return !!(t && t.data_limit && getTodayIsoLocal() > t.data_limit);
-  }
-  // Passada la data límit, les parts sense fer compten com a 0. Si la tasca és d'un sol capítol, només les d'eixe capítol.
-  function thmDeadline(parts, taskName, grp) {
-    const blocs = THM_BLOCS[thmNorm(taskName)];
-    if (!blocs) return { passed: thmOverdue(taskName, grp), missing: 0 };
-    const late = blocs.filter(b => thmOverdue(taskName, grp, b));
-    const levels = thmPartsTotal(taskName) / blocs.length;
-    return { passed: late.length === blocs.length,
-      missing: late.reduce((n, b) => n + Math.max(0, levels - parts.filter(p => p.bloc === b).length), 0) };
-  }
-  // Alguna part de l'activitat ja té la data límit passada: qui no ha començat té un 0
-  function thmLate(taskName, grp) {
-    const d = thmDeadline([], taskName, grp);
-    return d.passed || d.missing > 0;
+  // Què compta per a un grup en una activitat: les parts de les seues tasques ja començades (totes, si no en té cap).
+  // keys: clau de part → true si la data límit de l'última tasca que la inclou ja ha passat. Buit si no es coneixen les parts.
+  function thmScope(taskName, grp) {
+    const today = getTodayIsoLocal(), k = thmKey(taskName), all = thmPartsOf(taskName), keys = new Map();
+    const ts = thmTasksList().filter(t => thmKey(t.activitat) === k && (t.grup === grp || t.grup === 'ALL') && t.data_assignada <= today);
+    const late = t => !!(t.data_limit && today > t.data_limit);
+    ts.forEach(t => all.filter(p => t.parts ? t.parts.includes(p.id) : (!t.bloc || p.g === t.bloc)).forEach(p => p.keys.forEach(x => keys.set(x, late(t)))));
+    if (!ts.length) all.forEach(p => p.keys.forEach(x => keys.set(x, false)));
+    const v = [...keys.values()];
+    return { assigned: ts.length > 0, all: all, keys: keys,
+      late: v.length ? v.some(Boolean) : ts.length > 0 && late(ts[ts.length - 1]),
+      passed: v.length ? v.every(Boolean) : ts.length > 0 && late(ts[ts.length - 1]) };
   }
   // Alumnes d'un grup: els del cens i els que tenen resultats encara que ja no hi siguen
   function thmNames(x) { return [...new Set(x.members.concat(Object.keys(x.per)))]; }
@@ -16381,7 +16423,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const frac = parts.reduce((t, p) => t + p.frac, 0);
     const k = n / den / 10;
     return { nota: gi.final * k, first: gi.first * k, bonus: (gi.final - gi.first) * k, compl: total ? Math.min(1, frac / total) : null,
-      done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: gi.first };
+      done: parts.filter(p => p.answered > 0).length, total: total, passed: passed, pct: gi.first, missing: missing || 0 };
   }
   // Respostes de tots els alumnes (sincronitzades amb el servidor); si no n'hi ha, es fa servir la puntuació
   window.thmRespCache = window.thmRespCache || [];
@@ -16398,20 +16440,28 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   function thmGroupGrade(hs, taskName, grp, name) {
     const nm = name || (hs.length ? hs[0].studentName : '');
     const act = thmNorm(taskName);
-    const total = thmPartsTotal(taskName);
-    const parts = thmParts(hs, (window.thmRespCache || []).filter(r => r.alumne === nm && thmNorm(r.activitat) === act));
+    const sc = thmScope(taskName, grp), total = sc.keys.size;
+    const parts = thmParts(thmExpand(hs, taskName), (window.thmRespCache || []).filter(r => r.alumne === nm && thmNorm(r.activitat) === act));
+    // Les parts fetes que no són de cap tasca del grup es veuen, però no compten
+    parts.forEach(p => { p.out = sc.assigned && total > 0 && !sc.keys.has(p.key); });
+    const inn = parts.filter(p => !p.out), has = new Set(inn.map(p => p.key));
+    const todo = sc.all.map(p => ({ n: (p.g ? p.g + ' · ' : '') + p.n, all: p.keys.filter(k => sc.keys.has(k)).length, left: p.keys.filter(k => sc.keys.has(k) && !has.has(k)).length })).filter(p => p.left);
+    const base = { total: total, parts: parts, todo: sc.assigned ? todo : [], done: inn.length };
     const man = thmManualOf(nm, taskName);
-    if (man) return { nota: Number(man.nota), first: Number(man.nota), bonus: 0, compl: Number(man.completat) / 100, done: parts.length, total: total, passed: true, pct: Number(man.nota) * 10, manual: true, parts: parts };
-    if (!parts.length) return thmLate(taskName, grp) ? { nota: 0, first: 0, bonus: 0, compl: 0, done: 0, total: total, passed: true, pct: 0, absent: true, parts: parts } : null;
+    if (man) return Object.assign(base, { nota: Number(man.nota), first: Number(man.nota), bonus: 0, compl: Number(man.completat) / 100, passed: true, pct: Number(man.nota) * 10, manual: true });
+    if (!inn.length) {
+      if (sc.late) return Object.assign(base, { nota: 0, first: 0, bonus: 0, compl: 0, passed: true, pct: 0, absent: true });
+      return parts.length ? Object.assign(base, { nota: null, first: 0, bonus: 0, compl: 0, passed: false, pct: 0, onlyOut: true }) : null;
+    }
     // Fluïdesa: la nota és la que apunta el docent després d'escoltar els audios; l'automàtica no compta
-    if (act === 'Fluïdesa' || act === 'Castellano · Fluidez') return { nota: null, first: 0, bonus: 0, compl: null, done: parts.length, total: total, passed: false, pct: 0, pendent: true, parts: parts };
-    const dl = thmDeadline(parts, taskName, grp);
-    return Object.assign(thmGradeParts(parts, total, dl.passed, dl.missing), { parts: parts });
+    if (act === 'Fluïdesa' || act === 'Castellano · Fluidez') return Object.assign(base, { nota: null, first: 0, bonus: 0, compl: total ? Math.min(1, inn.length / total) : null, passed: false, pct: 0, pendent: true });
+    const missing = [...sc.keys].filter(x => x[1] && !has.has(x[0])).length;
+    return Object.assign(base, thmGradeParts(inn, total, sc.passed, missing));
   }
   const thmMean = notes => { const v = notes.filter(x => x !== null && x !== undefined); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const thmNota = n => n === null ? '—' : nota10(n * 10);
   const thmNotaOf = g => g ? g.nota : null;
-  const thmNotaTxt = g => g.pendent ? 'pendent d’audios' : 'nota ' + thmNota(g.nota);
+  const thmNotaTxt = g => g.onlyOut ? 'encara res de la tasca' : g.pendent ? 'pendent d’audios' : 'nota ' + thmNota(g.nota);
   const thmPartsTxt = g => g.absent ? 'no començada' : g.total ? Math.round(g.compl * 100) + '% fet' : (g.manual ? Math.round(g.compl * 100) + '% fet' : g.done + (g.done === 1 ? ' apartat' : ' apartats'));
   const thmState = g => g.manual ? 'manual' : g.absent ? 'data límit passada' : (g.pendent ? 'pendent d’audios' : (g.passed ? 'definitiva' : 'provisional'));
   function openClass(grp) {
@@ -16463,7 +16513,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     f.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe · ' + SUBJECTS[teacherSubject] + '</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
         '<div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
-      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b>: encert de les parts fetes; compta el primer intent, i repetir pot sumar fins a 2 punts · <b>% fet</b>: quantes parts ha completat · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
+      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b>: encert de les parts fetes; compta el primer intent, i repetir pot sumar fins a 2 punts · <b>% fet</b>: quantes parts de la tasca (o de l’activitat, si no està assignada) ha completat; passada la data límit, les que falten compten com a 0 · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
       '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
     f.style.display = 'flex';
     f.querySelector('#thm-class-inact').onchange = e => { window.thmShowInactive = e.target.checked; openClass(f.dataset.grp); };
@@ -16509,13 +16559,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     st.keys = parts.map(p => p.key);
     const head = '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-thm-act="back" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">← Tornar</button><button type="button" data-thm-act="close" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Tanca</button></div>';
     const title = '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + (eix ? ' · ' + esc(eix) : '') + '</div><h3 style="margin:2px 0 0;font-size:22px">' + esc(thmLabel(actName)) + '</h3><div style="font-size:15px;opacity:.9;margin-top:2px">' + esc(st.nm) + '</div></div>';
-    const sum = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : thmState(gr)) + '</div><div style="font-size:30px;font-weight:800">' + thmNota(gr.nota) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + (man || gr.pendent || gr.absent ? '' : 'primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + '<br>') + (gr.absent ? 'no començada' : gr.total ? 'Completat: ' + gr.done + ' de ' + gr.total + ' parts (' + Math.round(gr.compl * 100) + '%)' + (gr.passed && !man && gr.done < gr.total ? ' · les parts no fetes compten com a 0' : '') : gr.done + (gr.done === 1 ? ' apartat fet' : ' apartats fets')) + '</div></div>';
+    const sum = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : thmState(gr)) + '</div><div style="font-size:30px;font-weight:800">' + thmNota(gr.nota) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + (man || gr.pendent || gr.absent || gr.onlyOut ? '' : 'primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + '<br>') + (gr.absent ? 'no començada' : gr.total ? 'Completat: ' + gr.done + ' de ' + gr.total + ' parts (' + Math.round(gr.compl * 100) + '%)' + (gr.missing && !man ? ' · fora de termini, ' + gr.missing + (gr.missing === 1 ? ' part sense fer compta' : ' parts sense fer compten') + ' com a 0' : '') : gr.done + (gr.done === 1 ? ' apartat fet' : ' apartats fets')) + '</div></div>';
     const back = '<button type="button" onclick="thmPartOpen(null)" style="background:none;border:0;color:#c4b5fd;font-weight:700;cursor:pointer;padding:0;margin-top:12px;display:block">← Totes les parts</button>';
     const mBtn = '<button type="button" onclick="thmManualOpen()" style="margin-top:12px;padding:8px 14px;border-radius:12px;border:1px solid rgba(196,181,253,.5);background:none;color:#c4b5fd;font-weight:700;cursor:pointer">✎ Nota manual</button>';
     if (!parts.length) return head + title + (gr.nota === undefined ? '' : sum) + mBtn + '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:14px"><b>' + (gr.absent ? 'No ha començat aquesta activitat i la data límit ja ha passat: té un 0. Si la falta és justificada, posa-li una nota manual.' : 'Encara no ha fet cap apartat d’aquesta activitat.') + '</b></div>';
     if (st.part === null) {
-      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer"><td style="' + cell + '">' + esc(p.bloc) + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + (sn ? '—' : nota10(p.pct)) + '</td><td style="' + cell + ';text-align:center">' + (p.tries > 1 && !sn ? nota10(p.best) : '—') + '</td><td style="' + cell + ';text-align:center">' + p.tries + '</td></tr>').join('');
-      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">Primer intent</th><th style="' + cell + ';text-align:center">Millor intent</th><th style="' + cell + ';text-align:center">Intents</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>';
+      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer' + (p.out ? ';opacity:.55' : '') + '"><td style="' + cell + '">' + esc(p.bloc) + (p.out ? '<div style="font-size:11px">fora de la tasca: no compta</div>' : '') + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + (sn ? '—' : nota10(p.pct)) + '</td><td style="' + cell + ';text-align:center">' + (p.tries > 1 && !sn ? nota10(p.best) : '—') + '</td><td style="' + cell + ';text-align:center">' + p.tries + '</td></tr>').join('');
+      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">Primer intent</th><th style="' + cell + ';text-align:center">Millor intent</th><th style="' + cell + ';text-align:center">Intents</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>' +
+        (gr.todo.length ? '<p id="thm-todo" style="font-size:13px;margin:10px 0 0"><b>Li falta de la tasca:</b> ' + gr.todo.map(p => esc(p.n) + (p.left < p.all ? ' (' + p.left + ' de ' + p.all + ')' : '')).join(' · ') + '</p>' : '');
       return head + title + sum + mBtn + tbl;
     }
     const p = parts.find(x => x.key === st.part);
@@ -16669,7 +16720,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   // Cada tasca és una entrada de l'agenda amb el camp «tasca»: el servidor ja guarda l'agenda i la torna al docent i a l'alumnat.
   function thmTasksList() {
     return (courseAgendaItems || []).filter(x => x && x.tasca && (!isTeacherAuthenticated || subjectOf(x.tasca.activitat) === teacherSubject))
-      .map(x => ({ id: x.id, activitat: x.tasca.activitat, bloc: x.tasca.bloc || '', grup: x.group, data_assignada: x.date, data_limit: x.dateEnd || '' }));
+      .map(x => ({ id: x.id, activitat: x.tasca.activitat, bloc: x.tasca.bloc || '', parts: Array.isArray(x.tasca.parts) ? x.tasca.parts : null, titol: x.title || '', grup: x.group, data_assignada: x.date, data_limit: x.dateEnd || '' }));
   }
   window.thmTasksList = thmTasksList;
   async function thmAgendaSave(change) {
@@ -16726,18 +16777,42 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Assignar tasca a un grup · ' + SUBJECTS[teacherSubject] + '</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
       '<label style="' + lbl + '">Grup<select id="thm-task-group" style="' + fld + '">' + grpOpts + '</select></label>' +
       '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + (teacherSubject === 'cas' ? THM_ACT_LIST_CAS : THM_ACT_LIST).map(a => '<option value="' + esc(a) + '">' + esc(thmLabel(a)) + '</option>').join('') + '</select></label>' +
-      '<label style="' + lbl + '">Bloc (opcional)<select id="thm-task-bloc" style="' + fld + '"></select></label>' +
+      '<div id="thm-task-parts"></div>' +
       '<label style="' + lbl + '">Data assignada<input type="date" id="thm-task-date" value="' + esc(date || '') + '" style="' + fld + '"></label>' +
       '<label style="' + lbl + '">Data límit (opcional)<input type="date" id="thm-task-limit" style="' + fld + '"></label>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="thm-small" id="thm-task-cancel">Cancel·la</button><button type="button" class="thm-small thm-on" id="thm-task-save">Desa la tasca</button></div>' +
       '<p id="thm-task-msg" style="margin:10px 0 0;font-size:12px;opacity:.85"></p>';
-    const blocSel = box.querySelector('#thm-task-bloc'), actSel = box.querySelector('#thm-task-act');
-    const fillBlocs = () => {
-      const bl = THM_BLOCS[actSel.value] || [];
-      blocSel.innerHTML = '<option value="">Tots els blocs</option>' + bl.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join('');
-      blocSel.disabled = !bl.length;
+    const actSel = box.querySelector('#thm-task-act'), partBox = box.querySelector('#thm-task-parts');
+    const chks = () => [...partBox.querySelectorAll('input[data-part]')];
+    // Què compta: es marca tot d'entrada, i el docent lleva el que no vol
+    const partPaint = () => {
+      partBox.querySelectorAll('input[data-pg]').forEach(h => {
+        const c = chks().filter(x => x.dataset.g === h.dataset.pg), n = c.filter(x => x.checked).length;
+        h.checked = n === c.length; h.indeterminate = n > 0 && n < c.length;
+      });
+      const c = chks(), n = c.filter(x => x.checked).length, t = partBox.querySelector('#thm-task-n');
+      if (t) t.textContent = n + ' de ' + c.length;
     };
-    actSel.onchange = fillBlocs; fillBlocs();
+    const fillParts = () => {
+      const ps = thmPartsOf(actSel.value), gs = [...new Set(ps.map(p => p.g))];
+      const chk = (attr, txt, css) => '<label style="display:flex;gap:9px;align-items:center;min-height:34px;font-size:14px;cursor:pointer;' + css + '"><input type="checkbox" checked ' + attr + ' style="width:18px;height:18px;flex:none;accent-color:#8B5CF6"><span>' + esc(txt) + '</span></label>';
+      partBox.innerHTML = ps.length < 2 ? '' :
+        '<div role="group" aria-labelledby="thm-task-pl"><div style="' + lbl.replace('display:block', 'display:flex') + ';justify-content:space-between;align-items:center;gap:8px"><span id="thm-task-pl">Què compta en esta tasca · <span id="thm-task-n"></span></span><span style="display:flex;gap:6px"><button type="button" class="thm-small" data-pall="1">Tot</button><button type="button" class="thm-small" data-pall="">Res</button></span></div>' +
+        '<div style="margin-top:6px;padding:4px 10px;max-height:230px;overflow:auto;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350">' +
+        gs.map(g => (g ? chk('data-pg="' + esc(g) + '"', g, 'font-weight:700') : '') + ps.filter(p => p.g === g).map(p =>
+          chk('data-part="' + esc(p.id) + '" data-g="' + esc(g) + '"', p.n + (p.keys.length > 1 ? ' (' + p.keys.length + ' textos)' : ''), g ? 'padding-left:26px' : '')).join('')).join('') + '</div></div>';
+      partPaint();
+    };
+    partBox.onchange = e => {
+      const g = e.target.dataset.pg;
+      if (g !== undefined) chks().filter(x => x.dataset.g === g).forEach(x => { x.checked = e.target.checked; });
+      partPaint();
+    };
+    partBox.onclick = e => {
+      const b = e.target.closest('[data-pall]'); if (!b) return;
+      chks().forEach(x => { x.checked = !!b.dataset.pall; }); partPaint();
+    };
+    actSel.onchange = fillParts; fillParts();
     const close = () => { ov.style.display = 'none'; };
     box.querySelector('#thm-task-close').onclick = close;
     box.querySelector('#thm-task-cancel').onclick = close;
@@ -16745,21 +16820,25 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const msg = box.querySelector('#thm-task-msg');
       const payload = {
         activitat: box.querySelector('#thm-task-act').value,
-        bloc: box.querySelector('#thm-task-bloc').value || '',
         grup: box.querySelector('#thm-task-group').value,
         data_assignada: box.querySelector('#thm-task-date').value,
         data_limit: box.querySelector('#thm-task-limit').value || ''
       };
+      // Es guarda la llista concreta de parts: si més avant s'afigen llistes a l'activitat, esta tasca no canvia
+      const all = thmPartsOf(payload.activitat).map(p => p.id);
+      const parts = all.length < 2 ? all : chks().filter(x => x.checked).map(x => x.dataset.part);
       if (!payload.grup || payload.grup === 'ALL') { msg.textContent = 'Tria un grup concret.'; return; }
+      if (all.length && !parts.length) { msg.textContent = 'Marca almenys una part.'; return; }
       if (!payload.data_assignada) { msg.textContent = 'Indica la data assignada.'; return; }
       if (payload.data_limit && payload.data_limit < payload.data_assignada) { msg.textContent = 'La data límit no pot ser abans de l\u2019assignada.'; return; }
       msg.textContent = 'Desant…';
       const btn = box.querySelector('#thm-task-save'); btn.disabled = true;
-      const lim = payload.data_limit ? 'Data límit: ' + formatAgendaDateCa(payload.data_limit) : '';
+      const names = thmPartsNames(payload.activitat, parts), some = parts.length < all.length;
+      const lim = (all.length > 1 ? 'Compta: ' + names.join(', ') + '. ' : '') + (payload.data_limit ? 'Data límit: ' + formatAgendaDateCa(payload.data_limit) : 'Sense data límit');
       const r = await thmAgendaSave(list => list.concat([Object.assign({
         id: 'ts_' + Date.now(), date: payload.data_assignada, group: payload.grup, type: 'Tasca',
-        title: thmLabel(payload.activitat) + (payload.bloc ? ' · ' + payload.bloc : ''), desc: lim,
-        tasca: { activitat: payload.activitat, bloc: payload.bloc }
+        title: thmLabel(payload.activitat) + (some ? ' · ' + (names.length <= 2 ? names.join(', ') : parts.length + ' de ' + all.length + ' parts') : ''), desc: lim,
+        tasca: Object.assign({ activitat: payload.activitat }, all.length ? { parts: parts } : {})
       }, payload.data_limit ? { dateEnd: payload.data_limit } : {})]));
       btn.disabled = false;
       if (!r.ok) { msg.textContent = 'No s\u2019ha pogut desar la tasca. Comprova la connexió i torna-ho a provar.'; return; }
@@ -16989,6 +17068,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       { id: 'car', t: 'Ompli el carnet', d: 'Tots els tipus d’un mateix nom', l: ['Tres noms, amb una pregunta d’ajuda', 'Quatre noms, també gènere i nombre', 'Cinc noms difícils, sense pistes'] },
       { id: 'cac', t: 'Caça noms', d: 'Troba els noms dins d’un text', l: ['Saps quants noms hi ha', 'Amb una pista, però sense saber quants n’hi ha', 'Només els col·lectius i els abstractes'] }
     ];
+    window.CARNET_BLOCS = BL.map(b => b.t); // parts que es poden triar en assignar una tasca
     const NIV = ['★ Amb ajuda', '★★ Amb pistes', '★★★ Sense ajuda'];
     const E_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };

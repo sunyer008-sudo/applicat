@@ -10008,7 +10008,8 @@ function migrarCens_(generarNoves) {
       o.innerHTML = '<div class="ts-choose-in"><h2 id="ts-choose-h">Quina assignatura vols veure?</h2><p>La pots canviar en qualsevol moment.</p>' +
         '<div class="ts-cards">' + Object.keys(SUBJECTS).map(k => '<button type="button" class="subj-card subj-' + k + '" onclick="setTeacherSubject(\'' + k + '\')"><span class="subj-n">' + SUBJECTS[k] + '</span><span class="subj-s">' + n(k) + '</span></button>').join('') + '</div></div>';
       document.body.appendChild(o);
-      o.querySelector('button').focus();
+      // Més tard: si s'ha entrat amb Intro, la mateixa tecla no ha de triar l'assignatura
+      setTimeout(() => o.querySelector('button').focus(), 200);
     }
     const _tsRefresh = refreshTeacherPanelData;
     refreshTeacherPanelData = function () { tsRenderPanel(); _tsRefresh.apply(this, arguments); };

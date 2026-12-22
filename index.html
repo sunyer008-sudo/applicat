@@ -4927,15 +4927,16 @@ function migrarCens_(generarNoves) {
       return agendaQueue = agendaQueue.then(run, run);
     }
 
-    async function addTeacherAgendaItem(dateEnd) {
+    async function addTeacherAgendaItem(dateEnd, groups) {
       const val = id => (document.getElementById(id)?.value || '').trim();
       const date = val('agenda-new-date'), title = val('agenda-new-title'), desc = val('agenda-new-desc');
       if (!date || !title) return { ok: false, error: 'dades' };
-      const item = { id: 'ag_' + Date.now(), date, group: val('agenda-new-group') || 'ALL', type: val('agenda-new-type') || 'Altres', title, desc };
-      if (dateEnd) item.dateEnd = dateEnd;
+      // Una entrada per a cada grup triat: així cada una es pot eliminar a banda
+      const items = (groups && groups.length ? groups : [val('agenda-new-group') || 'ALL']).map((group, i) =>
+        Object.assign({ id: 'ag_' + Date.now() + (i ? '_' + i : ''), date, group, type: val('agenda-new-type') || 'Altres', title, desc }, dateEnd ? { dateEnd } : {}));
       const fill = (t, d) => { document.getElementById('agenda-new-title').value = t; document.getElementById('agenda-new-desc').value = d; };
       fill('', '');
-      const r = await agendaSave(list => list.concat([item]));
+      const r = await agendaSave(list => list.concat(items));
       if (!r.ok) { fill(title, desc); showToast('No s\'ha guardat «' + title + '». Comprova la connexió i torna-ho a provar.', true); }
       return r;
     }
@@ -16193,7 +16194,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       items.push({ date: t.data_assignada, end: t.data_limit || '', title: t.titol || thmLabel(t.activitat), type: 'Tasca', group: t.grup || '' });
     });
     items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-    const top = items.slice(0, 5);
+    const uniq = [];
+    items.forEach(i => {
+      const u = uniq.find(x => x.date === i.date && x.end === i.end && x.title === i.title && x.type === i.type);
+      if (u) u.group += ', ' + i.group; else uniq.push(Object.assign({}, i));
+    });
+    const top = uniq.slice(0, 5);
     const rows = top.map(i => '<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);margin-top:6px;font-size:13px"><b>' + esc(i.title) + '</b><div class="thm-mut" style="font-size:12px">' + esc(i.type) + ' · ' + esc(i.group === 'ALL' ? 'Tots els grups' : i.group) + ' · ' + esc(i.date) + (i.end && i.end !== i.date ? ' → ' + esc(i.end) : '') + '</div></div>').join('');
     return '<section class="thm-big thm-next"><div class="thm-sec-h"><h3>Pròximes activitats i avisos</h3><span class="thm-mut">' + esc(gf === 'ALL' ? 'Tots els grups' : gf) + '</span></div>' + (rows || '<p class="thm-mut" style="margin:6px 0 0">Res pendent.</p>') + '</section>';
   }
@@ -16732,6 +16738,30 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   // ---- Diàleg de dia: afegir tasca, avís o altres ----
   // A més de les tasques (activitats de l'app), al calendari només hi ha avisos i «altres» coses de fora de l'app
   const THM_TYPES = [['Avís', 'Avís', 'Un recordatori per a l’alumnat'], ['Altres', 'Altres', 'Qualsevol cosa de fora de l’app']];
+  // Tria de grups amb caselles: un, diversos o tots
+  function thmGroupPickHtml(all) {
+    const src = document.getElementById('agenda-new-group'), gf = window.thmGroupFilter || 'ALL';
+    const gs = src ? [...src.options].map(o => o.value).filter(v => v && v !== 'ALL') : [];
+    const on = g => gf !== 'ALL' ? g === gf : all || gs.length === 1;
+    const chk = (attr, txt, c, css) => '<label style="display:flex;gap:9px;align-items:center;min-height:36px;font-size:14px;cursor:pointer;' + css + '"><input type="checkbox" ' + attr + (c ? ' checked' : '') + ' style="width:18px;height:18px;flex:none;accent-color:#8B5CF6"><span>' + esc(txt) + '</span></label>';
+    return '<div class="thm-gp" role="group" aria-label="Grups" style="margin-top:12px"><div style="font-size:12px;font-weight:700;opacity:.85">Grups · <span data-gn></span></div>' +
+      '<div style="margin-top:6px;padding:4px 10px;max-height:190px;overflow:auto;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350">' +
+      (gs.length > 1 ? chk('data-gall', 'Tots els grups', false, 'font-weight:700;border-bottom:1px solid rgba(255,255,255,.15)') : '') +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));column-gap:12px">' + gs.map(g => chk('data-gone value="' + esc(g) + '"', g, on(g), '')).join('') + '</div></div></div>';
+  }
+  function thmGroupPickPaint(root) {
+    const w = root.querySelector('.thm-gp'); if (!w) return;
+    const c = [...w.querySelectorAll('[data-gone]')], n = c.filter(x => x.checked).length, h = w.querySelector('[data-gall]');
+    if (h) { h.checked = n === c.length; h.indeterminate = n > 0 && n < c.length; }
+    w.querySelector('[data-gn]').textContent = n + ' de ' + c.length;
+  }
+  const thmGroupPicked = root => [...root.querySelectorAll('.thm-gp [data-gone]')].filter(x => x.checked).map(x => x.value);
+  document.addEventListener('change', e => {
+    const w = e.target.closest && e.target.closest('.thm-gp'); if (!w) return;
+    if (e.target.hasAttribute('data-gall')) w.querySelectorAll('[data-gone]').forEach(x => { x.checked = e.target.checked; });
+    thmGroupPickPaint(w.parentNode);
+    ['thm-day-msg', 'thm-task-msg'].forEach(i => { const m = document.getElementById(i); if (m) m.textContent = ''; });
+  });
   function thmDayOpen(date, typ) {
     let ov = document.getElementById('thm-day-ov');
     if (!ov) {
@@ -16744,7 +16774,6 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const box = ov.firstElementChild;
     const items = (courseAgendaItems || []).filter(x => x && (x.tasca ? (x.date === date || x.dateEnd === date) && subjectOf(x.tasca.activitat) === teacherSubject : x.date === date));
     const pretty = new Date(date + 'T12:00:00').toLocaleDateString('ca', { weekday: 'long', day: 'numeric', month: 'long' });
-    const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML) || '<option value="ALL">Tots els grups</option>';
     const list = items.length
       ? items.map(x => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><div><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + (x.tasca && x.desc ? ' · ' + esc(x.desc) : '') + '</span></div>' + (x.id ? '<button type="button" class="thm-small" data-thm-dact="deltask" data-thm-id="' + esc(x.id) + '" data-thm-date="' + date + '" style="flex:none">Elimina</button>' : '') + '</div>').join('')
       : '<p style="opacity:.7;font-size:13px;margin:6px 0 0">Cap activitat aquest dia.</p>';
@@ -16753,9 +16782,10 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const t = THM_TYPES.find(x => x[0] === typ) || THM_TYPES[0];
       form = '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)"><b style="font-size:14px">' + t[1] + '</b><span style="font-size:13px;opacity:.75"> · ' + t[2] + '</span>' +
         '<input id="thm-day-title" placeholder="Títol breu" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' +
-        '<select id="thm-day-group" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' + grpOpts + '</select>' +
+        thmGroupPickHtml(true) +
         '<label style="display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.85">Data fi (opcional, per a la durada)<input type="date" id="thm-day-end" min="' + date + '" style="width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px"></label>' +
         '<textarea id="thm-day-desc" placeholder="Descripció (opcional)" rows="2" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:13px"></textarea>' +
+        '<p id="thm-day-msg" role="status" style="margin:10px 0 0;font-size:13px"></p>' +
         '<div class="thm-btns"><button type="button" data-thm-dact="cancel" class="thm-small">Cancel·la</button><button type="button" data-thm-dact="save" data-thm-type="' + esc(t[0]) + '" data-thm-date="' + date + '" class="thm-small thm-on">Desa</button></div></div>';
     }
     const newBtn = (act, txt, on) => '<button type="button" class="thm-small' + (on ? ' thm-on' : '') + '" data-thm-dact="' + act + '" data-thm-type="' + txt + '" data-thm-date="' + date + '" style="min-height:46px;font-size:15px">' + txt + '</button>';
@@ -16763,6 +16793,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">' + esc(pretty.charAt(0).toUpperCase() + pretty.slice(1)) + '</b><button type="button" class="thm-small" data-thm-dact="close">Tanca</button></div>' +
       '<div style="margin-top:8px">' + list + '</div>' +
       '<div style="margin-top:16px;font-size:13px;font-weight:700">Afegir</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px">' + btns + '</div>' + form;
+    thmGroupPickPaint(box);
     ov.style.display = 'flex';
   }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -16789,17 +16820,20 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     }
     if (act === 'save') {
       const title = (document.getElementById('thm-day-title').value || '').trim();
-      if (!title) { document.getElementById('thm-day-title').focus(); return; }
+      const dayMsg = t => { document.getElementById('thm-day-msg').textContent = t; };
+      if (!title) { dayMsg('Escriu un títol.'); document.getElementById('thm-day-title').focus(); return; }
+      const dayBox = document.getElementById('thm-day-box'), picked = thmGroupPicked(dayBox);
+      if (!picked.length && dayBox.querySelector('[data-gone]')) { dayMsg('Tria almenys un grup.'); return; }
+      const isAll = picked.length === dayBox.querySelectorAll('[data-gone]').length;
       // Reutilitza el desament del calendari existent (camps ocults de l'agenda).
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       set('agenda-new-date', a.dataset.thmDate);
       set('agenda-new-type', a.dataset.thmType);
       set('agenda-new-title', title);
-      set('agenda-new-group', document.getElementById('thm-day-group').value);
       set('agenda-new-desc', (document.getElementById('thm-day-desc').value || '').trim());
       const endV = (document.getElementById('thm-day-end')?.value || '').trim();
       a.disabled = true;
-      addTeacherAgendaItem(endV && endV >= a.dataset.thmDate ? endV : '').then(r => {
+      addTeacherAgendaItem(endV && endV >= a.dataset.thmDate ? endV : '', isAll ? ['ALL'] : picked).then(r => {
         a.disabled = false;
         if (!r.ok) return;
         document.getElementById('thm-day-ov').style.display = 'none';
@@ -16864,19 +16898,19 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
       document.body.appendChild(ov);
     }
-    const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML || '<option value="ALL">Tots els grups</option>').replace(/<option value="ALL">[^<]*<\/option>/, '');
     const fld = 'width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px';
     const lbl = 'display:block;margin-top:12px;font-size:12px;font-weight:700;opacity:.85';
     const box = ov.firstElementChild;
     box.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Nova tasca · ' + SUBJECTS[teacherSubject] + '</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
-      '<label style="' + lbl + '">Grup<select id="thm-task-group" style="' + fld + '">' + grpOpts + '</select></label>' +
+      thmGroupPickHtml(false) +
       '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + (teacherSubject === 'cas' ? THM_ACT_LIST_CAS : THM_ACT_LIST).map(a => '<option value="' + esc(a) + '">' + esc(thmLabel(a)) + '</option>').join('') + '</select></label>' +
       '<div id="thm-task-parts"></div>' +
       '<label style="' + lbl + '">Data assignada<input type="date" id="thm-task-date" value="' + esc(date || '') + '" style="' + fld + '"></label>' +
       '<label style="' + lbl + '">Data límit (opcional)<input type="date" id="thm-task-limit" style="' + fld + '"></label>' +
       '<div class="thm-btns"><button type="button" class="thm-small" id="thm-task-cancel">Cancel·la</button><button type="button" class="thm-small thm-on" id="thm-task-save">Assigna la tasca</button></div>' +
       '<p id="thm-task-msg" style="margin:10px 0 0;font-size:12px;opacity:.85"></p>';
+    thmGroupPickPaint(box);
     const actSel = box.querySelector('#thm-task-act'), partBox = box.querySelector('#thm-task-parts');
     const chks = () => [...partBox.querySelectorAll('input[data-part]')];
     // Què compta: es marca tot d'entrada, i el docent lleva el que no vol
@@ -16915,14 +16949,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const msg = box.querySelector('#thm-task-msg');
       const payload = {
         activitat: box.querySelector('#thm-task-act').value,
-        grup: box.querySelector('#thm-task-group').value,
+        grups: thmGroupPicked(box),
         data_assignada: box.querySelector('#thm-task-date').value,
         data_limit: box.querySelector('#thm-task-limit').value || ''
       };
       // Es guarda la llista concreta de parts: si més avant s'afigen llistes a l'activitat, esta tasca no canvia
       const all = thmPartsOf(payload.activitat).map(p => p.id);
       const parts = all.length < 2 ? all : chks().filter(x => x.checked).map(x => x.dataset.part);
-      if (!payload.grup || payload.grup === 'ALL') { msg.textContent = 'Tria un grup concret.'; return; }
+      if (!payload.grups.length) { msg.textContent = 'Tria almenys un grup.'; return; }
       if (all.length && !parts.length) { msg.textContent = 'Marca almenys una part.'; return; }
       if (!payload.data_assignada) { msg.textContent = 'Indica la data assignada.'; return; }
       if (payload.data_limit && payload.data_limit < payload.data_assignada) { msg.textContent = 'La data límit no pot ser abans de l\u2019assignada.'; return; }
@@ -16930,16 +16964,16 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const btn = box.querySelector('#thm-task-save'); btn.disabled = true;
       const names = thmPartsNames(payload.activitat, parts), some = parts.length < all.length;
       const lim = (all.length > 1 ? 'Compta: ' + names.join(', ') + '. ' : '') + (payload.data_limit ? 'Data límit: ' + formatAgendaDateCa(payload.data_limit) : 'Sense data límit');
-      const r = await thmAgendaSave(list => list.concat([Object.assign({
-        id: 'ts_' + Date.now(), date: payload.data_assignada, group: payload.grup, type: 'Tasca',
+      const r = await thmAgendaSave(list => list.concat(payload.grups.map((g, i) => Object.assign({
+        id: 'ts_' + Date.now() + (i ? '_' + i : ''), date: payload.data_assignada, group: g, type: 'Tasca',
         title: thmLabel(payload.activitat) + (some ? ' · ' + (names.length <= 2 ? names.join(', ') : parts.length + ' de ' + all.length + ' parts') : ''), desc: lim,
         tasca: Object.assign({ activitat: payload.activitat }, all.length ? { parts: parts } : {})
-      }, payload.data_limit ? { dateEnd: payload.data_limit } : {})]));
+      }, payload.data_limit ? { dateEnd: payload.data_limit } : {}))));
       btn.disabled = false;
       if (!r.ok) { msg.textContent = 'No s\u2019ha pogut desar la tasca. Comprova la connexió i torna-ho a provar.'; return; }
       close();
       const dayOv = document.getElementById('thm-day-ov'); if (dayOv) dayOv.style.display = 'none';
-      showToast('Tasca assignada a ' + payload.grup + '.');
+      showToast('Tasca assignada a ' + (payload.grups.length > 3 ? payload.grups.length + ' grups' : payload.grups.join(', ')) + '.');
     };
     ov.style.display = 'flex';
   }

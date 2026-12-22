@@ -6673,7 +6673,7 @@ function migrarCens_(generarNoves) {
         const dark = document.documentElement.classList.contains('dark');
         const ov = document.createElement('div');
         ov.className = 'app-dialog-overlay';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,8,16,.68)';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9900;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,8,16,.68)';
         const uid = 'appdlg' + Math.random().toString(36).slice(2, 7);
         const card = document.createElement('div');
         card.id = 'app-dialog';
@@ -16014,6 +16014,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 #thm-mods details.thm-task summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; font-size: 14px; list-style: none; }
 #thm-mods .thm-sub { margin-top: 8px; padding-left: 10px; border-left: 2px solid rgba(44,110,127,.4); }
 #thm-mods .thm-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(127,127,127,.4); background: transparent; color: inherit; font-size: 14px; }
+/* Botons de les finestres del docent */
+#thm-day-ov .thm-small, #thm-task-ov .thm-small { min-height: 36px; padding: 6px 14px; border-radius: 12px; background: transparent; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+#thm-day-ov .thm-small:hover, #thm-task-ov .thm-small:hover { background: rgba(255,255,255,.1); }
+.thm-btns { display: flex; gap: 14px; justify-content: flex-end; margin-top: 18px; }
+#thm-day-ov .thm-btns .thm-small, #thm-task-ov .thm-btns .thm-small { min-height: 46px; min-width: 116px; padding: 10px 20px; font-size: 15px; }
+#thm-day-ov .thm-small.thm-on, #thm-task-ov .thm-small.thm-on { background: #7C4DFF; border-color: #7C4DFF; color: #fff; }
+#thm-day-ov .thm-small.thm-on:hover, #thm-task-ov .thm-small.thm-on:hover { background: #6A3DF0; }
+#thm-day-ov .thm-small.thm-on:disabled, #thm-task-ov .thm-small.thm-on:disabled { opacity: .55; cursor: default; }
 #thm-mods .thm-small { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: transparent; border: 1px solid rgba(127,127,127,.4); color: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 </style>
 <script id="thm-js">
@@ -16652,7 +16660,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (extra || '') + '<button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>';
   }
   // ---- Diàleg de dia: afegir tasca, examen, entrega o avís ----
-  const THM_TYPES = [['Activitat', 'Tasca / activitat', '#B77DFF'], ['Prova', 'Examen / prova', '#FFC233'], ['Entrega', 'Entrega', '#3DDC97'], ['Avís', 'Avís', '#FF8A6B']];
+  const THM_TYPES = [['Activitat', 'Anotació al calendari (només text)', '#B77DFF'], ['Prova', 'Examen / prova', '#FFC233'], ['Entrega', 'Entrega', '#3DDC97'], ['Avís', 'Avís', '#FF8A6B']];
   function thmDayOpen(date, typ) {
     let ov = document.getElementById('thm-day-ov');
     if (!ov) {
@@ -16667,7 +16675,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const pretty = new Date(date + 'T12:00:00').toLocaleDateString('ca', { weekday: 'long', day: 'numeric', month: 'long' });
     const grpOpts = (document.getElementById('agenda-new-group')?.innerHTML) || '<option value="ALL">Tots els grups</option>';
     const list = items.length
-      ? items.map(x => '<div style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + (x.tasca && x.desc ? ' · ' + esc(x.desc) : '') + '</span>' + (x.tasca ? '<button type="button" class="thm-small" data-thm-dact="deltask" data-thm-id="' + esc(x.id) + '" data-thm-date="' + date + '" style="float:right">Elimina</button>' : '') + '</div>').join('')
+      ? items.map(x => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><div><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + (x.tasca && x.desc ? ' · ' + esc(x.desc) : '') + '</span></div>' + (x.tasca ? '<button type="button" class="thm-small" data-thm-dact="deltask" data-thm-id="' + esc(x.id) + '" data-thm-date="' + date + '" style="flex:none">Elimina</button>' : '') + '</div>').join('')
       : '<p style="opacity:.7;font-size:13px;margin:6px 0 0">Cap activitat aquest dia.</p>';
     let form = '';
     if (typ) {
@@ -16677,10 +16685,13 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         '<select id="thm-day-group" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px">' + grpOpts + '</select>' +
         '<label style="display:block;margin-top:8px;font-size:12px;font-weight:700;opacity:.85">Data fi (opcional, per a la durada)<input type="date" id="thm-day-end" min="' + date + '" style="width:100%;margin-top:6px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:14px"></label>' +
         '<textarea id="thm-day-desc" placeholder="Descripció (opcional)" rows="2" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid #4b3f7a;background:#2a2350;color:#fff;font-size:13px"></textarea>' +
-        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" data-thm-dact="cancel" class="thm-small">Cancel·la</button><button type="button" data-thm-dact="save" data-thm-type="' + esc(t[0]) + '" data-thm-date="' + date + '" class="thm-small thm-on">Desa</button></div></div>';
+        '<div class="thm-btns"><button type="button" data-thm-dact="cancel" class="thm-small">Cancel·la</button><button type="button" data-thm-dact="save" data-thm-type="' + esc(t[0]) + '" data-thm-date="' + date + '" class="thm-small thm-on">Desa</button></div></div>';
     }
-    const btns = '<button type="button" data-thm-dact="task" data-thm-date="' + date + '" style="grid-column:1 / -1;padding:9px 10px;border-radius:10px;border:1px solid #B77DFF;background:transparent;color:#fff;font-weight:700;font-size:13px;cursor:pointer">Assignar tasca a un grup</button>' + THM_TYPES.map(x => '<button type="button" data-thm-dact="new" data-thm-type="' + x[0] + '" data-thm-date="' + date + '" style="padding:8px 10px;border-radius:10px;border:0;background:' + x[2] + '33;color:#fff;font-weight:700;font-size:12px;cursor:pointer">+ ' + x[1] + '</button>').join('');
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px;text-transform:capitalize">' + esc(pretty) + '</b><button type="button" class="thm-small" data-thm-dact="close">Tanca</button></div>' +
+    const newBtn = (x, css, txt) => '<button type="button" data-thm-dact="' + (x ? 'new" data-thm-type="' + x[0] : 'task') + '" data-thm-date="' + date + '" style="min-height:44px;padding:8px 10px;border-radius:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;' + css + '">+ ' + txt + '</button>';
+    // «Tasca / activitat» tria una activitat de l'app i què hi compta; l'anotació és només un text, sense nota
+    const btns = newBtn(null, 'border:0;background:#7C4DFF', 'Tasca / activitat') + THM_TYPES.slice(1).map(x => newBtn(x, 'border:0;background:' + x[2] + '33', x[1])).join('') +
+      newBtn(THM_TYPES[0], 'grid-column:1 / -1;border:1px dashed rgba(255,255,255,.35);background:transparent;font-weight:500', THM_TYPES[0][1]);
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">' + esc(pretty.charAt(0).toUpperCase() + pretty.slice(1)) + '</b><button type="button" class="thm-small" data-thm-dact="close">Tanca</button></div>' +
       '<div style="margin-top:8px">' + list + '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">' + btns + '</div>' + form;
     ov.style.display = 'flex';
@@ -16789,13 +16800,13 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const lbl = 'display:block;margin-top:12px;font-size:12px;font-weight:700;opacity:.85';
     const box = ov.firstElementChild;
     box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Assignar tasca a un grup · ' + SUBJECTS[teacherSubject] + '</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Nova tasca · ' + SUBJECTS[teacherSubject] + '</b><button type="button" class="thm-small" id="thm-task-close">Tanca</button></div>' +
       '<label style="' + lbl + '">Grup<select id="thm-task-group" style="' + fld + '">' + grpOpts + '</select></label>' +
       '<label style="' + lbl + '">Activitat<select id="thm-task-act" style="' + fld + '">' + (teacherSubject === 'cas' ? THM_ACT_LIST_CAS : THM_ACT_LIST).map(a => '<option value="' + esc(a) + '">' + esc(thmLabel(a)) + '</option>').join('') + '</select></label>' +
       '<div id="thm-task-parts"></div>' +
       '<label style="' + lbl + '">Data assignada<input type="date" id="thm-task-date" value="' + esc(date || '') + '" style="' + fld + '"></label>' +
       '<label style="' + lbl + '">Data límit (opcional)<input type="date" id="thm-task-limit" style="' + fld + '"></label>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="thm-small" id="thm-task-cancel">Cancel·la</button><button type="button" class="thm-small thm-on" id="thm-task-save">Desa la tasca</button></div>' +
+      '<div class="thm-btns"><button type="button" class="thm-small" id="thm-task-cancel">Cancel·la</button><button type="button" class="thm-small thm-on" id="thm-task-save">Assigna la tasca</button></div>' +
       '<p id="thm-task-msg" style="margin:10px 0 0;font-size:12px;opacity:.85"></p>';
     const actSel = box.querySelector('#thm-task-act'), partBox = box.querySelector('#thm-task-parts');
     const chks = () => [...partBox.querySelectorAll('input[data-part]')];

@@ -1103,6 +1103,13 @@ html.dark .act-sub { color: #cfd8e3; }
     .plu .plu-d.hint path { fill:#FFD66B; stroke:#9A6700; }
     .plu .plu-b { width:104px; height:72px; } .plu .plu-b.bad svg { animation:plubad .3s; }
     @keyframes plubad { 25% { transform:translateX(-7px); } 75% { transform:translateX(7px); } }
+    .plu .plu-b.stun { opacity:.75; } .plu .plu-f.still .plu-b.stun { opacity:.4; } .plu .plu-b.stun .plu-w { transition:none; }
+    @media (orientation:landscape) and (max-height:540px) {
+      body.plu-play main { padding:4px 10px !important; } body.plu-play .plu.ar { max-width:none; display:grid; grid-template-columns:minmax(250px,40%) minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr; gap:6px 12px; }
+      body.plu-play .plu .plu-f { grid-column:2; grid-row:1 / span 5; } body.plu-play .plu .ar-bar { gap:6px; } body.plu-play .plu .ar-bar .ar-prog { display:none; } body.plu-play .plu .ar-bar .ar-muted { flex:1; text-align:center; }
+      body.plu-play .plu .plu-q { font-size:1rem; padding:8px 12px; } body.plu-play .plu .plu-q span { font-size:2rem; } body.plu-play .plu .plu-s { height:40px; font-size:1.25rem; }
+      body.plu-play .plu .plu-in > div { font-size:1.25rem; padding:12px 18px; gap:4px; } body.plu-play .plu .plu-in span { font-size:2.5rem; }
+    }
     .plu .plu-m { min-height:26px; text-align:center; font-weight:600; font-size:1rem; }
     .plu .plu-ov { position:absolute; inset:0; display:grid; place-content:center; gap:12px; padding:20px; text-align:center; background:rgba(15,23,42,.72); color:#fff; font-weight:600; }
     .plu .plu-lst { display:flex; flex-wrap:wrap; gap:8px; } .plu .plu-lst span { padding:6px 12px; border-radius:12px; border:2px solid var(--a-bd); background:var(--a-c1); font-weight:600; } .plu .plu-lst .ok { border-color:var(--a-ok); }
@@ -15846,7 +15853,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     // ===== PRL · EIX 2 · PRECISIÓ I DESCODIFICACIÓ: «PLUJA DE LLETRES» =====
     // Joc de pràctica: no guarda cap resultat ni posa nota. Usa les paraules d'«Entre lletres» i de «Camps lèxics».
     (function () {
-    const N_WORDS = 6;
+    const N_WORDS = 6, N_REP = 3; // paraules per partida i, com a màxim, paraules fallades que tornen al final
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const pick = a => a[Math.random() * a.length | 0];
@@ -16059,9 +16066,11 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       ...ENTRE_LLETRES_LEVELS.map(l => ({ id: 'el_' + l.id, g: 'Entre lletres', t: l.name, ws: () => l.cards.map(c => ({ w: c.word, d: c.def, e: c.emoji })) })),
       ...((window.MX_DEF = DEF), CZ_CAMPS).map(c => ({ id: 'cl_' + c.id, g: 'Camps lèxics', t: c.name, ws: () => [...new Set(c.zones.flatMap(z => z.items.map(x => x[1])))].map(w => ({ w: w, d: (DEF[c.id] || {})[w] })) }))
     ];
-    const NIV = [['★', 'Veus la paraula'], ['★★', 'Tens la inicial'], ['★★★', 'Sense ajuda']];
+    const NIV = [['★', 'Mira-la i recorda-la'], ['★★', 'Tens la inicial'], ['★★★', 'Sense ajuda']];
     const VEL = [['Tranquil·la', 9], ['Normal', 6.5], ['Ràpida', 4.5]]; // segons que tarda una gota a caure
     const LIKE = { a: 'àe', 'à': 'a', b: 'dpv', c: 'çs', 'ç': 'sc', d: 'bpq', e: 'éè', 'é': 'èe', 'è': 'ée', g: 'jq', i: 'íï', 'í': 'iï', 'ï': 'ií', j: 'gx', l: 'it', m: 'nu', n: 'mu', o: 'óò', 'ó': 'òo', 'ò': 'óo', p: 'qb', q: 'pg', r: 'nt', s: 'çz', t: 'lf', u: 'úü', 'ú': 'uü', 'ü': 'uú', v: 'bu', x: 'js', y: 'iv', z: 's', 'l·l': 'l' };
+    const LOW = '(orientation: landscape) and (max-height: 540px)';
+    const STUN = 0.4; // part del temps de caiguda que el poal passa tombat després d'una errada
     const DW = 56, DH = 68, BW = 104, BH = 72;
     const DROP = '<svg viewBox="0 0 56 68" aria-hidden="true"><path d="M28 3C34 17 52 27 52 43A24 23 0 0 1 4 43C4 27 22 17 28 3Z" fill="#CFE5FA" stroke="#1B5E93" stroke-width="2.5"/></svg>';
     // Poal transparent: l'aigua (.plu-w) puja a mesura que es completa la paraula
@@ -16159,25 +16168,25 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
           '<h2>Ajuda</h2><div class="plu-opts">' + NIV.map((n, i) => op('niv', i, n[0], n[1])).join('') + '</div>' +
           '<h2>Velocitat</h2><div class="plu-opts">' + VEL.map((n, i) => op('vel', i, n[0])).join('') + '</div>' +
           '<div class="plu-two"><div><h2>So</h2><div class="plu-opts">' + op('snd', 1, 'Sí') + op('snd', 0, 'No') + '</div></div><div><h2>Moviment</h2><div class="plu-opts">' + op('mov', 1, 'Complet') + op('mov', 0, 'Reduït') + '</div></div></div>' +
-          '<div class="ar-rule"><p>Mou el poal amb el dit, amb el ratolí o amb les fletxes ← →.</p><p>Empoma les lletres en ordre. Si en deixes caure una, tornarà a ploure.</p></div>' +
+          '<div class="ar-rule"><p>Mou el poal amb el dit, amb el ratolí o amb les fletxes ← →.</p><p>Empoma les lletres en ordre. Si en deixes caure una, tornarà a ploure.</p><p>Compte: si n’empomes una que no hi va, el poal es tomba un moment.</p></div>' +
           '<button type="button" class="ar-go" data-a="start">Comença</button>';
         $('plu-src').onchange = e => { P.src = e.target.value; prefSave('plu', P); };
         return;
       }
       if (S.v === 'fi') {
-        const ok = S.log.filter(x => x.ok).length;
-        r.innerHTML = '<div class="ar-hdr"><h1>' + S.log.length + ' paraules formades</h1><p>' + (ok === S.log.length ? 'Totes a la primera!' : ok === 1 ? '1 a la primera, sense cap errada' : ok + ' a la primera, sense cap errada') + '</p></div>' +
-          '<div class="plu-lst">' + S.log.map(x => '<span class="' + (x.ok ? 'ok' : '') + '">' + (x.ok ? '✓ ' : '') + esc(x.w) + '</span>').join('') + '</div>' +
+        const ok = S.log.filter(x => x.ok).length, rec = S.log.filter(x => x.rec).length;
+        r.innerHTML = '<div class="ar-hdr"><h1>' + S.log.length + ' paraules formades</h1><p>' + (ok === S.log.length ? 'Totes a la primera!' : ok === 1 ? '1 a la primera, sense cap errada' : ok + ' a la primera, sense cap errada') + (rec ? (rec === 1 ? '. 1 recuperada' : '. ' + rec + ' recuperades') + ' en el repàs' : '') + '</p></div>' +
+          '<div class="plu-lst">' + S.log.map(x => '<span class="' + (x.ok || x.rec ? 'ok' : '') + '">' + (x.ok ? '✓ ' : x.rec ? '↻ ' : '') + esc(x.w) + '</span>').join('') + '</div>' +
           (P.niv < 2 && ok >= S.log.length - 1 ? '<button type="button" class="ar-go" data-a="up">Prova amb menys ajuda</button><button type="button" class="ar-sec" data-a="start">Torna a jugar</button>' : '<button type="button" class="ar-go" data-a="start">Torna a jugar</button>') +
           '<button type="button" class="ar-sec" data-a="home">Canvia les paraules</button>';
         window.scrollTo({ top: 0 });
         return;
       }
-      const c = S.ws[S.i];
-      r.innerHTML = '<div class="ar-bar"><button type="button" class="ar-x" data-a="home" aria-label="Ix del joc">✕</button><div class="ar-prog"><i style="width:' + Math.round(100 * S.i / S.ws.length) + '%"></i></div><span class="ar-muted">' + (S.i + 1) + ' de ' + S.ws.length + '</span><button type="button" class="ar-x" id="plu-snd" data-a="snd"></button><button type="button" class="ar-pill" id="plu-pause" data-a="pause">Pausa</button></div>' +
+      const c = S.ws[S.i], nb = S.ws.filter(x => !x.rep).length;
+      r.innerHTML = '<div class="ar-bar"><button type="button" class="ar-x" data-a="home" aria-label="Ix del joc">✕</button><div class="ar-prog"><i style="width:' + Math.round(100 * S.i / S.ws.length) + '%"></i></div><span class="ar-muted">' + (c.rep ? 'Repàs ' + (S.i + 1 - nb) + ' de ' + (S.ws.length - nb) : (S.i + 1) + ' de ' + nb) + '</span><button type="button" class="ar-x" id="plu-snd" data-a="snd"></button><button type="button" class="ar-pill" id="plu-pause" data-a="pause">Pausa</button></div>' +
         '<div class="plu-q" id="plu-q">' + (c.e && P.niv < 2 ? '<span aria-hidden="true">' + c.e + '</span>' : '') + '<p>' + esc(c.d) + '</p></div>' +
         '<div class="plu-slots" id="plu-slots"></div><div class="plu-m" id="plu-msg" role="status"></div>' +
-        '<div class="plu-f' + (P.mov ? '' : ' still') + '" id="plu-f" tabindex="0" role="application" aria-label="Pluja de lletres. Mou el poal amb les fletxes esquerra i dreta.">' + (P.mov ? '<div class="plu-rain"></div>' : '') + '<div class="plu-n">' + NUVOLS + '</div><div class="plu-b" id="plu-b">' + POAL + '</div></div><div id="plu-foot"><button type="button" class="ar-lnk" data-a="show">No la sé: mostra’m la paraula</button></div>' +
+        '<div class="plu-f' + (P.mov ? '' : ' still') + '" id="plu-f" tabindex="0" role="application" aria-label="Pluja de lletres. Mou el poal amb les fletxes esquerra i dreta.">' + (P.mov ? '<div class="plu-rain"></div>' : '') + '<div class="plu-n">' + NUVOLS + '</div><div class="plu-b" id="plu-b">' + POAL + '</div></div><div id="plu-foot"><button type="button" class="ar-lnk" data-a="show">' + (P.niv === 0 ? 'Torna a mirar la paraula' : 'No la sé: mostra’m la paraula') + '</button></div>' +
         '<div class="plu-in" id="plu-in" aria-hidden="true"><div>' + (c.e && P.niv < 2 ? '<span>' + c.e + '</span>' : '') + '<p>' + esc(c.d) + '</p></div></div>';
       const f = $('plu-f');
       window.scrollTo({ top: 0 });
@@ -16191,12 +16200,14 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     }
     function size() {
       const f = $('plu-f'); if (!f) return;
-      f.style.height = Math.max(260, Math.min(620, window.innerHeight - f.getBoundingClientRect().top - window.scrollY - 78)) + 'px';
+      const low = matchMedia(LOW).matches, w0 = S.W;
+      f.style.height = Math.max(low ? 180 : 260, Math.min(620, window.innerHeight - f.getBoundingClientRect().top - window.scrollY - (low ? 10 : 78))) + 'px';
       S.W = f.clientWidth; S.H = f.clientHeight;
-      const n = $('plu-in'); if (n) { n.style.top = f.offsetTop + 'px'; n.style.height = f.offsetHeight + 'px'; }
+      if (w0 && w0 !== S.W) { const k = S.W / w0; S.drops.forEach(d => { d.x0 *= k; }); S.x *= k; S.tx = S.x; } // en girar el mòbil
+      const n = $('plu-in'); if (n) { n.style.top = f.offsetTop + 'px'; n.style.height = f.offsetHeight + 'px'; n.style.left = f.offsetLeft + 'px'; n.style.width = f.offsetWidth + 'px'; }
     }
     function slots() {
-      $('plu-slots').innerHTML = S.t.map((ch, i) => '<div class="plu-s' + (i < S.pos ? ' ok' : i === S.pos ? ' now' : '') + '">' + (i < S.pos || S.ghost ? esc(ch) : '') + '</div>').join('');
+      $('plu-slots').innerHTML = S.t.map((ch, i) => '<div class="plu-s' + (i < S.pos ? ' ok' : i === S.pos ? ' now' : '') + '">' + (i < S.pos || S.ghost || S.peek ? esc(ch) : '') + '</div>').join('');
     }
     function sndBtn() { const b = $('plu-snd'); if (b) { b.textContent = P.snd ? '🔊' : '🔇'; b.setAttribute('aria-label', P.snd ? 'Lleva el so' : 'Posa el so'); } }
     const msg = t => { const m = $('plu-msg'); if (m) m.textContent = t; };
@@ -16208,9 +16219,9 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       wakeVoice(); word();
     }
     function word() {
-      Object.assign(S, { t: split(S.ws[S.i].w), pos: P.niv === 1 ? 1 : 0, ghost: P.niv === 0, bad: 0, shown: false, drops: [], next: 0.7, miss: 0, lane: -1, on: true, end: false, last: 0, tilt: 0, dip: 0, dv: 0, slow: 0, fr: 0 });
+      Object.assign(S, { t: split(S.ws[S.i].w), pos: P.niv === 1 ? 1 : 0, ghost: false, peek: P.niv === 0 ? 2 : 0, stun: 0, tip: 0, bad: 0, shown: false, drops: [], next: 0.7, miss: 0, lane: -1, on: true, end: false, last: 0, tilt: 0, dip: 0, dv: 0, slow: 0, fr: 0 });
       // La definició ix gran i centrada durant el tro (2,2 s, o fins a 4 s si és llarga) i després puja al seu lloc
-      S.intro = Math.max(2.2, Math.min(4, S.ws[S.i].d.length * 0.045));
+      S.intro = Math.max(2.2, Math.min(4, S.ws[S.i].d.length * 0.045)) + (P.niv === 0 ? 1 : 0);
       draw(); $('plu-q').style.opacity = 0; flash(); thunder(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     }
     function rise() {
@@ -16253,6 +16264,11 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
         else S.next -= dt;
         if (S.next <= 0) { spawn(); S.next = fall / 6; }
       }
+      if (S.on) {
+        if (S.stun) S.stun = Math.max(0, S.stun - dt);
+        if (S.peek && !S.intro) { S.peek = Math.max(0, S.peek - dt); if (!S.peek) slots(); }
+      }
+      S.tip += ((P.mov && S.stun > 0.25 ? 1 : 0) - S.tip) * (1 - Math.exp(-dt * 11));
       // Poal: seguix el dit amb un poc d'inèrcia, s'inclina en moure's i s'afona quan rep una gota
       S.tx = Math.max(BW / 2, Math.min(S.W - BW / 2, S.tx));
       const px = S.x; S.x = P.mov || S.key ? S.x + (S.tx - S.x) * (1 - Math.exp(-dt * (S.key ? 9 : 20))) : S.tx;
@@ -16260,14 +16276,15 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
         S.tilt += (Math.max(-9, Math.min(9, (S.x - px) / dt * 0.014)) - S.tilt) * (1 - Math.exp(-dt * 12));
         S.dv += (-260 * S.dip - 16 * S.dv) * dt; S.dip += S.dv * dt;
       }
-      $('plu-b').style.transform = 'translate(' + (S.x - BW / 2) + 'px,' + (top + S.dip) + 'px) rotate(' + S.tilt + 'deg)';
+      $('plu-b').style.transform = 'translate(' + (S.x - BW / 2) + 'px,' + (top + S.dip - 40 * S.tip) + 'px) rotate(' + (S.tilt + 100 * S.tip) + 'deg)';
+      $('plu-b').classList.toggle('stun', !!S.stun);
       for (const d of S.drops.slice()) {
         const y0 = d.y + DH; d.s += dt / fall;
         // Ix a poc a poc del núvol i accelera; el temps total de caiguda és el mateix en els dos modes
         d.y = -DH + L * (P.mov ? 0.6 * d.s + 0.4 * d.s * d.s : d.s);
         const w = P.mov ? Math.sin(d.f + d.s * 9) : 0; d.x = d.x0 + 8 * w;
         const y1 = d.y + DH;
-        if (S.on && y0 < top + 26 && y1 >= top + 26 && Math.abs(d.x - S.x) < BW / 2 + 4) { caught(d); drop(d); continue; }
+        if (S.on && !S.stun && y0 < top + 26 && y1 >= top + 26 && Math.abs(d.x - S.x) < BW / 2 + 4) { caught(d); drop(d); continue; }
         if (d.y > S.H - DH + 14 && !d.sp) { d.sp = 1; splash(d.x, S.H - 6, 4); if (P.mov) { drop(d); continue; } }
         if (d.y > S.H) { drop(d); continue; }
         d.el.classList.toggle('hint', S.bad >= 3 && d.t === S.t[S.pos]);
@@ -16289,18 +16306,28 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       bump('bad');
       // Una lletra de la paraula que encara no toca no compta com a errada
       if (S.t.slice(S.pos).includes(t)) msg('La «' + t + '» va més avant.');
-      else { S.bad++; beep(false); msg('Ací no va la «' + t + '».'); }
+      else {
+        S.bad++; beep(false); msg('Ací no va la «' + t + '».');
+        // El poal es tomba i durant un moment no empoma res: agafar-ho tot sense llegir no ix a compte
+        S.stun = VEL[P.vel][1] * STUN;
+        if (P.niv === 0 && !S.ghost) { S.peek = 2.5; slots(); }
+      }
     }
     function done() {
       S.on = false; S.end = true; beep(true);
       const c = S.ws[S.i], me = S;
-      S.log.push({ w: c.w, ok: !S.bad && !S.shown });
+      const ok = !S.bad && !S.shown;
+      if (c.rep) { if (ok) S.log.find(x => x.w === c.w).rec = true; }
+      else {
+        S.log.push({ w: c.w, ok: ok });
+        if (!ok && S.ws.filter(x => x.rep).length < N_REP) S.ws.push(Object.assign({}, c, { rep: true }));
+      }
       $('plu-pause').disabled = true; $('plu-foot').innerHTML = ''; msg('Paraula completa!');
       setTimeout(() => { // deixa veure com arriba l'última lletra
         if (S !== me || S.v !== 'play' || !S.end) return;
         S.end = false; cancelAnimationFrame(raf); S.drops.slice().forEach(drop);
         $('plu-pause').remove();
-        $('plu-f').insertAdjacentHTML('beforeend', '<div class="plu-ov"><p style="font-size:2rem;font-weight:800;overflow-wrap:anywhere">' + esc(c.w) + '</p><button type="button" class="ar-sec" data-a="say" style="color:var(--a-tx)">🔊 Escolta-la</button><button type="button" class="ar-go" data-a="next" id="plu-next" style="padding:0 32px">' + (S.i + 1 < S.ws.length ? 'Següent paraula' : 'Mira el resultat') + '</button></div>');
+        $('plu-f').insertAdjacentHTML('beforeend', '<div class="plu-ov"><p style="font-size:2rem;font-weight:800;overflow-wrap:anywhere">' + esc(c.w) + '</p><button type="button" class="ar-sec" data-a="say" style="color:var(--a-tx)">🔊 Escolta-la</button><button type="button" class="ar-go" data-a="next" id="plu-next" style="padding:0 32px">' + (S.i + 1 >= S.ws.length ? 'Mira el resultat' : S.ws[S.i + 1].rep && !c.rep ? 'Repassa les fallades' : 'Següent paraula') + '</button></div>');
         $('plu-next').focus({ preventScroll: true });
         if (P.snd) say(c.w);
       }, P.mov ? 750 : 0);
@@ -16327,6 +16354,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       else if (a === 'home') { stop(); draw(); window.scrollTo({ top: 0 }); }
       else if (a === 'pause') { if (S.on) pause(); else resume(); }
       else if (a === 'resume') resume();
+      else if (a === 'show' && P.niv === 0) { if (!S.on) return; S.peek = Math.max(S.peek, 3); slots(); $('plu-f').focus({ preventScroll: true }); }
       else if (a === 'show') { if (!S.on) return; if (!S.ghost) S.shown = true; S.ghost = true; slots(); b.remove(); $('plu-f').focus({ preventScroll: true }); }
       else if (a === 'say') say(S.ws[S.i].w);
       else if (a === 'next') { quiet(); S.i++; if (S.i < S.ws.length) word(); else { S.v = 'fi'; draw(); } }
@@ -16339,7 +16367,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     document.addEventListener('keyup', e => { delete keys[e.key]; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     window.addEventListener('blur', () => { keys = {}; });
-    window.addEventListener('resize', () => { if (S.v === 'play') size(); });
+    window.addEventListener('resize', () => { if (S.v === 'play') { window.scrollTo(0, 0); size(); } });
 
     window.JOC_PARAULES = SRC; // paraules i definicions, compartides amb els altres minijocs
     window.pluOpen = () => {

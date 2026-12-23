@@ -14240,6 +14240,8 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
 @media (max-width:640px) { #grp-menu { left:auto !important; right:10px; } }
 /* A l'ordinador, el grup es quedava sense rodeta (era dins d'un requadre només per al mòbil) i no podia eixir */
 @media (min-width:768px) { body.grp-on #header-home-controls div:has(> #grp-gear) { display:flex !important; } }
+/* Mentre es fa la guia, la llibreta puja dalt perquè la targeta càpia davall */
+#tut-c.tut-al ~ #mx-ov { align-items:flex-start; }
 </style>
 <script id="thm-js">
 (function () {
@@ -17341,6 +17343,16 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
         field('#thm-task-limit', 'Posa la <b>data límit</b> si en vols. Quan passe, el que no estiga fet comptarà com un 0.'),
         save('#thm-task-save', 'Si està tot bé, toca <b>{Desa la tasca}</b>. L’alumnat del grup la veurà.', gone('#thm-task-save'))],
       end: 'La tasca ja està assignada i ix al calendari. L’alumnat la veu al botó de tasques de la seua pantalla.' },
+    { id: 'mixt', c: 'tasques', q: 'Posar una tasca d’app i llibreta', w: 'mode mixt llibreta paper quadern escriure copiar assignar deures faena cuaderno libreta',
+      s: [DIA('Toca el <b>dia</b> en què comença la tasca. Per a canviar de mes, usa les fletxes.'),
+        tap('#thm-day-ov [data-thm-dact="task"]', 'Toca <b>{Assignar tasca a un grup}</b>.'),
+        field('#thm-task-group, #thm-task-ov .thm-gp', 'Tria a quin <b>grup</b> l’assignes.'),
+        field('#thm-task-act', 'Tria l’<b>activitat</b>.', { need: 'Esta activitat no té mode mixt. Tria’n una altra, com Entre lletres o Camps lèxics.' }),
+        field('#thm-task-mx', 'Marca la casella <b>Mode mixt: app i llibreta</b>.', { need: 'Marca la casella abans de seguir.', ok: () => document.getElementById('thm-task-mixt').checked }),
+        field('#thm-task-pesl', 'Tria quant val la <b>llibreta</b> en la nota: la mitat o més.', { opt: true, first: true }),
+        field('#thm-task-limit', 'Posa la <b>data límit</b> si en vols.'),
+        save('#thm-task-save', 'Si està tot bé, toca <b>{Desa la tasca}</b>.', gone('#thm-task-save'))],
+      end: 'L’app dirà a cada alumne què ha de fer a la llibreta. Per a revisar-la, busca «nota de la llibreta».' },
     { id: 'esborrar-tasca', c: 'tasques', q: 'Eliminar una tasca o un avís del calendari', w: 'esborrar llevar traure cancel·lar anul·lar borrar quitar eliminar deures agenda entrada prova examen entrega altres tarea',
       s: [DIA('Toca el <b>dia</b> que té el que vols eliminar. Per a canviar de mes, usa les fletxes.'),
         pick(() => document.querySelector('#thm-day-ov [data-thm-dact="deltask"]').parentElement.parentElement, '[data-thm-dact="deltask"]', 'Busca-ho en la llista i toca <b>Elimina</b>. Encara et demanarà confirmació.', { none: 'Este dia no té res per a eliminar. Toca <b>Tanca</b> i tria’n un altre.' }),
@@ -17364,7 +17376,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       end: 'Toca una nota per a veure’n el detall, o un nom per a veure totes les notes de l’alumne.' },
     { id: 'detall', c: 'notes', q: 'Saber per què un alumne té una nota', w: 'com es calcula calcul nota detall respostes errades encerts intents primer intent millora zero falla explicacio',
       s: [GRUP, pick('#thm-class-scroll', '[data-thm-act="detail"]', 'Toca la <b>nota</b> que vols entendre.', { none: 'Este grup encara no té cap nota.' }),
-        info('#thm-ov-box', 'Compta el <b>primer intent</b>. Repetir pot sumar fins a 2 punts. Passada la data límit, el que no ha fet compta com un 0.'),
+        info('#thm-ov-box', 'Compta el <b>primer intent</b>. Repetir pot sumar fins a 2 punts. En mode mixt compta la volta de nota, i repetir suma fins a 1 punt. Passada la data límit, el que no ha fet és un 0.'),
         info('#thm-ov-box table', 'Cada fila és un apartat. Toca’n un per a veure què ha contestat en cada paraula.', { opt: true })],
       end: 'Si la nota no és justa, la pots canviar: busca «nota a mà».' },
     { id: 'nota-manual', c: 'notes', q: 'Posar o canviar una nota a mà', w: 'nota manual una alumne corregir modificar justificar falta qualificar avaluar cambiar',
@@ -17375,6 +17387,17 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
         field('#thm-man-com', 'Si vols, escriu-te un <b>comentari</b>. Per exemple: «Falta justificada».'),
         save('#thm-ov button[onclick="thmManualSave()"]', 'Toca <b>{Desa la nota manual}</b>. Esta nota passa per davant de la que calcula l’app.', gone('#thm-man-nota'))],
       end: 'La nota nova ja ix al detall i a la taula del grup.' },
+    { id: 'llibretes', c: 'notes', q: 'Posar la nota de la llibreta', w: 'llibretes mode mixt revisar corregir paper quadern rubrica imprimir fulls cuaderno libreta poner',
+      s: [GRUP, tap('#thm-class button[onclick^="mxLlibretes"]', 'Toca <b>{Llibretes}</b>.'),
+        field('#mx-tov .mx-per', 'Tria les <b>dates</b>. Si vols corregir en paper, ací pots imprimir un full per alumne.'),
+        pick('#mx-tov .mx-tb', '.mx-al > summary', 'Toca un <b>alumne</b>. Voràs tot el que ha de tindre a la llibreta.', { none: 'Este grup encara no té alumnat.' }),
+        field('#mx-tov .mx-al[open] .mx-pu', 'Mira la llibreta i ompli les tres <b>caselles</b>. Cada una diu el màxim de punts.', { need: 'Ompli les tres caselles.', ok: () => [...document.querySelectorAll('#mx-tov .mx-al[open] .mx-pu input')].slice(0, 3).every(i => i.value !== '') }),
+        save('#mx-tov .mx-al[open] button[onclick="mxDesa(this)"]', 'Toca <b>{Desa la nota}</b>.', null)],
+      end: 'Si s’ha guardat, la nota ix al costat del nom. Seguix amb l’alumne següent.' },
+    { id: 'practica', c: 'notes', q: 'Separar les notes de les pràctiques', w: 'de nota practica voltes repetir repeticions intents debo confondre assaig practicas veure',
+      s: [GRUP, field('#thm-class .thm-vs', 'Tria <b>De nota</b> per a veure el que compta, o <b>Pràctica</b> per a veure quant ha practicat cada u.'),
+        info('#thm-class-scroll', 'A «De nota» hi ha notes sobre 10. A «Pràctica», les voltes i els encerts.')],
+      end: 'Quan acabes, torna a <b>De nota</b>: és la que val per a avaluar.' },
     { id: 'fluidesa', c: 'notes', q: 'Posar les notes de Fluïdesa', w: 'lectura veu alta audio oral llegir puntuar qualificar fluidez posar notes',
       s: [pick(() => [...document.querySelectorAll('.thm-tasks [data-thm-act="task"]')].find(x => /Flu(ï|i)de/.test(x.dataset.task)), '[data-thm-act="grp"]', 'En la fila de Fluïdesa, toca el <b>grup</b>.', { none: 'En esta assignatura encara no hi ha cap lectura ni cap tasca de Fluïdesa. Quan n’hi haja, eixirà una fila en el seguiment de tasques.' }),
         tap('#thm-ov [data-thm-act="posar"]', 'Toca <b>{Posar notes}</b>.'),
@@ -17392,7 +17415,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
         info('#thm-ov-box', 'Estes són totes les seues <b>notes</b> en l’assignatura triada.')],
       end: 'Toca una activitat per a veure’n els intents.' },
     { id: 'csv', c: 'notes', q: 'Descarregar les notes', w: 'exportar excel full calcul csv baixar imprimir acta avaluacio trimestre guardar descargar notas',
-      s: [GRUP, tap('#thm-class [data-thm-act="csv"]', 'Toca <b>{Descarrega les notes}</b>. Es baixa un fitxer que s’obri amb Excel.', { noauto: true })],
+      s: [GRUP, tap('#thm-class [data-vs="nota"][aria-pressed="false"]', 'Toca <b>De nota</b>.', { opt: true }), tap('#thm-class [data-thm-act="csv"]', 'Toca <b>{Descarrega les notes}</b>. Es baixa un fitxer que s’obri amb Excel.', { noauto: true })],
       end: 'El fitxer és a la carpeta de baixades. Si vols les de tots els grups juntes, busca «notes de tots els grups».' },
     { id: 'csv-tots', c: 'notes', q: 'Descarregar les notes de tots els grups', w: 'exportar excel full calcul csv baixar totes juntes copia seguretat guardar dades backup descargar notas',
       s: [PANEL, tap('#teacher-subtab-sync', 'Toca <b>{Dades}</b>.'), tap('#teacher-view-sync button[onclick="thmGradesCsv()"]', 'Toca <b>{Descarrega les notes finals}</b>. Es baixa un fitxer que s’obri amb Excel.', { noauto: true })],
@@ -17502,7 +17525,12 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       s: [tap(HOME_BTN('openHomeCalPopup'), 'Toca el botó de <b>tasques</b>.', { none: 'Ara no tens cap tasca.' }),
         pick(() => document.querySelector('#home-tasks [data-task]:not([disabled])').parentElement, '[data-task]:not([disabled])', 'Toca una <b>tasca</b>.', { none: 'Ara no tens cap tasca.' })],
       end: 'Ja la pots fer!' },
-    { id: 'a-activitat', i: '🎮', q: 'Buscar una activitat', w: 'joc jocs jugar practicar exercici paraules llegir valencia activitats juego juegos jugar actividad actividades ejercicio palabras leer',
+    { id: 'a-llibreta', i: '📓', q: 'Mirar la meua llibreta', w: 'llibreta paper quadern copiar escriure faena errades cuaderno libreta escribir',
+      s: [tap(HOME_BTN('openHomeCalPopup'), 'Toca el botó de <b>tasques</b>.', { none: 'Ara no tens faena de llibreta.' }),
+        tap('#home-tasks button[onclick="mxLlista()"]', 'Toca <b>La meua llibreta</b>.', { none: 'Ara no tens faena de llibreta.' }),
+        info('#mx-ov .mx', () => document.querySelector('#mx-ov .mx-e') ? 'Açò ha d’estar a la teua <b>llibreta de paper</b>. Si et falta res, fes-ho.' : 'Encara no tens res. Primer, fes una tasca.')],
+      end: 'Mira-ho cada vegada que acabes una tasca.' },
+    { id: 'a-activitat', i: '🎮', q: 'Buscar una activitat', w: 'joc jocs minijoc far tren martell pluja deriva carnet arrels camps jugar practicar exercici paraules llegir valencia activitats juego juegos jugar actividad actividades ejercicio palabras leer',
       s: [tap('#sh-select .subj-val', 'Toca <b>Valencià</b>.'),
         pick('.ax-cards', 'button.ax-card', 'Toca un <b>color</b>.'),
         pick('.sh-rows', '.sh-row', 'Toca una <b>activitat</b>.')],
@@ -17672,15 +17700,19 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
 
   // ---------- Guia pas a pas ----------
   let G = null; // { g, steps, i, clicked, since, el, timer, ended }
+  // Tanca una finestra que l'app crea cada vegada que s'obri
+  const tanca = id => { const e = document.getElementById(id); if (e) e.remove(); };
   function goHomePupil() {
     if (IN_GROUP()) { closeReadPrefs(); ['eq-ov', 'grp-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); const e = document.getElementById('eq-back'); if (e) e.click(); return; }
     if (!LOGGED()) { closeGroupPanel(); return; }
     closeHomeCalPopup(); closeCommentModal(); closeMyAccount(); closeReadPrefs();
+    tanca('mx-ov');
     ['home-avisos-ov', 'ma-comms', 'ma-hdr-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
     showCoursesHome(); subjBack(); window.scrollTo({ top: 0 });
   }
   function goHome() {
     if (!ROLE_T() && !window.__thmPreview) { goHomePupil(); return; }
+    tanca('mx-tov');
     const ex = document.getElementById('thm-preview-exit'); if (ex) ex.click();
     // La taula del grup, primer: si no, en tancar la finestra de notes es torna a obrir amb les notes noves
     ['thm-class', 'thm-full', 'thm-day-ov', 'thm-task-ov', 'thm-cal-ov', 'tmsg-modal', 'th-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
@@ -17776,7 +17808,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       const no = find('#app-dialog div button:first-child'); if (no) no.click();
       goHome(); stop(); showToast('No s’ha canviat res.');
     }
-    else if (a === 'next') { if (st.full && !String((find(st.t) || {}).value || '').trim()) { G.hint = st.need; card(); if (talk) say(G.hint); return; } if (G.i === G.steps.length - 1) end(); else if (!nextReady()) { G.hint = st.need || 'Falta alguna cosa en este pas. Revisa’l i torna a tocar «Següent».'; card(); } else if (G.i === G.steps.length - 1) end(); else go(G.i + 1); }
+    else if (a === 'next') { if (st.ok && !st.ok() || st.full && !String((find(st.t) || {}).value || '').trim()) { G.hint = st.need; card(); if (G.al && talk) say(G.hint); return; } if (G.i === G.steps.length - 1) end(); else if (!nextReady()) { G.hint = st.need || 'Falta alguna cosa en este pas. Revisa’l i torna a tocar «Següent».'; card(); } else if (G.i === G.steps.length - 1) end(); else go(G.i + 1); }
     else if (a === 'do') { const e = find(st.t); if (e) e.click(); }
   }
   function end() {

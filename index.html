@@ -8054,7 +8054,7 @@ function migrarCens_(generarNoves) {
     };
     const _ux3Start = startEntreLletresSeries;
     startEntreLletresSeries = function () { elRestoreCards(); elFailed = []; _ux3Start.apply(this, arguments); }; // començar un nivell tanca qualsevol repàs obert
-    function elFullRestart() { elRestoreCards(); elFailed = []; _ux3Start(); }
+    function elFullRestart() { startEntreLletresSeries(); }
     function elReviewErrors() {
       if (!elFailed.length) return;
       const lvl = ENTRE_LLETRES_LEVELS.find(l => l.id === elState.levelId) || ENTRE_LLETRES_LEVELS[0];
@@ -8660,7 +8660,7 @@ function migrarCens_(generarNoves) {
     }
     const _elStartP = startEntreLletresSeries;
     startEntreLletresSeries = function () {
-      if (!elInRev()) { elState.points = 0; elState.stats = { none: 0, ini: 0, pic: 0, both: 0, wrong: 0 }; }
+      elState.points = 0; elState.stats = { none: 0, ini: 0, pic: 0, both: 0, wrong: 0 };
       elState.hintIni = false; elState.hintPic = false; elSyncScaffold();
       _elStartP.apply(this, arguments);
     };
@@ -18321,6 +18321,7 @@ function mxFluid(d) {
 // --- Entre lletres ---
 const _mxStart = startEntreLletresSeries;
 startEntreLletresSeries = function () {
+  elRestoreCards(); // tanca el repàs abans de comptar cartes i posar els punts a zero
   const k = mxNext || 'pràctica', id = elState.levelId; mxNext = null;
   mxR = mxOn('entre lletres', id) ? { act: 'entre lletres', part: id, tipus: k, err: [], tot: mxLvl(id).cards.length, nou: n => mxNouEl(id, n) } : null;
   _mxStart.apply(this, arguments);

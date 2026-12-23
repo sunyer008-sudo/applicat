@@ -3651,6 +3651,8 @@ function migrarCens_(generarNoves) {
       ['student-login-modal', () => { const b = document.getElementById('close-student-modal-btn'); if (b && !b.classList.contains('hidden')) b.click(); }]
     ];
     function topVisibleModal() {
+      const res = document.getElementById('thm-ov');
+      if (res && res.style.display !== 'none') return { el: res, close: () => thmEsc() };
       for (const m of APP_MODALS) {
         const el = document.getElementById(m[0]);
         if (el && !el.classList.contains('hidden')) return { el: el, close: m[1] };
@@ -10453,7 +10455,7 @@ function migrarCens_(generarNoves) {
     function initALaDerivaModule() {
       adState.isStarted = false;
       adState.stepIndex = 0;
-      adState.score = 0;
+      adState.score = 0; adState.lilaHits = 0;
       adState.answered = false;
       adState.moratBuildSelections = {};
       adState.blauPosSelections = {};
@@ -10523,7 +10525,7 @@ function migrarCens_(generarNoves) {
     function startALaDerivaSession() {
       adState.isStarted = true;
       adState.stepIndex = 0;
-      adState.score = 0;
+      adState.score = 0; adState.lilaHits = 0;
       adState.answered = false;
       adState.moratBuildSelections = {};
       adState.blauPosSelections = {};
@@ -10567,7 +10569,7 @@ function migrarCens_(generarNoves) {
     function setLilaConstrueixSubmode(sub) {
       adState.lilaSubmode = sub;
       adState.stepIndex = 0;
-      adState.score = 0;
+      adState.score = 0; adState.lilaHits = 0;
       adState.answered = false;
       adState.lilaBetChoice = null;
       renderALaDerivaStep();
@@ -10626,7 +10628,7 @@ function migrarCens_(generarNoves) {
           adState.answered = true;
           adState.lastOk = isOk;
           if (isOk) {
-            adState.score += adState.lilaBetPoints;
+            adState.score += adState.lilaBetPoints; adState.lilaHits = (adState.lilaHits || 0) + 1;
           } else {
             adState.score = Math.max(0, adState.score - adState.lilaBetPoints);
           }
@@ -10672,11 +10674,9 @@ function migrarCens_(generarNoves) {
       const ph = A_LA_DERIVA_PHASES.find(p => p.id === adState.phaseId) || A_LA_DERIVA_PHASES[0];
       const items = getALaDerivaItemsForActiveState();
 
+      const aposta = adState.phaseId === 'construeix' && lvl.id === 'lila' && adState.lilaSubmode === 'pseudo';
       const totalPossible = (adState.phaseId === 'construeix' && (lvl.id === 'morat' || lvl.id === 'blau'))
-        ? lvl.construeixCards.length * (lvl.id === 'blau' ? 2 : 1)
-        : (adState.phaseId === 'construeix' && lvl.id === 'lila' && adState.lilaSubmode === 'pseudo')
-          ? items.length * 10
-          : items.length;
+        ? lvl.construeixCards.length * (lvl.id === 'blau' ? 2 : 1) : items.length;
 
       adState.stepIndex++;
       adState.answered = false;
@@ -10685,7 +10685,8 @@ function migrarCens_(generarNoves) {
       adState.lilaBlank2 = '';
 
       if (adState.stepIndex >= items.length) {
-        recordStudentActivity('PRL · A la deriva', `${lvl.name} | ${ph.title}${adExerciseTag()}`, adState.score, totalPossible);
+        const encerts = aposta ? adState.lilaHits || 0 : adState.score;
+        recordStudentActivity('PRL · A la deriva', `${lvl.name} | ${ph.title}${adExerciseTag()}${aposta ? ' | Punts de l’aposta: ' + adState.score : ''}`, encerts, totalPossible);
 
         const card = document.getElementById('ad-workspace-card');
         if (card) {
@@ -10693,7 +10694,7 @@ function migrarCens_(generarNoves) {
             <div class="text-center py-6 space-y-4">
               <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto font-extrabold text-2xl">✓</div>
               <h3 class="font-serif text-2xl font-bold text-slate-900">Fase completada · ${ph.title}</h3>
-              <p class="text-sm text-slate-600">Has aconseguit <strong>${adState.score} de ${totalPossible}</strong> punts (${Math.min(100, Math.round((adState.score / Math.max(1, totalPossible)) * 100))}%).</p>
+              <p class="text-sm text-slate-600">Has aconseguit <strong>${encerts} de ${totalPossible}</strong> ${aposta ? 'encerts' : 'punts'} (${Math.min(100, Math.round((encerts / Math.max(1, totalPossible)) * 100))}%).${aposta ? ' Punts de l’aposta: ' + adState.score + '.' : ''}</p>
               <div class="flex flex-wrap justify-center gap-2 pt-2">
                 ${adNextTarget()
                   ? `<button type="button" id="ad-next-phase" onclick="adGoNextPhase()" class="btn-med-primary px-6 py-2.5 rounded-xl font-bold text-sm">${adNextTarget().label} ↵</button>`
@@ -12941,7 +12942,7 @@ function migrarCens_(generarNoves) {
     if (sum) sum.textContent = q ? (filtered.length === 1 ? '1 alumne trobat' : filtered.length + ' alumnes trobats') : nAl(authorizedStudents.length) + ' en ' + (all.length === 1 ? '1 grup' : all.length + ' grups');
     const rowHtml = s => {
       const id = escJs(s.id), open = window.tpRosterMenuId === s.id;
-      return `<div class="tp-roster-row"><div class="tpc-st"><button type="button" class="tpc-nm" onclick="openStudentFile('${id}')">${esc(s.name)}${(s.username || '') !== (s.name || '') ? `<small>${esc(s.username)}</small>` : ''}</button>
+      return `<div class="tp-roster-row"><div class="tpc-st"><button type="button" class="tpc-nm" data-nm="${esc(s.name)}" data-g="${esc(s.group || '')}" onclick="thmStudentNotes(this.dataset.nm, this.dataset.g)">${esc(s.name)}${(s.username || '') !== (s.name || '') ? `<small>${esc(s.username)}</small>` : ''}</button>
               <button type="button" class="tp-dots" aria-label="Més accions per a ${esc(s.name)}" aria-expanded="${open}" onclick="event.stopPropagation(); tpToggleRosterMenu('${id}')">⋯</button></div>
               ${open ? `<span class="tp-pop" role="menu">
                 <button type="button" onclick="event.stopPropagation(); window.tpRosterMenuId = null; changeStudentPassword('${id}')">Canvia contrasenya</button>
@@ -13060,6 +13061,28 @@ function migrarCens_(generarNoves) {
   }
   @media (prefers-reduced-motion: reduce) { .tpc-tile { transition:none; } }
 </style>
+<style id="tpc-top-css">
+  #teacher-panel-modal:has(#teacher-panel-content:not(.hidden)) { top:var(--app-hdr-b, 0px) !important; }
+  @media (max-width: 799px) {
+    .tp-head { flex-wrap:wrap; gap:8px 12px !important; }
+    .tp-head > .min-w-0 { display:contents; }
+    .tp-head .tp-title { order:1; margin-right:auto; }
+    .tp-head > .flex { order:2; }
+    .tp-head > .min-w-0 > :not(.tp-title) { order:3; }
+  }
+  @media (max-width: 379px) { .tp-head .tp-icon-btn, .tp-head .tut-open-btn { padding:0 10px; } }
+</style>
+<script id="tpc-top-js">
+(function () {
+  const hdr = document.getElementById('main-app-header');
+  const posa = () => document.documentElement.style.setProperty('--app-hdr-b', Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) + 'px');
+  const _open = openTeacherPanel;
+  openTeacherPanel = function () { posa(); return _open.apply(this, arguments); };
+  new ResizeObserver(posa).observe(hdr);
+  addEventListener('resize', posa);
+  addEventListener('scroll', posa, { passive: true });
+})();
+</script>
 <script id="tp-docent-last-js">
 (function () {
   function placeDocentLast() {
@@ -14145,6 +14168,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 #thm-class th .thm-small { min-height: 34px; padding: 5px 10px; font-size: 12px; }
 #thm-ov .thm-small:disabled { opacity: .6; cursor: wait; }
 #thm-full .thm-input, #thm-class .thm-input { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: #2a2350; color: #fff; font-size: 14px; box-sizing: border-box; }
+.thm-lnk { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 3px; }
 .thm-class-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .thm-class-tools .thm-input { width: 220px; }
 .thm-class-help { margin: 8px 0 12px; font-size: 13px; } .thm-class-help summary { cursor: pointer; opacity: .85; }
@@ -14650,7 +14674,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       const p = part(thmPartKey(r)), v = Number(r.percentage) || 0; p.tries++; p.best = Math.max(p.best || 0, v);
       if (/ \| Mixt: /.test(r.detail || '')) { p.mixt = true; if (isMixtNota(r)) p.mnota = true; const d = mxIso(r); if (!p.mdata || d > p.mdata) p.mdata = d; }
     });
-    officialRecs(recs, true).forEach(r => { part(thmPartKey(r)).pct = Number(r.percentage) || 0; });
+    officialRecs(recs, true).forEach(r => { const p = part(thmPartKey(r)); p.pct = Number(r.percentage) || 0; p.rec = r; });
     els.forEach(r => part((r.bloc || 'Sense capítol') + '|' + String(r.nivell || '')).els.push(r));
     return Object.values(by).map(p => {
       p.n = p.els.length;
@@ -14860,10 +14884,10 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     q.oninput = () => { const qq = norm(q.value); f.querySelectorAll('#thm-class-body tr[data-nm]').forEach(el => { el.style.display = (!qq || el.dataset.nm.includes(qq)) ? '' : 'none'; }); };
   }
   // Detall d'un alumne en una activitat: parts (capítol × nivell) → respostes concretes de cada part
-  let thmDetailSt = null;
+  let thmDetailSt = null, thmNotesOf = '';
   const thmNorm = x => String(x || '').replace(/^PRL · /, '').trim();
   function openActDetail(nm, task, grp) {
-    thmDetailSt = { nm: nm, task: task, grp: grp, part: null, keys: [], res: null };
+    thmDetailSt = { nm: nm, task: task, grp: grp, part: null, keys: [], res: null, fromNotes: !!thmNotesOf && thmNotesOf === nm };
     // Si les dades són recents (30 s), no cal tornar a sincronitzar amb el servidor
     if (window.thmSyncRaw && Date.now() - (window.thmSyncAt || 0) <= 30000) { thmDetailSt.res = window.thmSyncRaw; thmDetailRender(); return; }
     thmShow('<div style="padding:24px;opacity:.8">Carregant les respostes…</div>');
@@ -14885,6 +14909,14 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     thmDetailSt.part = (i === null || i === undefined) ? null : thmDetailSt.keys[i];
     thmDetailRender();
   };
+  // «7 de 8» o, on cada paraula val més d'un punt, «36 de 40 punts · 10 paraules»
+  function thmEncerts(p) {
+    if (p.n) return p.ok + ' de ' + p.n;
+    const x = p.rec; if (!x || isUngraded(x)) return '—';
+    const sc = Number(x.score) || 0, tt = Number(x.total) || 0, el = /Entre lletres/.test(x.blockName) && ENTRE_LLETRES_LEVELS.find(l => String(x.detail).startsWith(l.name));
+    const per = el && tt === el.cards.length * 4 ? 4 : /Camps lèxics/.test(x.blockName) ? 2 : /pseudoparaules/.test(x.detail) && tt === 120 ? 10 : 1;
+    return per === 1 ? sc + ' de ' + tt : sc + ' de ' + tt + ' punts<div style="font-size:11px;opacity:.8">' + tt / per + ' paraules</div>';
+  }
   function thmDetailHtml(st) {
     const AX = (typeof THM_AX !== 'undefined') ? THM_AX : {};
     const actName = thmNorm(st.task);
@@ -14903,26 +14935,31 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       const tot = recsP.filter(r => thmPartKey(r) === p.key), of = officialRecs(tot, true)[0], m = thmRespVolta(thmOrdre(tot), p.els);
       if (m && m.get(of)) { p.els = m.get(of); p.n = p.els.length; p.ok = p.els.filter(isOk).length; } else if (p.n && tot.length > 1) p.barreja = true;
     });
-    const head = '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-thm-act="back" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">← Tornar</button><button type="button" data-thm-act="close" style="background:none;border:0;color:#fff;font-weight:700;cursor:pointer">Tanca</button></div>';
+    const inPart = st.part !== null && thmVista === 'nota';
+    const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' + (inPart ? '<button type="button" class="thm-small" onclick="thmPartOpen(null)">← Tots els apartats</button>' : '<button type="button" class="thm-small" data-thm-act="back">← Tornar</button>') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (inPart || st.fromNotes ? '' : '<button type="button" class="thm-small" data-thm-act="notes" data-st="' + esc(st.nm) + '" data-grp="' + esc(st.grp) + '">Notes de l’alumne</button>') + '<button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>';
+    const dia = r => String(r.dateFormatted || '').replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/, (m, d, mm, y) => y + mm.padStart(2, '0') + d.padStart(2, '0')); // el més nou, primer
+    const recs = officialRecs(res().filter(r => r.studentName === st.nm && thmNorm(r.blockName) === actName), true).sort((a, b) => dia(b).localeCompare(dia(a)));
+    const tots = recs.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;opacity:.85">' + (recs.length === 1 ? 'La volta que compta, amb la data' : 'Les ' + recs.length + ' voltes que compten, amb la data') + '</summary>' + recs.map(r =>
+      '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px"><span>' + esc(r.detail) + '</span><span style="white-space:nowrap;opacity:.85">' + (sn ? 'Feta · ' : esc(r.score) + ' de ' + esc(r.total) + ' · ') + esc(r.dateFormatted || '') + '</span></div>').join('') + '</details>' : '';
     const title = '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">' + esc(st.grp) + (eix ? ' · ' + esc(eix) : '') + '</div><h3 style="margin:2px 0 0;font-size:22px">' + esc(thmLabel(actName)) + '</h3><div style="font-size:15px;opacity:.9;margin-top:2px">' + esc(st.nm) + '</div></div>';
     const vs = '<div data-vs-det>' + thmVistaBar() + '</div>';
     if (thmVista === 'prac') return head + title + vs + thmPracDetall(parts, recsP, NIV);
     const sum = vs + '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);display:inline-block;min-width:220px"><div style="font-size:12px;opacity:.7">Nota final de l’activitat · ' + (man ? 'nota manual' : thmState(gr)) + '</div><div style="font-size:30px;font-weight:800">' + thmNota(gr.nota) + '</div><div style="font-size:12px;opacity:.8;margin-top:2px">' + (man || gr.pendent || gr.absent || gr.onlyOut ? '' : gr.mixt ? thmMixtTxt(gr) + (gr.sols ? '' : '<br>la llibreta val el ' + gr.pes + '%') + (gr.bonus >= 0.05 ? ' · l’app inclou una millora de +' + thmNota(gr.bonus) : '') + '<br>' : 'primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + '<br>') + (gr.absent ? 'no començada' : gr.total ? 'Completat: ' + gr.done + ' de ' + gr.total + ' parts (' + Math.round(gr.compl * 100) + '%)' + (gr.missing && !man ? ' · fora de termini, ' + gr.missing + (gr.missing === 1 ? ' part sense fer compta' : ' parts sense fer compten') + ' com a 0' : '') : gr.done + (gr.done === 1 ? ' apartat fet' : ' apartats fets')) + '</div></div>';
-    const back = '<button type="button" onclick="thmPartOpen(null)" style="background:none;border:0;color:#c4b5fd;font-weight:700;cursor:pointer;padding:0;margin-top:12px;display:block">← Totes les parts</button>';
     const mBtn = '<button type="button" onclick="thmManualOpen()" style="margin-top:12px;padding:8px 14px;border-radius:12px;border:1px solid rgba(196,181,253,.5);background:none;color:#c4b5fd;font-weight:700;cursor:pointer">✎ Nota manual</button>';
     if (!parts.length) return head + title + (gr.nota === undefined ? '' : sum) + mBtn + '<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:14px"><b>' + (gr.absent ? 'No ha començat aquesta activitat i la data límit ja ha passat: té un 0. Si la falta és justificada, posa-li una nota manual.' : 'Encara no ha fet cap apartat d’aquesta activitat.') + '</b></div>';
     if (st.part === null) {
-      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer' + (p.out ? ';opacity:.55' : '') + '"><td style="' + cell + '">' + esc(p.bloc) + (p.out ? '<div style="font-size:11px">fora de la tasca: no compta</div>' : '') + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + (p.n ? p.ok + ' de ' + p.n : '—') + '</td><td style="' + cell + ';text-align:center">' + (sn ? '—' : nota10(p.pct) + (p.mixt && !p.mnota ? '<div style="font-size:11px">última pràctica</div>' : '')) + '</td><td style="' + cell + ';text-align:center">' + (p.tries > 1 && !sn ? nota10(p.best) : '—') + '</td><td style="' + cell + ';text-align:center">' + p.tries + '</td></tr>').join('');
-      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Elements encertats</th><th style="' + cell + ';text-align:center">' + (gr.mixt ? 'Volta de nota' : 'Primer intent') + '</th><th style="' + cell + ';text-align:center">Millor intent</th><th style="' + cell + ';text-align:center">Intents</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>' +
+      const rows = parts.map((p, i) => '<tr onclick="thmPartOpen(' + i + ')" style="border-top:1px solid rgba(255,255,255,.08);cursor:pointer' + (p.out ? ';opacity:.55' : '') + '"><td style="' + cell + '"><button type="button" class="thm-lnk">' + esc(p.bloc) + ' ›</button>' + (p.out ? '<div style="font-size:11px">fora de la tasca: no compta</div>' : '') + '</td><td style="' + cell + '">' + esc(p.label || '—') + '</td><td style="' + cell + ';text-align:center">' + thmEncerts(p) + '</td><td style="' + cell + ';text-align:center">' + (sn ? '—' : nota10(p.pct) + (p.mixt && !p.mnota ? '<div style="font-size:11px">última pràctica</div>' : '')) + '</td><td style="' + cell + ';text-align:center">' + (p.tries > 1 && !sn ? nota10(p.best) : '—') + '</td><td style="' + cell + ';text-align:center">' + p.tries + '</td></tr>').join('');
+      const tbl = '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Apartat</th><th style="' + cell + '">Nivell</th><th style="' + cell + ';text-align:center">Encerts</th><th style="' + cell + ';text-align:center">' + (gr.mixt ? 'Volta de nota' : 'Primer intent') + '</th><th style="' + cell + ';text-align:center">Millor intent</th><th style="' + cell + ';text-align:center">Intents</th></tr></thead><tbody>' + rows + '</tbody></table></div><p style="font-size:12px;opacity:.7;margin:8px 0 0">Toca un apartat per veure les respostes.</p>' +
         (gr.todo.length ? '<p id="thm-todo" style="font-size:13px;margin:10px 0 0"><b>Li falta de la tasca:</b> ' + gr.todo.map(p => esc(p.n) + (p.left < p.all ? ' (' + p.left + ' de ' + p.all + ')' : '')).join(' · ') + '</p>' : '');
-      return head + title + sum + mBtn + tbl;
+      return head + title + sum + mBtn + tbl + tots;
     }
     const p = parts.find(x => x.key === st.part);
-    if (!p) return head + title + sum + back;
+    if (!p) return head + title + sum;
     const det = p.n
       ? '<div style="overflow:auto;border-radius:12px;background:rgba(255,255,255,.04);margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;opacity:.7"><th style="' + cell + '">Element</th><th style="' + cell + '">Resposta</th><th style="' + cell + '">Correcta</th><th style="' + cell + ';text-align:center">Encert</th></tr></thead><tbody>' + p.els.map(r => '<tr style="border-top:1px solid rgba(255,255,255,.08);' + (String(r.encert) === '-' ? 'opacity:.55' : '') + '"><td style="' + cell + '">' + esc(r.element) + '</td><td style="' + cell + '">' + esc(r.resposta_alumne || '-') + '</td><td style="' + cell + '">' + esc(r.resposta_correcta || '—') + '</td><td style="' + cell + ';text-align:center;font-weight:800;color:' + (isOk(r) ? '#3DDC97' : '#FF6B6B') + '">' + (isOk(r) ? '✓' : (String(r.encert) === '0' ? '✗' : '-')) + '</td></tr>').join('') + '</tbody></table></div>'
-      : '<div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:12px;font-size:14px">' + (sn ? 'Lectura feta. La nota la poses tu quan escoltes l’àudio que t’envien per correu.' : 'Aquest apartat només té puntuació global: no hi ha respostes paraula a paraula.') + '</div>';
-    return head + title + sum + back + '<div style="margin-top:12px;font-weight:700">' + esc(p.bloc) + (p.label ? ' · ' + esc(p.label) : '') + ' · ' + (p.n ? p.ok + ' de ' + p.n + ' encerts · ' : '') + (sn ? 'feta' : nota10(p.pct)) + (p.barreja ? '<div style="font-weight:500;font-size:12px;opacity:.8">Les respostes són de totes les voltes juntes.</div>' : '') + '</div>' + det;
+      : '<div style="padding:14px;border-radius:14px;background:rgba(255,255,255,.05);margin-top:12px;font-size:14px">' + (sn ? 'Lectura feta. La nota la poses tu quan escoltes l’àudio que t’envien per correu.' : 'Esta activitat guarda els encerts, però no què ha contestat en cada paraula.') + '</div>';
+    return head + title + sum + '<div style="margin-top:12px;font-weight:700">' + esc(p.bloc) + (p.label ? ' · ' + esc(p.label) : '') + ' · ' + (p.n ? p.ok + ' de ' + p.n + ' encerts · ' : sn ? '' : thmEncerts(p).replace(/<div.*?>/, ' · ').replace('</div>', '') + ' · ') + (sn ? 'feta' : nota10(p.pct)) + (p.barreja ? '<div style="font-weight:500;font-size:12px;opacity:.8">Les respostes són de totes les voltes juntes.</div>' : '') + '</div>' + det;
   }
   // Nota manual: prima sobre la de l'app (una per alumne i activitat)
   window.thmManualOpen = function () {
@@ -15049,9 +15086,11 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     if (!prev) { thmCloseOv(); return; }
     thmCur = prev; prev();
   }
+  window.thmStudentNotes = (nm, grp) => thmGo(() => openNotes(nm, grp));
+  window.thmEsc = () => thmLeave(null, thmCloseOv);
   function thmCloseOv() {
     thmOverlay().style.display = 'none';
-    thmStack = []; thmCur = null; thmGuard = null;
+    thmStack = []; thmCur = null; thmGuard = null; thmNotesOf = '';
     const c = document.getElementById('thm-class');
     if (thmClassDirty && c && c.style.display !== 'none') openClass(c.dataset.grp);
     thmClassDirty = false;
@@ -15065,7 +15104,6 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     const d = b.dataset, a = d.thmAct;
     if (a === 'task') thmGo(() => openTask(d.task));
     else if (a === 'grp') thmGo(() => openGroup(d.task, d.grp));
-    else if (a === 'st') thmGo(() => openStudent(d.st, d.task, d.grp));
     else if (a === 'detail') thmGo(() => openActDetail(d.st, d.task, d.grp));
     else if (a === 'notes') thmGo(() => openNotes(d.st, d.grp));
     else if (a === 'posar') thmGo(() => openGradeList(d.task, d.grp));
@@ -15332,7 +15370,7 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     });
     rows.sort((x, y) => x.g.localeCompare(y.g) || x.nm.localeCompare(y.nm));
     const started = rows.filter(x => x.o).length;
-    const list = rows.length ? rows.map(x => '<button type="button" data-thm-act="st" data-st="' + esc(x.nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(x.g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nm) + ' <span style="opacity:.6;font-size:12px">· ' + esc(x.g) + '</span></span><span style="opacity:.8">' + thmTryTxt(x.o ? x.o.recs : [], task, x.g, x.nm) + '</span></button>').join('') : '<p style="opacity:.7">Ningú no ha començat aquesta tasca.</p>';
+    const list = rows.length ? rows.map(x => '<button type="button" data-thm-act="detail" data-st="' + esc(x.nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(x.g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(x.nm) + ' <span style="opacity:.6;font-size:12px">· ' + esc(x.g) + '</span></span><span style="opacity:.8">' + thmTryTxt(x.o ? x.o.recs : [], task, x.g, x.nm) + '</span></button>').join('') : '<p style="opacity:.7">Ningú no ha començat aquesta tasca.</p>';
     thmShow(thmHead(true) +
       '<div style="margin-top:12px;font-size:12px;opacity:.75"><span style="background:' + (subjectOf(task) === 'cas' ? '#D8431F' : '#6A47F0') + ';color:#fff;border-radius:999px;padding:2px 9px;font-weight:700">' + SUBJECTS[subjectOf(task)] + '</span> <span style="margin-left:6px;color:' + thmCol(thmLabel(task)) + ';font-weight:700">' + esc(THM_AX[thmLabel(task)] || '') + '</span></div>' +
       '<h3 style="margin:8px 0 2px;font-size:22px;font-weight:800">' + esc(thmLabel(task)) + '</h3>' +
@@ -15345,42 +15383,14 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
     // Primer, qui encara no ha començat
     const rows = g.members.length ? g.members.slice().sort((x, y) => (g.per[x] ? 1 : 0) - (g.per[y] ? 1 : 0)).map(nm => {
       const st = thmTryTxt(thmRecs(g, nm), task, grp, nm);
-      return '<button type="button" class="thm-row" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(nm) + '</span><span style="opacity:.75">' + st + '</span></button>';
+      return '<button type="button" class="thm-row" data-thm-act="detail" data-st="' + esc(nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(nm) + '</span><span style="opacity:.75">' + st + '</span></button>';
     }).join('') : '<p style="opacity:.7">Sense alumnes al cens d’aquest grup.</p>';
     const posar = isUngraded({ blockName: task }) ? '<button type="button" class="thm-small thm-on" data-thm-act="posar" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '">Posar notes</button>' : '';
     thmShow(thmHead(true, posar) + '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">Tasca · grup</div><h3 style="margin:2px 0 0;font-size:20px">' + esc(thmLabel(task)) + ' · ' + esc(grp) + '</h3></div>' +
       '<p style="opacity:.7;margin:10px 0 4px">' + g.done + ' de ' + g.total + ' alumnes han començat</p>' + thmVistaBar() + rows);
   }
-  function openStudent(name, task, grp) {
-    const rs = res().filter(r => r.studentName === name && r.blockName === task);
-    const head = thmHead(true, '<button type="button" class="thm-small" data-thm-act="notes" data-st="' + esc(name) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp || '') + '">Notes de l’alumne</button>') +
-      '<h3 style="margin:12px 0 2px;font-size:20px">' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + esc(thmLabel(task)) + ' · ' + esc(grp || (rs[0] && rs[0].studentGroup) || '') + '</div>';
-    const g0 = rs.length ? null : thmGroupGrade([], task, grp, name);
-    if (!rs.length) { thmShow(head + '<p style="opacity:.7">' + (g0 && g0.absent ? 'No ha començat aquesta tasca i la data límit ja ha passat: nota 0.' : 'Encara no ha començat aquesta tasca.' + (g0 ? ' Nota manual: ' + thmNota(g0.nota) + '.' : '')) + '</p>'); return; }
-    const gr = thmGroupGrade(rs, task, grp || rs[0].studentGroup);
-    const list = rs.slice().sort((a, b) => String(a.dateFormatted).localeCompare(String(b.dateFormatted))).map(r =>
-      '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span>' + esc(r.detail) + '</span><span style="white-space:nowrap;opacity:.85">' + (isUngraded(r) ? 'Feta · ' : esc(r.score) + '/' + esc(r.total) + ' · ' + pct(Number(r.percentage) || 0) + ' · ') + esc(r.dateFormatted || '') + '</span></div>').join('');
-    let grid = '';
-    if (/Paraules amb arrels/.test(task)) {
-      const BL = ['Famílies', 'Persones i llocs', 'El principi canvia el significat', 'Com és i com es fa', 'Talla la paraula', 'Munta paraules', 'Dins d’un text'];
-      const NV = ['Amb ajuda', 'Amb pistes', 'Sense ajuda'];
-      const cell = (bl, nv) => {
-        const hit = rs.filter(r => String(r.detail).indexOf(bl + ' | ') === 0 && String(r.detail).indexOf(nv) >= 0);
-        if (!hit.length) return '<td style="padding:6px;text-align:center;opacity:.45">—</td>';
-        const best = Math.max.apply(null, hit.map(r => Number(r.percentage) || 0));
-        const col = best >= 80 ? '#3DDC97' : (best >= 50 ? '#FFA33A' : '#FB7185');
-        return '<td style="padding:6px;text-align:center;color:' + col + ';font-weight:600">' + pct(best) + '<div style="font-size:11px;opacity:.7;font-weight:400">' + hit.length + (hit.length === 1 ? ' intent' : ' intents') + '</div></td>';
-      };
-      grid = '<p style="opacity:.7;margin:0 0 6px">Millor resultat per bloc i nivell (7 × 3)</p>' +
-        '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px">Bloc</th>' +
-        NV.map(x => '<th style="padding:6px;text-align:center;font-weight:500;opacity:.8">' + x + '</th>').join('') + '</tr></thead><tbody>' +
-        BL.map(bl => '<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:6px">' + esc(bl) + '</td>' + NV.map(nv => cell(bl, nv)).join('') + '</tr>').join('') +
-        '</tbody></table></div>' +
-        '<details style="margin-top:12px"><summary style="cursor:pointer;opacity:.8">Tots els registres</summary>' + list + '</details>';
-    } else { grid = list; }
-    thmShow(head + '<p style="opacity:.7;margin:0 0 6px">' + rs.length + (rs.length === 1 ? ' registre' : ' registres') + ' · ' + thmNotaTxt(gr) + (gr.mixt ? ' (' + thmMixtTxt(gr).replace('<br>', ' · ') + ')' : gr.bonus >= 0.05 ? ' (primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + ')' : '') + '</p>' + grid);
-  }
   function openNotes(name, grp) {
+    thmNotesOf = name;
     const rs = res().filter(r => r.studentName === name);
     const g = grp || ((roster().find(x => x.name === name) || {}).group) || ((rs[0] && rs[0].studentGroup) || '');
     const all = taskList().filter(t => t.gs.some(x => x.g === g) || rs.some(r => r.blockName === t.name)).map(t => t.name);
@@ -15390,13 +15400,13 @@ body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
       const hs = rs.filter(r => r.blockName === tn);
       const gr = thmGroupGrade(hs, tn, g, name);
       if (gr) notes.push(gr.nota);
-      return '<button type="button" data-thm-act="st" data-st="' + esc(name) + '" data-task="' + esc(tn) + '" data-grp="' + esc(g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer">' +
-        '<div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(thmLabel(tn)) + '</span><span style="opacity:.8">' + thmTryTxt(hs, tn, g, name) + '</span></div>' +
+      return '<button type="button" data-thm-act="detail" data-st="' + esc(name) + '" data-task="' + esc(tn) + '" data-grp="' + esc(g) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px"><span class="thm-lnk">' + esc(thmLabel(tn)) + ' ›</span><span style="opacity:.8">' + thmTryTxt(hs, tn, g, name) + '</span></div>' +
         (thmVista === 'prac' ? '</button>' : '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden"><div style="width:' + Math.round((gr && gr.nota || 0) * 10) + '%;height:6px;background:#8B5CF6"></div></div></button>');
     }).join('');
     thmShow(thmHead(true, '') +
       '<h3 style="margin:12px 0 2px;font-size:20px">' + (thmVista === 'prac' ? 'Pràctica de ' : 'Notes de ') + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + SUBJECTS[teacherSubject] + ' · ' + esc(g) + '</div>' +
-      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + (thmVista === 'prac' ? all.reduce((a, tn) => a + thmPrac(rs.filter(r => r.blockName === tn)).n, 0) : thmNota(thmMean(notes))) + '</div><div style="opacity:.7;font-size:12px">' + (thmVista === 'prac' ? 'voltes de pràctica' : 'mitjana de totes les tasques') + '</div></div></div>' + thmVistaBar() + per);
+      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + (thmVista === 'prac' ? all.reduce((a, tn) => a + thmPrac(rs.filter(r => r.blockName === tn)).n, 0) : thmNota(thmMean(notes))) + '</div><div style="opacity:.7;font-size:12px">' + (thmVista === 'prac' ? 'voltes de pràctica' : 'mitjana de totes les tasques') + '</div></div></div>' + thmVistaBar() + (per ? '<p style="opacity:.75;margin:0 0 4px;font-size:13px">Toca una activitat per a veure’n els apartats i les respostes.</p>' + per : '<p style="opacity:.75">Encara no té cap tasca assignada ni cap resultat.</p>'));
   }
   // Panell docent: només gestió tècnica (cens, avisos i dades). La resta ja és a la pàgina d'inici.
   (function () {

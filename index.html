@@ -702,18 +702,17 @@ html.dark .act-sub { color: #cfd8e3; }
       .tp-head > .flex.items-center.gap-2 .tp-acc-t, .tp-logout, .tp-head details summary > i:last-child { display:none; }
       .tp-body { flex-direction:column-reverse !important; }
       .tp-side { width:100% !important; flex-direction:row !important; justify-content:space-between; padding:8px 8px 14px !important; gap:4px !important; border-right:none; border-top:2px solid var(--border-soft); overflow:visible; }
-      .tp-side .tp-group, #teacher-subtab-comments, #teacher-subtab-bot, #teacher-subtab-activities, #teacher-subtab-sync { display:none !important; }
+      .tp-side .tp-group, #teacher-subtab-comments, #teacher-subtab-bot, #teacher-subtab-activities { display:none !important; }
       .tp-side .tp-nav, .tp-side .tp-more { flex:1 1 0; flex-direction:column; gap:2px; padding:6px 0 !important; font-size:12px; justify-content:center; border-radius:18px; min-width:0; }
       .tp-side .tp-lbl { display:inline !important; }
       .tp-side .tp-count { display:none !important; }
-      .tp-side .tp-more { display:flex; }
       .tp-nav-ic { background:none !important; width:28px; height:28px; }
       .tp-nav[aria-current="page"] .tp-nav-ic { background:none !important; color:#fff !important; }
       .tp-nav-ic.sky, .tp-nav-ic.emerald, .tp-nav-ic.indigo, .tp-nav-ic.rose, .tp-nav-ic.purple { color:inherit !important; }
       #tp-more-sheet { position:absolute; left:12px; right:12px; bottom:84px; z-index:40; background:var(--bg-surface); border:2px solid var(--border-soft); border-radius:24px; padding:10px; display:flex; flex-direction:column; gap:8px; box-shadow:0 20px 40px -10px rgba(0,0,0,.6); }
       #tp-more-sheet.hidden { display:none; }
     }
-    @media (min-width: 640px) { .tp-side .tp-more { display:none; } }
+    .tp-side .tp-more { display:none !important; }
     .tp-det-back { display:none; align-items:center; gap:8px; margin-bottom:12px; padding:8px 14px; border-radius:9999px; background:var(--bg-subtle); border:2px solid var(--border-soft); color:var(--tp-text); font-size:14px; font-weight:600; }
     #teacher-class-static-list button { background:var(--tp-card) !important; }
     #teacher-class-static-list button * { color:var(--tp-text) !important; background:none; }
@@ -736,19 +735,6 @@ html.dark .act-sub { color: #cfd8e3; }
     .tp-add-btn { display:none; }
     @media (max-width: 639px) {
       .tp-add-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; border-radius:26px; background:var(--med-primary); color:#fff; font-size:16px; font-weight:600; box-shadow:0 5px 0 var(--b-btn-edge); }
-      #teacher-view-roster:not(.tp-forms-open) > :nth-child(2), #teacher-view-roster:not(.tp-forms-open) > :nth-child(3) { display:none; }
-      #teacher-roster-tbody { display:flex; flex-direction:column; gap:10px; padding:10px; }
-      #teacher-view-roster table, #teacher-view-roster tbody { display:block; }
-      #teacher-view-roster thead { display:none; }
-      #teacher-roster-tbody tr { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; background:var(--tp-card); border:2px solid var(--border-soft) !important; border-radius:20px; padding:12px 14px; box-shadow:0 4px 0 var(--card-edge); }
-      #teacher-roster-tbody td { display:block; padding:0 !important; background:none !important; color:var(--tp-muted) !important; font-family:inherit !important; }
-      #teacher-roster-tbody td:nth-child(1) { grid-column:1 / -1; } #teacher-roster-tbody td:nth-child(1) button { font-size:16px; color:var(--tp-text) !important; }
-      #teacher-roster-tbody td:nth-child(2) { grid-column:1; font-size:13px; }
-      #teacher-roster-tbody td:nth-child(3) { grid-column:2; font-size:13px; }
-      #teacher-roster-tbody td:nth-child(4) { display:none; }
-      #teacher-roster-tbody td:nth-child(5) { grid-column:1 / -1; text-align:left !important; margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; }
-      #teacher-roster-tbody td:nth-child(5) button { padding:8px 14px; border-radius:16px; border:2px solid var(--border-soft); margin:0 !important; font-size:13px; font-weight:600; color:var(--tp-text) !important; }
-      #teacher-roster-tbody td:nth-child(5) button:last-child { color:#FF8A6B !important; }
     }
   </style>
   <style id="tpn3-css">
@@ -761,7 +747,6 @@ html.dark .act-sub { color: #cfd8e3; }
       .tp-acc[aria-expanded="true"] small { color:#EDE6FF; } .tp-acc[aria-expanded="true"] b { background:rgba(255,255,255,.2); border-color:transparent; }
       .tp-acc[aria-expanded="true"] .tp-acc-ch { transform:rotate(180deg); }
       #teacher-view-agenda:not([data-open="a"]) > :nth-child(2), #teacher-view-agenda:not([data-open="a"]) > :nth-child(3) { display:none; }
-      #teacher-view-agenda:not([data-open="b"]) > :nth-child(5) { display:none; }
     }
   </style>
   <style id="ax-css">
@@ -1272,7 +1257,7 @@ html.dark .act-sub { color: #cfd8e3; }
   </header>
 
   <!-- MODAL DE CODI QR PER A ACCÉS I INSTAL·LACIÓ AL MÒBIL -->
-  <div id="mobile-qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="mobile-qr-modal" style="z-index:9900" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl border border-slate-200 space-y-5 animate-fade-in">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1289,17 +1274,10 @@ html.dark .act-sub { color: #cfd8e3; }
         </button>
       </div>
 
-      <div id="qr-sandbox-warning" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 space-y-2">
-        <div class="font-extrabold">⚠️ Estàs dins la previsualització interna de Gemini</div>
-        <p>Perquè el codi QR funcione als mòbils de l'alumnat, cal que l'app estiga publicada en un enllaç web públic (per exemple a <strong>GitHub Pages</strong>, <strong>Netlify</strong> o <strong>Aules</strong>). Enganxa aquí l'URL públic de la teua web per generar el QR real:</p>
-        <div class="flex gap-1.5">
-          <input type="url" id="qr-custom-url-input" oninput="regenerateMobileQrCode()" placeholder="https://elteuusuari.github.io/llenguacat/"
-            class="flex-1 px-3 py-1.5 rounded-xl border border-amber-400 bg-white text-xs font-mono text-slate-900" />
-        </div>
-      </div>
+      <div id="qr-sandbox-warning" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-sm text-amber-950">Estàs en una còpia de prova. El QR porta a l'app publicada, que és la que usa l'alumnat.</div>
 
       <div class="flex flex-col items-center justify-center p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
-        <div id="mobile-qr-canvas-box" class="p-3.5 bg-white rounded-2xl shadow-sm border border-slate-200"></div>
+        <div id="mobile-qr-canvas-box" class="rounded-2xl"></div>
         <div class="flex items-center gap-1.5 w-full">
           <input type="text" id="mobile-qr-active-url" readonly onclick="this.select()"
             class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-[11px] font-mono text-slate-700" />
@@ -1487,8 +1465,7 @@ html.dark .act-sub { color: #cfd8e3; }
         </div>
         <div class="flex items-center gap-2 shrink-0">
                     <input id="app-backup-file" type="file" accept="application/json,.json" class="hidden" onchange="restoreAppBackup(event)" />
-          <button type="button" onclick="logoutSession()" class="tp-btn-ghost tp-logout" title="Tanca la sessió docent"><i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Tanca sessió</span></button>
-          <button type="button" onclick="closeTeacherPanel()" class="tp-icon-btn" title="Minimitza i explora l'app com a professor" aria-label="Tanca el panell"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button type="button" onclick="closeTeacherPanel()" class="tp-icon-btn" title="Torna a la portada docent" aria-label="Tanca el panell"><i data-lucide="x" class="w-5 h-5"></i><span>Tanca</span></button>
         </div>
       </div>
 
@@ -1496,16 +1473,14 @@ html.dark .act-sub { color: #cfd8e3; }
 <nav aria-label="Seccions del panell docent" class="tp-side">
 <button type="button" id="teacher-subtab-roster" onclick="switchTeacherSubtab('roster')" aria-current="page" title="Alumnat i grups" aria-label="Alumnat i grups" class="tp-nav"><span class="tp-nav-ic emerald"><i data-lucide="users" class="w-4 h-4"></i></span><span class="tp-lbl">Alumnat</span><span class="tp-count">(<span id="teacher-badge-roster-count">0</span>)</span></button>
 <p class="tp-group">Gestió</p>
-<button type="button" id="teacher-subtab-agenda" onclick="switchTeacherSubtab('agenda')" title="Agenda i avisos" aria-label="Agenda i avisos" class="tp-nav"><span class="tp-nav-ic rose"><i data-lucide="calendar-days" class="w-4 h-4"></i></span><span class="tp-lbl">Avisos</span><span class="tp-count">(<span id="teacher-badge-agenda-count">0</span>)</span></button>
-<button type="button" id="teacher-subtab-activities" onclick="switchTeacherSubtab('activities')" title="Activitats" aria-label="Activitats" class="tp-nav"><span class="tp-nav-ic orange"><i data-lucide="sliders" class="w-4 h-4"></i></span><span class="tp-lbl">Activitats</span></button>
-<button type="button" id="teacher-subtab-sync" onclick="switchTeacherSubtab('sync')" title="Dades i còpies" aria-label="Dades i còpies" class="tp-nav"><span class="tp-nav-ic teal"><i data-lucide="cloud-upload" class="w-4 h-4"></i></span><span class="tp-lbl">Dades i còpies</span></button>
-<button type="button" id="teacher-subtab-more" onclick="tpMoreToggle()" aria-label="Configuració" class="tp-nav tp-more"><span class="tp-nav-ic purple"><i data-lucide="settings" class="w-4 h-4"></i></span><span class="tp-lbl">Configuració</span></button>
+<button type="button" id="teacher-subtab-agenda" onclick="switchTeacherSubtab('agenda')" title="Avisos" aria-label="Avisos" class="tp-nav"><span class="tp-nav-ic rose"><i data-lucide="calendar-days" class="w-4 h-4"></i></span><span class="tp-lbl">Avisos</span><span class="tp-count">(<span id="teacher-badge-agenda-count">0</span>)</span></button>
+<button type="button" id="teacher-subtab-activities" hidden style="display:none" onclick="switchTeacherSubtab('activities')" title="Activitats" aria-label="Activitats" class="tp-nav"><span class="tp-nav-ic orange"><i data-lucide="sliders" class="w-4 h-4"></i></span><span class="tp-lbl">Activitats</span></button>
+<button type="button" id="teacher-subtab-sync" onclick="switchTeacherSubtab('sync')" title="Dades" aria-label="Dades" class="tp-nav"><span class="tp-nav-ic teal"><i data-lucide="cloud-upload" class="w-4 h-4"></i></span><span class="tp-lbl">Dades</span></button>
+<button type="button" id="teacher-subtab-more" onclick="tpMoreToggle()" aria-label="Configuració" class="tp-nav tp-more"><span class="tp-nav-ic purple"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="tp-lbl">Configuració</span></button>
 </nav>
 <div id="tp-more-sheet" class="hidden" role="dialog" aria-label="Configuració">
   
-  <button type="button" class="tp-more-item" onclick="tpMoreGo('activities')"><i data-lucide="sliders" class="w-5 h-5"></i><span>Activitats</span><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-  <button type="button" class="tp-more-item" onclick="tpMoreGo('sync')"><i data-lucide="cloud-upload" class="w-5 h-5"></i><span>Dades i còpies<small>Còpia de seguretat, restaura, Excel</small></span><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
-  <button type="button" class="tp-more-item" onclick="tpMoreOut()"><i data-lucide="log-out" class="w-5 h-5"></i><span>Tanca la sessió</span><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+  <button type="button" class="tp-more-item" onclick="tpMoreGo('sync')"><i data-lucide="cloud-upload" class="w-5 h-5"></i><span>Dades</span><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
   <p id="tp-more-ver"></p>
 </div>
 <div class="flex-1 min-w-0 flex flex-col min-h-0 overflow-hidden">
@@ -1515,10 +1490,12 @@ html.dark .act-sub { color: #cfd8e3; }
 
       <!-- VISTA DOCENT 4: CENS D'ALUMNAT I CONTRASENYES PERPETUES -->
       <div id="teacher-view-roster" class="flex-1 overflow-auto p-5 sm:p-6 space-y-5 bg-slate-50/40">
-        <button type="button" id="tp-qr-btn" class="tp-add-btn" onclick="tpShowQr()" title="Mostra el codi QR de l'app per als mòbils de l'alumnat"><i data-lucide="qr-code" class="w-5 h-5"></i><span>Mostrar QR de l'app per als mòbils</span></button>
-        <button type="button" id="tp-add-toggle" class="tp-add-btn" onclick="tpRosterForms()"><i data-lucide="plus" class="w-5 h-5"></i><span>Afegir alumnat o grup</span></button>
+        <div class="tpc-top"><div><h2>Alumnat</h2><p id="tpc-sum"></p></div><div class="tpc-acts">
+        <button type="button" id="tp-qr-btn" class="tp-add-btn" onclick="tpShowQr()" title="Mostra el codi QR de l'app per als mòbils de l'alumnat"><i data-lucide="qr-code" class="w-5 h-5"></i><span>Codi QR</span></button>
+        <button type="button" id="tp-add-toggle" class="tp-add-btn" onclick="tpRosterForms()"><i data-lucide="plus" class="w-5 h-5"></i><span>Afegir</span></button>
+        </div></div>
         <!-- Gestió de grups / cursos -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
+        <div class="tpc-form bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-extrabold text-slate-900">1. Grups i classes del curs</h4>
@@ -1536,7 +1513,7 @@ html.dark .act-sub { color: #cfd8e3; }
         </div>
 
         <!-- Alta individual i importació massiva -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="tpc-form grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm">
             <h4 class="text-sm font-extrabold text-slate-900">2. Afig un alumne/a individualment</h4>
             <p class="text-xs text-slate-500">Escriu un pseudònim, mai el nom real. L'alumne el farà servir com a usuari per a entrar.</p>
@@ -1574,18 +1551,18 @@ html.dark .act-sub { color: #cfd8e3; }
         </div>
 
         <!-- Llistat complet del cens autoritzat -->
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="tpc-list">
+          <div class="tpc-bar">
             <div class="flex flex-wrap items-center gap-2">
-              <select id="roster-filter-group-select" onchange="renderTeacherRosterTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <select id="roster-filter-group-select" hidden style="display:none" onchange="renderTeacherRosterTable()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
                 <option value="ALL">Tots els grups</option>
               </select>
               <input type="text" id="roster-search-input" oninput="renderTeacherRosterTable()" placeholder="Cerca un pseudònim..."
                 class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white" />
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-600">Total cens: <strong id="roster-total-label" class="text-slate-900">0</strong></span>
-              <button type="button" onclick="exportRosterCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+              <span hidden style="display:none">Total cens: <strong id="roster-total-label">0</strong></span>
+              <button type="button" onclick="exportRosterCSV()" class="tpc-link">
                 Exporta Cens (.csv)
               </button>
             </div>
@@ -1609,8 +1586,8 @@ html.dark .act-sub { color: #cfd8e3; }
 
       <!-- VISTA DOCENT: AGENDA I PLANNING DEL CURS -->
       <div id="teacher-view-agenda" class="hidden flex-1 overflow-auto p-5 sm:p-6 space-y-5 bg-slate-50/40">
-        <button type="button" class="tp-acc" id="tp-acc-a" aria-expanded="false" onclick="tpAvisos('a')"><i data-lucide="calendar-days" class="w-5 h-5"></i><span class="tp-acc-n">Agenda<small>Activitats i entregues al calendari</small></span><b id="tp-ag-count-a">0</b><i data-lucide="chevron-down" class="w-5 h-5 tp-acc-ch"></i></button>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+        <button type="button" class="tp-acc" id="tp-acc-a" hidden style="display:none" aria-expanded="false" onclick="tpAvisos('a')"><i data-lucide="calendar-days" class="w-5 h-5"></i><span class="tp-acc-n">Agenda<small>Activitats i entregues al calendari</small></span><b id="tp-ag-count-a">0</b><i data-lucide="chevron-down" class="w-5 h-5 tp-acc-ch"></i></button>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm" hidden style="display:none">
           <div>
             <span class="text-[11px] font-mono uppercase tracking-widest text-rose-700 font-bold">Calendari d'aula</span>
             <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Afig una activitat, entrega o avís a l'Agenda</h4>
@@ -1656,7 +1633,7 @@ html.dark .act-sub { color: #cfd8e3; }
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm" hidden style="display:none">
           <div class="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
             <h5 class="font-extrabold text-sm text-slate-900">Planning publicat actualment</h5>
             <span id="teacher-agenda-total-label" class="text-xs font-mono font-bold text-slate-600">0 esdeveniments</span>
@@ -1664,12 +1641,13 @@ html.dark .act-sub { color: #cfd8e3; }
           <div id="teacher-agenda-admin-list" class="divide-y divide-slate-200"></div>
         </div>
 
-        <button type="button" class="tp-acc" id="tp-acc-b" aria-expanded="false" onclick="tpAvisos('b')"><i data-lucide="megaphone" class="w-5 h-5"></i><span class="tp-acc-n">Avís o consell<small>Text per al tauler de la portada</small></span><b id="tp-ag-count-b">0</b><i data-lucide="chevron-down" class="w-5 h-5 tp-acc-ch"></i></button>
+        <button type="button" class="tp-acc" id="tp-acc-b" hidden style="display:none" aria-expanded="false" onclick="tpAvisos('b')"><i data-lucide="megaphone" class="w-5 h-5"></i><span class="tp-acc-n">Avís o consell<small>Text per al tauler de la portada</small></span><b id="tp-ag-count-b">0</b><i data-lucide="chevron-down" class="w-5 h-5 tp-acc-ch"></i></button>
+        <div class="tpc-top"><div><h2>Avisos</h2><p>L'alumnat els veu a la seua portada.</p></div></div>
         <!-- GESTOR DEL TAULER D'AVISOS I CONSELLS DEL PROFESSOR -->
+        <div class="tpc-av">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-widest text-indigo-700 font-bold">Tauler de portada (dreta del calendari)</span>
-            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Publica un avís o consell del professor</h4>
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Avís nou</h4>
             <p class="text-xs text-slate-500 mt-0.5">Pots publicar només text o acompanyar-lo d'una imatge (pujada des de l'ordinador o amb enllaç URL).</p>
           </div>
 
@@ -1713,12 +1691,13 @@ html.dark .act-sub { color: #cfd8e3; }
             </div>
           </div>
 
-          <div class="border-t border-slate-200 pt-3 space-y-2">
+          </div>
+          <div class="tpc-avl">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-700">Avisos i consells publicats</span>
+              <h4>Publicats</h4>
               <span id="teacher-notices-total-label" class="text-xs font-mono text-slate-500">0 avisos</span>
             </div>
-            <div id="teacher-notices-admin-list" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+            <div id="teacher-notices-admin-list"></div>
           </div>
         </div>
       </div>
@@ -1854,11 +1833,8 @@ html.dark .act-sub { color: #cfd8e3; }
       <div id="teacher-view-sync" class="hidden flex-1 overflow-auto p-5 sm:p-6 space-y-5 bg-slate-50/40">
         <!-- DADES I CÒPIES (fase 3) -->
         <div class="space-y-5" id="teacher-data-panel">
-          <div>
-            <h4 class="tp-h" style="font-size:20px">Dades i còpies</h4>
-            <p class="tp-m text-sm mt-0.5">Estat de la sincronització, còpies de seguretat i exportacions.</p>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="tpc-top"><div><h2>Dades</h2><p>Descàrregues i connexió amb el full de càlcul.</p></div></div>
+          <div class="tpc-da">
             <section class="tp-card space-y-3" aria-labelledby="dp-h-conn">
               <div class="flex items-center gap-3"><span class="tp-chip teal"><i data-lucide="refresh-cw" class="w-5 h-5"></i></span><h5 id="dp-h-conn" class="tp-h">Sincronització</h5></div>
               <dl class="text-sm space-y-1.5">
@@ -1868,7 +1844,7 @@ html.dark .act-sub { color: #cfd8e3; }
               </dl>
               <button type="button" onclick="dpSyncNow()" id="dp-sync-btn" class="tp-btn"><i data-lucide="refresh-cw" class="w-4 h-4"></i><span>Sincronitza ara</span></button>
             </section>
-            <section class="tp-card space-y-3" aria-labelledby="dp-h-bk">
+            <section class="tp-card space-y-3" aria-labelledby="dp-h-bk" hidden style="display:none">
               <div class="flex items-center gap-3"><span class="tp-chip emerald"><i data-lucide="shield-check" class="w-5 h-5"></i></span><h5 id="dp-h-bk" class="tp-h">Còpia de seguretat</h5></div>
               <p class="tp-m text-sm">Desa o recupera tot el contingut d'aquest navegador (cens, resultats, comentaris, agenda). Guarda-la en un lloc privat: pot incloure dades de l'alumnat.</p>
               <div class="flex flex-wrap gap-2">
@@ -1877,17 +1853,18 @@ html.dark .act-sub { color: #cfd8e3; }
               </div>
               <p class="tp-m text-xs">Dades locals: <strong id="dp-size" class="tp-h">—</strong></p>
             </section>
-            <section class="tp-card space-y-3" aria-labelledby="dp-h-ex">
-              <div class="flex items-center gap-3"><span class="tp-chip amber"><i data-lucide="sheet" class="w-5 h-5"></i></span><h5 id="dp-h-ex" class="tp-h">Exportacions</h5></div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="exportResultsToExcelCSV()" class="tp-btn-ghost"><span>Resultats (.xls)</span></button>
+            <section class="tpc-dl" aria-labelledby="dp-h-ex">
+              <h4 id="dp-h-ex">Descarregar</h4>
+              <div class="tpc-tiles">
+                <button type="button" onclick="thmGradesCsv()" class="tpc-tile" style="--g:#B9A6FF;--e:#7A5FE0"><b>Descarrega les notes finals</b><span>Una fila per alumne, amb la mitjana</span></button>
+                <button type="button" onclick="exportResultsToExcelCSV()" class="tpc-tile" style="--g:#FFC233;--e:#B8820F"><b>Tots els intents</b><span>Cada vegada que han fet una activitat</span></button>
                 <button type="button" onclick="exportCommentsToExcelCSV()" class="tp-btn-ghost"><span>Comentaris (.xls)</span></button>
-                <button type="button" onclick="exportRosterCSV()" class="tp-btn-ghost"><span>Cens (.csv)</span></button>
-                <button type="button" onclick="openLiveExcelViewer()" class="tp-btn-ghost"><i data-lucide="sheet" class="w-4 h-4"></i><span>Excel en directe</span></button>
+                <button type="button" onclick="exportRosterCSV()" class="tpc-tile" style="--g:#7CF0BB;--e:#2F9F70"><b>Cens</b><span>La llista d'alumnes i grups</span></button>
+                <button type="button" onclick="openLiveExcelViewer()" class="tp-btn-ghost" hidden style="display:none"><i data-lucide="sheet" class="w-4 h-4"></i><span>Excel en directe</span></button>
               </div>
             </section>
           </div>
-          <details class="tp-card" style="padding:0">
+          <details class="tp-card" hidden style="display:none">
             <summary class="tp-h" style="cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:10px"><i data-lucide="server" class="w-4 h-4"></i><span>Guia d'instal·lació del servidor <span class="tp-m" style="font-weight:600">(només la primera vegada)</span></span></summary>
             <div style="padding:0 12px 14px">
         <!-- BLOC PRINCIPAL: SINCRONITZACIÓ BIDIRECCIONAL AMB GOOGLE APPS SCRIPT -->
@@ -2497,7 +2474,7 @@ function migrarCens_(generarNoves) {
         </div>
 
         <!-- BLOC SECUNDARI: CÒPIA DE SEGURETAT AMB GOOGLE FORMS -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm opacity-90">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm opacity-90" hidden style="display:none">
           <div class="flex items-center justify-between">
             <h5 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
@@ -4158,7 +4135,7 @@ function migrarCens_(generarNoves) {
       const list = document.getElementById('teacher-agenda-admin-list');
       const totalLbl = document.getElementById('teacher-agenda-total-label');
       const badge = document.getElementById('teacher-badge-agenda-count');
-      if (badge) badge.textContent = String(courseAgendaItems.length);
+      if (badge) badge.textContent = String(teacherNoticeItems.length);
       if (totalLbl) totalLbl.textContent = `${courseAgendaItems.length} esdeveniments`;
       if (!list) return;
 
@@ -4726,7 +4703,9 @@ function migrarCens_(generarNoves) {
     function renderTeacherNoticesAdminList() {
       const list = document.getElementById('teacher-notices-admin-list');
       const totalLbl = document.getElementById('teacher-notices-total-label');
-      if (totalLbl) totalLbl.textContent = `${teacherNoticeItems.length} avisos`;
+      if (totalLbl) totalLbl.textContent = teacherNoticeItems.length === 1 ? '1 avís' : `${teacherNoticeItems.length} avisos`;
+      const badge = document.getElementById('teacher-badge-agenda-count');
+      if (badge) badge.textContent = String(teacherNoticeItems.length);
       if (!list) return;
 
       list.innerHTML = teacherNoticeItems.length ? teacherNoticeItems.map(n => `
@@ -8105,7 +8084,6 @@ function migrarCens_(generarNoves) {
       if (window.lucide) lucide.createIcons();
     }
     function tpMoreGo(tab) { tpMoreToggle(false); switchTeacherSubtab(tab); }
-    function tpMoreOut() { tpMoreToggle(false); logoutSession(); }
     const _tpSwitchOrig = switchTeacherSubtab;
     switchTeacherSubtab = function (tab) {
       _tpSwitchOrig(tab);
@@ -8117,7 +8095,7 @@ function migrarCens_(generarNoves) {
     function tpRosterForms() {
       const v = document.getElementById('teacher-view-roster'); if (!v) return;
       const open = v.classList.toggle('tp-forms-open');
-      const b = document.querySelector('#tp-add-toggle span'); if (b) b.textContent = open ? 'Tanca el formulari' : 'Afegir alumnat o grup';
+      const b = document.querySelector('#tp-add-toggle span'); if (b) b.textContent = open ? 'Tanca el formulari' : 'Afegir';
     }
     function tpAvisos(k) {
       const v = document.getElementById('teacher-view-agenda'); if (!v) return;
@@ -8131,7 +8109,7 @@ function migrarCens_(generarNoves) {
       if (b) b.textContent = String((teacherNoticeItems || []).length);
     }
     const _tpAgendaOrig = renderTeacherAgendaAdminList;
-    renderTeacherAgendaAdminList = function () { _tpAgendaOrig.apply(this, arguments); tpAvisosCounts(); };
+    renderTeacherAgendaAdminList = function () { _tpAgendaOrig.apply(this, arguments); renderTeacherNoticesAdminList(); tpAvisosCounts(); };
     // --- EIXOS DEL PRL ---
     const AX_DEF = [
       { id: 'veu', verb: 'Paraules i veu', theory: 'Predictors i llenguatge oral', col: '#B77DFF', ico: '<path d="M4 5h16v11H9l-5 4z"/>', acts: ['act_paraules_arrels', 'act_a_la_deriva', 'act_carnet_nom', 'act_camps_lexics', 'act_mural_lector'] },
@@ -12658,22 +12636,16 @@ function migrarCens_(generarNoves) {
     }
 
     function tpShowQr() { openMobileQrModal(); }
+    // Adreça de l'app per al QR. Si la pàgina oberta no és la publicada (una còpia de prova), porta igualment a la publicada
+    function qrPublicUrl() {
+      return /\.github\.io$/.test(window.location.hostname) ? window.location.href.split(/[?#]/)[0] : 'https://sunyer008-sudo.github.io/applicat/';
+    }
     function openMobileQrModal() {
       const modal = document.getElementById('mobile-qr-modal');
       if (!modal) return;
       modal.classList.remove('hidden');
 
-      const currentUrl = window.location.href.split('#')[0];
-      const isSandbox = currentUrl.includes('googleusercontent.com') || currentUrl.includes('scf.usercontent') || currentUrl.startsWith('blob:') || currentUrl.startsWith('about:');
-      const warnBox = document.getElementById('qr-sandbox-warning');
-      const customInp = document.getElementById('qr-custom-url-input');
-      const savedPublicUrl = localStorage.getItem('llenguacat_public_url') || '';
-
-      if (warnBox) warnBox.classList.toggle('hidden', !isSandbox);
-      if (customInp && !customInp.value && savedPublicUrl) {
-        customInp.value = savedPublicUrl;
-      }
-
+      document.getElementById('qr-sandbox-warning')?.classList.toggle('hidden', qrPublicUrl() === window.location.href.split(/[?#]/)[0]);
       regenerateMobileQrCode();
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
@@ -12683,15 +12655,7 @@ function migrarCens_(generarNoves) {
     }
 
     function regenerateMobileQrCode() {
-      const currentUrl = window.location.href.split('#')[0];
-      const isSandbox = currentUrl.includes('googleusercontent.com') || currentUrl.includes('scf.usercontent') || currentUrl.startsWith('blob:') || currentUrl.startsWith('about:');
-      const customVal = (document.getElementById('qr-custom-url-input')?.value || '').trim();
-
-      if (customVal) {
-        localStorage.setItem('llenguacat_public_url', customVal);
-      }
-
-      const targetUrl = customVal || (isSandbox ? 'https://applica-t-curs.github.io/' : currentUrl);
+      const targetUrl = qrPublicUrl();
       const urlOut = document.getElementById('mobile-qr-active-url');
       if (urlOut) urlOut.value = targetUrl;
 
@@ -12702,8 +12666,8 @@ function migrarCens_(generarNoves) {
       if (typeof QRCode !== 'undefined') {
         new QRCode(box, {
           text: targetUrl,
-          width: 196,
-          height: 196,
+          width: 264,
+          height: 264,
           colorDark: '#183A4A',
           colorLight: '#FFFFFF',
           correctLevel: QRCode.CorrectLevel.M
@@ -12727,11 +12691,17 @@ function migrarCens_(generarNoves) {
       const box = document.getElementById('mobile-qr-canvas-box');
       const canvas = box?.querySelector('canvas');
       const img = box?.querySelector('img');
-      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      let dataUrl = img ? img.src : '';
+      if (canvas) {
+        const c = document.createElement('canvas'), m = 40, x = c.getContext('2d');
+        c.width = canvas.width + m * 2; c.height = canvas.height + m * 2;
+        x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.drawImage(canvas, m, m);
+        dataUrl = c.toDataURL('image/png');
+      }
       if (!dataUrl) return;
       const a = document.createElement('a');
       a.href = dataUrl;
-      a.download = 'QR_LlenguaCat_Mobil.png';
+      a.download = 'QR_ApplicaT.png';
       a.click();
     }
 
@@ -12790,40 +12760,156 @@ function migrarCens_(generarNoves) {
     window.tpRosterMenuId = null;
     renderTeacherRosterTable();
   });
+  // El cens es mostra per grups: cada grup és una targeta i només es veuen els alumnes del grup obert, o els que coincidixen amb la cerca
+  let rosterGroup = null;
+  const GRP_COL = ['#B9A6FF|#7A5FE0', '#FFC233|#B8820F', '#7CF0BB|#2F9F70', '#FF9E85|#C0553F', '#8FD0FF|#3E83B8'];
+  window.tpRosterToggleGroup = function (g) {
+    window.tpRosterMenuId = null;
+    rosterGroup = rosterGroup === g ? null : g;
+    renderTeacherRosterTable();
+    [...document.querySelectorAll('#teacher-roster-tbody [data-rgrp]')].find(b => b.dataset.rgrp === g)?.focus({ preventScroll: true });
+    if (rosterGroup) document.querySelector('#teacher-roster-tbody .tp-grp-st')?.scrollIntoView({ block: 'nearest' });
+  };
+  // En afegir un alumne, queda obert el seu grup
+  const _addStudent = addStudentToRoster;
+  addStudentToRoster = async function () {
+    const g = (document.getElementById('roster-new-group')?.value || '').trim(), nm = (document.getElementById('roster-new-name')?.value || '').trim();
+    await _addStudent.apply(this, arguments);
+    if (nm && authorizedStudents.some(s => s.group === g && s.name === nm)) { rosterGroup = g; renderTeacherRosterTable(); }
+  };
   renderTeacherRosterTable = function () {
     rosterBanner();
-    const grp = document.getElementById('roster-filter-group-select')?.value || 'ALL';
     const q = (document.getElementById('roster-search-input')?.value || '').trim().toLowerCase();
-    const filtered = authorizedStudents.filter(s => {
-      if (grp !== 'ALL' && s.group !== grp) return false;
-      if (q && !(s.name || '').toLowerCase().includes(q) && !(s.username || '').toLowerCase().includes(q)) return false;
-      return true;
-    });
+    const filtered = authorizedStudents.filter(s => !q || (s.name || '').toLowerCase().includes(q) || (s.username || '').toLowerCase().includes(q));
     const lbl = document.getElementById('roster-total-label');
     if (lbl) lbl.textContent = String(filtered.length);
     const tbody = document.getElementById('teacher-roster-tbody');
     if (!tbody) return;
-    tbody.innerHTML = filtered.map(s => {
-      const id = escJs(s.id);
-      const open = window.tpRosterMenuId === s.id;
-      return `
-          <tr class="tp-roster-row">
-            <td class="py-2 px-4"><button type="button" onclick="openStudentFile('${id}')" class="font-bold text-slate-900 hover:underline text-left">${esc(s.name)}</button></td>
-            <td class="py-2 px-4 text-xs text-slate-600">${esc(s.group)}</td>
-            <td class="py-2 px-4 font-mono text-xs">${esc(s.username)}</td>
-            <td class="py-2 px-4 font-mono text-xs" aria-label="Contrasenya oculta">••••••••</td>
-            <td class="py-2 px-4 text-right"><span class="tp-dots-wrap">
-              <button type="button" class="tp-dots" aria-label="Més accions per a ${esc(s.name)}" aria-expanded="${open}" onclick="event.stopPropagation(); tpToggleRosterMenu('${id}')">⋯</button>
+    const all = [...new Set([...(classGroups || []), ...authorizedStudents.map(s => s.group || '')])];
+    const nAl = n => n === 1 ? '1 alumne' : n + ' alumnes';
+    const sum = document.getElementById('tpc-sum');
+    if (sum) sum.textContent = q ? (filtered.length === 1 ? '1 alumne trobat' : filtered.length + ' alumnes trobats') : nAl(authorizedStudents.length) + ' en ' + (all.length === 1 ? '1 grup' : all.length + ' grups');
+    const rowHtml = s => {
+      const id = escJs(s.id), open = window.tpRosterMenuId === s.id;
+      return `<div class="tp-roster-row"><div class="tpc-st"><button type="button" class="tpc-nm" onclick="openStudentFile('${id}')">${esc(s.name)}${(s.username || '') !== (s.name || '') ? `<small>${esc(s.username)}</small>` : ''}</button>
+              <button type="button" class="tp-dots" aria-label="Més accions per a ${esc(s.name)}" aria-expanded="${open}" onclick="event.stopPropagation(); tpToggleRosterMenu('${id}')">⋯</button></div>
               ${open ? `<span class="tp-pop" role="menu">
                 <button type="button" onclick="event.stopPropagation(); window.tpRosterMenuId = null; changeStudentPassword('${id}')">Canvia contrasenya</button>
                 <button type="button" class="danger" onclick="event.stopPropagation(); window.tpRosterMenuId = null; confirmRemoveStudent('${id}')">Elimina</button>
-              </span>` : ''}
-            </span></td>
-          </tr>`;
-    }).join('');
+              </span>` : ''}</div>`;
+    };
+    const groups = all.map((g, i) => ({ g: g, col: GRP_COL[i % GRP_COL.length].split('|'), st: filtered.filter(s => (s.group || '') === g).sort((x, y) => (x.name || '').localeCompare(y.name || '', 'ca', { numeric: true })) }))
+      .filter(x => x.st.length || (!q && x.g));
+    tbody.innerHTML = groups.map(x => {
+      const open = !!q || rosterGroup === x.g, nom = esc(x.g || 'Sense grup'), css = ` style="--g:${x.col[0]};--e:${x.col[1]}"`;
+      return (q ? '' : `
+          <tr class="tp-grp-row"${css}><td><button type="button" class="tpc-tile" data-rgrp="${esc(x.g)}" aria-expanded="${open}" onclick="tpRosterToggleGroup(this.dataset.rgrp)"><b>${nom}</b><span class="tp-grp-n">${nAl(x.st.length)}</span></button></td></tr>`) +
+        (open ? `<tr class="tp-grp-st"${css}><td><h4><span class="tpc-dot" aria-hidden="true"></span>${nom} · ${nAl(x.st.length)}</h4>${x.st.length ? '<div class="tpc-sts">' + x.st.map(rowHtml).join('') + '</div>' : '<p>Encara no hi ha alumnes en este grup.</p>'}</td></tr>` : '');
+    }).join('') || `<tr class="tp-grp-st"><td><p>${q ? 'No hi ha cap alumne que coincidisca amb la cerca.' : 'Encara no hi ha cap grup. Toca «Afegir» per a crear-ne un.'}</p></td></tr>`;
   };
 })();
 </script>
+<style id="tpc-css">
+  /* Panell docent a pantalla completa, amb targetes de colors */
+  #teacher-panel-modal:has(#teacher-panel-content:not(.hidden)) { padding:0 !important; align-items:stretch !important; background:var(--bg-canvas) !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  #teacher-panel-content { max-width:none !important; height:100% !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+  .tp-head { border:0 !important; }
+  .tp-head .tp-icon-btn { width:auto; min-height:44px; padding:0 14px; display:inline-flex; align-items:center; gap:8px; border-radius:999px; font-size:15px; font-weight:600; }
+  .tp-side .tp-group { display:none !important; }
+  #teacher-view-roster, #teacher-view-agenda, #teacher-view-sync { background:none !important; padding:28px 0 48px !important; }
+  #teacher-view-roster > *, #teacher-view-agenda > *, #teacher-view-sync > * { width:calc(100% - 64px); max-width:1080px; margin-left:auto !important; margin-right:auto !important; }
+  .tpc-top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .tpc-top h2 { font-size:32px; line-height:1.1; font-weight:700; margin:0; color:var(--tp-text); }
+  .tpc-top p { font-size:15px; margin:6px 0 0; color:var(--tp-muted); }
+  .tpc-acts { display:flex; gap:12px; flex-wrap:wrap; }
+  .tpc-acts .tp-add-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; min-height:48px; padding:0 20px; border-radius:999px; font-size:15px; font-weight:700; }
+  #tp-qr-btn { background:var(--tp-card); color:var(--tp-text); border:2px solid var(--border-soft); box-shadow:0 4px 0 var(--card-edge); }
+  #tp-add-toggle { background:#D8431F; color:#fff; box-shadow:0 4px 0 #8A2810; }
+  #tp-add-toggle svg { transition:transform .15s; } .tp-forms-open #tp-add-toggle svg { transform:rotate(45deg); }
+  #teacher-view-roster:not(.tp-forms-open) > .tpc-form { display:none; }
+  .tpc-form.bg-white, .tpc-form > .bg-white, .tpc-av > .bg-white { border-radius:24px !important; border:2px solid var(--border-soft) !important; box-shadow:0 5px 0 var(--card-edge) !important; }
+  .tpc-form h4 { font-size:17px !important; } .tpc-form p { font-size:14px !important; }
+  #teacher-panel-content :is(.tpc-form, .tpc-av) :is(input:not(.hidden), select, textarea, button) { font-size:15px !important; min-height:44px; }
+  .tpc-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+  #teacher-panel-content #roster-search-input { width:min(340px, 76vw); min-height:48px; padding:0 20px !important; font-size:16px !important; border-radius:999px !important; border:2px solid var(--border-soft) !important; }
+  .tpc-link { min-height:44px; padding:0 6px; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; color:var(--tp-muted); }
+  .tpc-link:hover { color:var(--tp-text); }
+  /* Targeta gran de color: grups i descàrregues */
+  .tpc-tile { display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:3px; width:100%; min-height:112px; padding:16px 18px; border-radius:24px; text-align:left; cursor:pointer; background:var(--g); color:#1A1030; box-shadow:0 6px 0 var(--e); transition:transform .1s, box-shadow .1s; }
+  .tpc-tile b { font-size:21px; line-height:1.15; font-weight:700; overflow-wrap:anywhere; }
+  .tpc-tile span { font-size:15px; font-weight:500; line-height:1.3; }
+  .tpc-tile:hover { filter:brightness(1.05); }
+  .tpc-tile:active { transform:translateY(4px); box-shadow:0 2px 0 var(--e); }
+  .tpc-tile[aria-expanded="true"] { transform:translateY(4px); box-shadow:0 2px 0 var(--e), 0 0 0 3px var(--bg-canvas), 0 0 0 6px var(--tp-text); }
+  #teacher-panel-content :is(.tpc-tile, .tpc-nm, .tpc-link, .tp-nav, .tp-add-btn, .tp-dots):focus-visible { outline:3px solid var(--tp-text); outline-offset:4px; }
+  .tpc-list .overflow-x-auto { overflow:visible; }
+  .tpc-list table, .tpc-list tr, .tpc-list td { display:block; border:0 !important; padding:0 !important; }
+  .tpc-list thead { display:none !important; }
+  #teacher-roster-tbody { display:grid !important; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); grid-auto-flow:dense; gap:20px 16px; }
+  .tp-grp-st { grid-column:1 / -1; }
+  .tpc-list .tp-grp-st > td { background:var(--tp-card); border-radius:24px; padding:18px 20px 20px !important; color:var(--tp-text); }
+  .tp-grp-st h4 { display:flex; align-items:center; gap:10px; margin:0 0 14px; font-size:18px; font-weight:700; }
+  .tp-grp-st p { margin:0; font-size:15px; }
+  .tpc-dot { width:14px; height:14px; border-radius:50%; background:var(--g); flex:none; }
+  .tpc-sts { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:10px; align-items:start; }
+  .tp-roster-row { background:var(--bg-canvas); border-radius:16px; padding:6px 6px 6px 14px; }
+  .tpc-st { display:flex; align-items:center; gap:8px; }
+  .tpc-nm { flex:1; min-width:0; min-height:44px; text-align:left; font-size:16px; font-weight:600; line-height:1.25; color:var(--tp-text); overflow-wrap:anywhere; }
+  .tpc-nm:hover { text-decoration:underline; }
+  .tpc-nm small { display:block; font-size:13px; font-weight:500; color:var(--tp-muted); }
+  .tpc-st .tp-dots { width:44px; height:44px; border:0; background:none; flex:none; }
+  .tpc-st .tp-dots:hover { background:var(--tp-hover); }
+  .tp-roster-row .tp-pop { margin:6px 8px 8px 0; }
+  /* Avisos */
+  .tpc-av { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:28px; align-items:start; }
+  .tpc-avl h4, .tpc-dl h4 { font-size:20px; font-weight:700; margin:0; color:var(--tp-text); }
+  #teacher-notices-total-label { font-size:14px !important; font-family:inherit; color:var(--tp-muted) !important; }
+  #teacher-notices-admin-list { display:flex; flex-direction:column; gap:14px; margin-top:14px; }
+  #teacher-notices-admin-list > div { border-radius:20px; border:2px solid var(--border-soft) !important; box-shadow:0 4px 0 var(--card-edge); padding:14px 16px !important; flex-direction:column; align-items:stretch; }
+  #teacher-notices-admin-list :is(p, span, button) { font-size:14px !important; } #teacher-notices-admin-list .font-bold.text-sm { font-size:16px !important; }
+  #teacher-notices-admin-list button { align-self:flex-start; min-height:40px; border-radius:999px; }
+  /* Dades */
+  .tpc-da { display:flex; flex-direction:column-reverse; gap:34px; }
+  .tpc-da .tp-card { border-radius:24px; border:2px solid var(--border-soft); box-shadow:0 5px 0 var(--card-edge); max-width:520px; }
+  .tpc-da .tp-card dl { font-size:15px; }
+  .tpc-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:20px 16px; margin-top:14px; }
+  @media (min-width: 640px) {
+    .tp-head { padding:16px 32px 6px !important; }
+    .tp-head > .min-w-0 { display:flex; align-items:center; gap:18px; }
+    #ts-panel { margin-top:0; }
+    .tp-body { flex-direction:column !important; }
+    .tp-side { width:100%; flex-direction:row; justify-content:center; gap:12px; padding:10px 32px 8px; background:none; border:0; overflow:visible; }
+    .tp-side .tp-nav { width:auto; min-height:46px; padding:0 22px; gap:8px; border-radius:999px; border:2px solid var(--border-soft); font-size:16px; color:var(--tp-text); }
+    .tp-side .tp-nav[aria-current="page"] { background:#6A47F0; border-color:#6A47F0; color:#fff; box-shadow:0 4px 0 #3A22B8; }
+    .tp-side .tp-nav-ic { display:none; }
+    .tp-nav .tp-count { margin-left:0; font-size:14px; font-weight:600; opacity:.85; }
+  }
+  @media (max-width: 899px) { .tpc-av { grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width: 639px) {
+    #teacher-view-roster, #teacher-view-agenda, #teacher-view-sync { padding:20px 0 32px !important; }
+    #teacher-view-roster > *, #teacher-view-agenda > *, #teacher-view-sync > * { width:calc(100% - 36px); }
+    .tpc-top h2 { font-size:28px; }
+    .tpc-acts { width:100%; } .tpc-acts .tp-add-btn { flex:1 1 auto; padding:0 14px; }
+    #teacher-roster-tbody { grid-template-columns:1fr 1fr; gap:16px 12px; }
+    #teacher-roster-tbody .tpc-tile { min-height:96px; padding:14px; border-radius:20px; } #teacher-roster-tbody .tpc-tile b { font-size:18px; }
+    #teacher-panel-content #roster-search-input { width:100%; } .tpc-bar > div:first-child { flex:1 1 100%; }
+    .tpc-sts { grid-template-columns:1fr; } .tpc-list .tp-grp-st > td { padding:16px 14px !important; }
+    .tpc-tiles { grid-template-columns:1fr; } .tpc-tiles .tpc-tile { min-height:88px; }
+  }
+  /* Codi QR */
+  #mobile-qr-modal { align-items:flex-start !important; }
+  #mobile-qr-modal > div { margin:auto; }
+  #mobile-qr-canvas-box { background:#FFFFFF !important; padding:22px; max-width:100%; }
+  #mobile-qr-canvas-box :is(img, canvas) { max-width:100%; height:auto; }
+  #mobile-qr-modal input { min-width:0; }
+  @media (min-width: 800px) {
+    #mobile-qr-modal > div { max-width:820px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:20px; }
+    #mobile-qr-modal > div > * { margin:0 !important; }
+    #mobile-qr-modal > div > :is(:first-child, #qr-sandbox-warning, :last-child) { grid-column:1 / -1; }
+    #mobile-qr-modal li { font-size:15px; line-height:1.5; } #mobile-qr-modal li + li { margin-top:12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tpc-tile { transition:none; } }
+</style>
 <script id="tp-docent-last-js">
 (function () {
   function placeDocentLast() {
@@ -12852,7 +12938,9 @@ function migrarCens_(generarNoves) {
     { ax: 'Comprendre', col: '#3DDC97', items: [['microtextos', 'Microtextos']] }
   ];
   function actFlags() { try { return JSON.parse(localStorage.getItem('applicat_activity_flags') || '{}'); } catch (e) { return {}; } }
-  window.actIsActive = function (id) { return actFlags()[id] !== false; };
+  // Els interruptors estan amagats: només es guardaven en este navegador i no arribaven ni a les notes ni a l'alumnat.
+  // Per a recuperar-los cal guardar-los al servidor, tornar a llegir actFlags() ací i tornar a pintar renderActFlags().
+  window.actIsActive = function () { return true; };
   window.actToggle = function (id) {
     const f = actFlags();
     f[id] = !(f[id] !== false);
@@ -12883,7 +12971,7 @@ function migrarCens_(generarNoves) {
         }).join('') + '</div>').join('');
   }
   const _tpSwAct = switchTeacherSubtab;
-  switchTeacherSubtab = function (tab) { _tpSwAct(tab); if (tab === 'activities') renderActFlags(); };
+  switchTeacherSubtab = function (tab) { _tpSwAct(tab); };
 })();
 </script>
 <script id="ma-prl-js">
@@ -13335,7 +13423,7 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
 </script>
 <script id="msg-js">
 (function () {
-  const seenKey = 'applicat_msgs_seen_docent';
+  const noCalKey = 'applicat_msgs_nocal';
   // Si el servidor encara no guarda el tema ni el fil, viatgen dins del text com a «[fil:id|tema]» i ací es tornen a separar.
   let srvFils = false;
   const MARCA = /^\[fil:([\w-]+)\|([^\]\n]*)\]\s*/;
@@ -13358,8 +13446,12 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     redraw(); return ok;
   }
   const msgs = () => (window.msgLog || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  const seenMap = () => { try { return JSON.parse(localStorage.getItem(seenKey) || '{}'); } catch (e) { return {}; } };
-  const unreadFor = (u) => msgs().filter(m => m.studentUsername === u && m.from === 'alumne' && m.ts > (seenMap()[u] || 0)).length;
+  // Un fil està «sense contestar» si l'últim missatge és de l'alumne. Es calcula amb els missatges del servidor,
+  // així que tots els dispositius compten igual. «No cal resposta» només es recorda en este dispositiu.
+  const noCal = () => { try { return JSON.parse(localStorage.getItem(noCalKey) || '{}'); } catch (e) { return {}; } };
+  const needsReply = (u, f) => f.last.from === 'alumne' && noCal()[u + '|' + f.key] !== (f.last.ts || 0);
+  const unreadFor = (u) => fmtThreads(convo(u)).filter(f => needsReply(u, f)).length;
+  window.msgToAnswer = () => studs().reduce((n, x) => n + unreadFor(x.username), 0);
   const bubble = (m, mine) => '<div style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:6px 0"><div style="max-width:82%;padding:10px 12px;border-radius:14px;' + (mine ? 'background:#2C6E7F;color:#fff' : 'background:#e2e8f0;color:#0f172a') + '"><div style="font-size:11px;opacity:.8;margin-bottom:2px">' + esc(m.fromName || '') + ' · ' + (m.pend ? 'Enviant…' : esc(m.dateFormatted || '')) + '</div><div style="font-size:14px;white-space:pre-wrap">' + esc(m.text) + '</div></div></div>';
 
   const studs = () => (authorizedStudents || []).slice().sort((x, y) => String(x.group || '').localeCompare(String(y.group || '')) || String(x.name || '').localeCompare(String(y.name || '')));
@@ -13431,7 +13523,7 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
   function renderTabs(o, P) {
     const box = o.querySelector('#tm-tabs'); if (!box) return;
     if (!window.grupTemes) { S.tab = 'al'; box.style.display = 'none'; return; }
-    const na = studs().reduce((n, x) => n + unreadFor(x.username), 0), ng = window.grupUnread();
+    const na = window.msgToAnswer(), ng = window.grupUnread();
     const b = (k, l, n) => '<button type="button" data-tab="' + k + '" aria-pressed="' + (S.tab === k) + '" style="background:' + (S.tab === k ? P.sel : 'transparent') + '">' + l + (n ? ' <span class="tm-n">' + n + '</span>' : '') + '</button>';
     box.innerHTML = b('al', 'Alumnes', na) + b('gr', 'Grups', ng);
     box.querySelectorAll('button').forEach(x => x.onclick = () => {
@@ -13492,7 +13584,7 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
   }
   function renderChips(o, P) {
     const box = o.querySelector('#tm-chips'); if (!box) return;
-    const defs = [['all', 'Tots', !S.grp && !S.unread], ['unread', 'No llegits', S.unread]].concat(groupsList().map(g => ['g:' + g, g, S.grp === g]));
+    const defs = [['all', 'Tots', !S.grp && !S.unread], ['unread', S.tab === 'gr' ? 'No llegits' : 'Sense contestar', S.unread]].concat(groupsList().map(g => ['g:' + g, g, S.grp === g]));
     const left = box.scrollLeft;
     box.innerHTML = defs.map(d => '<button type="button" class="tm-chip" data-f="' + esc(d[0]) + '" aria-pressed="' + d[2] + '" style="border-color:' + (d[2] ? P.btn : P.line) + ';background:' + (d[2] ? P.btn : 'transparent') + ';color:' + (d[2] ? '#fff' : P.txt) + '">' + esc(d[1]) + '</button>').join('');
     box.scrollLeft = left;
@@ -13517,14 +13609,14 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     list.innerHTML = rows.map(x => {
       const l = lastMsg(x.username), n = unreadFor(x.username), on = S.mode === 'inbox' && S.sel === x.username;
       const prev = l ? (l.from === 'docent' ? 'Tu: ' : '') + String(l.text).slice(0, 44) : 'Cap missatge';
+      const tag = n ? 'Sense contestar' + (n > 1 ? ' · ' + n : '') : '';
       return '<button type="button" data-u="' + esc(x.username) + '" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;margin-top:4px;border-radius:12px;border:0;background:' + (on ? P.sel : 'transparent') + ';color:inherit;cursor:pointer">' + avatar(x.name) + '<div style="flex:1;min-width:0">' +
-        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14px">' + esc(x.name) + '</b>' + (n ? '<span style="background:' + P.btn + ';color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">' + n + '</span>' : '') + '</div>' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:14px">' + esc(x.name) + '</b>' + (tag ? '<span class="tm-n">' + tag + '</span>' : '') + '</div>' +
         '<div style="font-size:12px;color:' + P.mut + '">' + esc(x.group || '') + '</div>' +
         '<div style="font-size:13px;color:' + P.mut + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(prev) + '</div></div></button>';
-    }).join('') || '<p style="font-size:13px;color:' + P.mut + ';padding:8px">' + (S.unread ? 'No hi ha missatges sense llegir.' : 'Cap alumne coincideix.') + '</p>';
+    }).join('') || '<p style="font-size:13px;color:' + P.mut + ';padding:8px">' + (S.unread ? 'Està tot contestat.' : 'Cap alumne coincideix.') + '</p>';
     list.querySelectorAll('button[data-u]').forEach(b => b.onclick = () => {
       S.mode = 'inbox'; S.sel = b.dataset.u; S.th = null;
-      const sm = seenMap(); sm[S.sel] = Date.now(); localStorage.setItem('applicat_msgs_seen_docent', JSON.stringify(sm));
       renderList(); renderRight();
     });
   }
@@ -13578,7 +13670,6 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
         const n = await busy(bt, 'Enviant…', () => sendTo(dest, t, topic, '', dest.length > 1 ? (i) => { bt.textContent = 'Enviant ' + i + ' de ' + dest.length + '…'; } : null));
         if (n) {
           S.mode = 'inbox'; S.sel = first; S.th = null; S.recips = [];
-          const sm = seenMap(); sm[first] = Date.now(); localStorage.setItem('applicat_msgs_seen_docent', JSON.stringify(sm));
           renderList(); renderRight();
           showToast('Missatge enviat a ' + n + (n === 1 ? ' alumne.' : ' alumnes.'));
         } else showToast("No s'ha pogut enviar el missatge.", true);
@@ -13593,12 +13684,17 @@ body.role-teacher #teacher-results-header-btn { margin-left: 0; }
     const fils = fmtThreads(convo(S.sel)).reverse();
     const cur = fils.find(f => f.key === S.th) || fils[fils.length - 1] || null;
     box.innerHTML = '<h4 class="tm-h4" style="margin:0 0 2px;font-size:17px">' + esc(x ? x.name : S.sel) + '</h4><div style="font-size:12px;color:' + P.mut + ';margin-bottom:8px">' + esc(x ? (x.group || '') : '') + '</div>' +
-      '<div id="tm-thread" style="flex:1;overflow:auto;min-height:0;padding-right:4px">' + (fils.map(f => '<div class="tm-fil" style="border-color:' + P.line + '"><b>' + esc(f.topic) + '</b>' + (f.last.from === 'alumne' ? '<span class="tm-n">Cal contestar</span>' : '') + '</div>' + f.msgs.map(m => bubbleP(m, m.from === 'docent', P)).join('')).join('') || '<p style="font-size:14px;color:' + P.mut + '">Cap missatge encara.</p>') + '</div>' +
+      '<div id="tm-thread" style="flex:1;overflow:auto;min-height:0;padding-right:4px">' + (fils.map(f => '<div class="tm-fil" style="border-color:' + P.line + '"><b>' + esc(f.topic) + '</b>' + (needsReply(S.sel, f) ? '<span class="tm-n">Sense contestar</span><button type="button" class="tm-mini" data-nocal="' + esc(f.key) + '" style="margin-left:auto;border-color:' + P.line + '">No cal resposta</button>' : '') + '</div>' + f.msgs.map(m => bubbleP(m, m.from === 'docent', P)).join('')).join('') || '<p style="font-size:14px;color:' + P.mut + '">Cap missatge encara.</p>') + '</div>' +
       (!fils.length ? '<input id="tm-rtopic" type="text" maxlength="80" placeholder="Tema del fil (obligatori)" aria-label="Tema del fil" style="' + fld(P) + ';margin-top:10px">'
         : fils.length > 1 ? '<label for="tm-fil" class="tm-lb" style="margin-top:10px">Respon al fil</label><select id="tm-fil" style="' + fld(P) + '">' + fils.slice().reverse().map(f => '<option value="' + esc(f.key) + '"' + (f === cur ? ' selected' : '') + '>' + esc(f.topic) + '</option>').join('') + '</select>' : '') +
       '<div id="tm-replybar"><textarea id="tm-reply" rows="2" placeholder="Escriu un missatge" aria-label="Escriu un missatge" style="' + fld(P) + ';resize:none"></textarea>' +
       '<button id="tm-reply-go" type="button" style="' + pillBtn(P) + '">Envia</button></div>';
     const th = box.querySelector('#tm-thread'); if (th) th.scrollTop = th.scrollHeight;
+    box.querySelectorAll('button[data-nocal]').forEach(b => b.onclick = () => {
+      const m = noCal(), f = fils.find(y => y.key === b.dataset.nocal); m[S.sel + '|' + f.key] = f.last.ts || 0;
+      try { localStorage.setItem(noCalKey, JSON.stringify(m)); } catch (e) {}
+      const v = box.querySelector('#tm-reply').value; renderList(); renderRight(); document.querySelector('#tm-reply').value = v;
+    });
     const fs = box.querySelector('#tm-fil'); if (fs) fs.onchange = () => { S.th = fs.value; };
     box.querySelector('#tm-reply-go').onclick = async () => {
       const t = String(box.querySelector('#tm-reply').value || '').trim();
@@ -13893,6 +13989,33 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 #thm-full .thm-stu2 { width: 100%; display: flex; justify-content: space-between; gap: 8px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.1); color: inherit; padding: 10px 6px; cursor: pointer; text-align: left; font-size: 13px; }
 #thm-full .thm-stu2:hover { background: rgba(255,255,255,.06); }
 @media (max-width: 900px) { #thm-mods .thm-top { grid-template-columns: 1fr; } #thm-full > div:nth-of-type(2) { grid-template-columns: 1fr !important; } #thm-mods .thm-grid { grid-template-columns: 1fr; } #thm-mods .thm-tr { grid-template-columns: 1fr 1fr; } #thm-mods .thm-th { display: none; } }
+/* Botons i camps de les finestres del docent */
+#thm-full .thm-small, #thm-class .thm-small, #thm-ov .thm-small, #thm-day-ov .thm-small, #thm-task-ov .thm-small { flex: none; min-height: 38px; padding: 7px 14px; border-radius: 999px; background: transparent; border: 1px solid rgba(255,255,255,.35); color: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+#thm-full .thm-small.thm-on, #thm-class .thm-small.thm-on, #thm-ov .thm-small.thm-on, #thm-day-ov .thm-small.thm-on, #thm-task-ov .thm-small.thm-on { background: #6A47F0; border-color: #6A47F0; color: #fff; }
+#thm-class th .thm-small { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+#thm-ov .thm-small:disabled { opacity: .6; cursor: wait; }
+#thm-full .thm-input, #thm-class .thm-input { padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: #2a2350; color: #fff; font-size: 14px; box-sizing: border-box; }
+.thm-class-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.thm-class-tools .thm-input { width: 220px; }
+.thm-class-help { margin: 8px 0 12px; font-size: 13px; } .thm-class-help summary { cursor: pointer; opacity: .85; }
+.thm-col-h { min-width: 110px; } .thm-nm { white-space: nowrap; }
+.thm-gl-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.thm-gl-row small { display: block; font-size: 12px; opacity: .65; }
+.thm-gl-row input { flex: none; width: 74px; min-height: 42px; border-radius: 10px; border: 1px solid rgba(255,255,255,.35); background: #2a2350; color: #fff; font-size: 17px; font-weight: 700; text-align: center; }
+.thm-gl-row input[aria-invalid="true"] { border: 2px solid #FB7185; }
+.thm-gl-foot { position: sticky; bottom: -20px; display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: 0 -20px -20px; padding: 12px 20px; background: #1E1838; border-top: 1px solid rgba(255,255,255,.15); }
+.thm-gl-foot p { flex: 1; margin: 0; font-size: 13px; color: #FCD34D; }
+@media (max-width: 640px) {
+  #thm-class { padding: 12px !important; } #thm-full { padding: 14px 12px !important; }
+  .thm-class-tools { width: 100%; gap: 8px; } .thm-class-tools .thm-input { order: 5; flex: 1 1 100%; width: 100%; }
+  #thm-class [data-thm-act="close"], #thm-full [data-thm-act="close"] { position: absolute; top: 12px; right: 12px; }
+  #thm-class h2, #thm-full h2 { padding-right: 90px; }
+  .thm-nm { white-space: normal; width: 104px; min-width: 104px; max-width: 104px; overflow-wrap: anywhere; } .thm-nm button { text-align: left; padding: 0; }
+  .thm-col-h { min-width: 84px; } .thm-col-h button { padding: 0; }
+  #thm-full .thm-fhead, #thm-full .thm-frow { grid-template-columns: 1.5fr 1.2fr .9fr .7fr .8fr; gap: 6px; padding: 10px 6px; }
+  #thm-full .thm-fhead > :nth-child(2), #thm-full .thm-fhead > :nth-child(3), #thm-full .thm-frow > :nth-child(2), #thm-full .thm-frow > :nth-child(3) { display: none; }
+  #thm-full aside { order: -1; } #thm-full-st-list { max-height: 45vh !important; } #thm-full-st-list:not(.thm-has-q) { display: none; }
+}
 #thm-mods .thm-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(44,110,127,.15); }
 #thm-mods details.thm-task { border-top: 1px solid rgba(127,127,127,.2); padding: 8px 0; }
 #thm-mods details.thm-task summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; font-size: 14px; list-style: none; }
@@ -13910,15 +14033,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 </style>
 <script id="thm-js">
 (function () {
-  const seen = () => { try { return JSON.parse(localStorage.getItem('applicat_msgs_seen_docent') || '{}'); } catch (e) { return {}; } };
   const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const res = () => studentResultsLog || [];
   const roster = () => authorizedStudents || [];
   const pct = (n) => Math.round(n) + '%';
   let picked = null;
-  function unreadTotal() {
-    const s = seen();
-    return (window.msgLog || []).filter(m => m.from === 'alumne' && m.ts > (s[m.studentUsername] || 0)).length + (window.grupUnread ? window.grupUnread() : 0);
+  function msgBadge() {
+    const n = window.msgToAnswer ? window.msgToAnswer() : 0, g = window.grupUnread ? window.grupUnread() : 0;
+    return [n ? n + ' sense contestar' : '', g ? g + (g === 1 ? ' nou al grup' : ' nous als grups') : ''].filter(Boolean).join(' · ');
   }
   // Assignació = activitat + grup. Una activitat assignada a diversos grups apareix una vegada amb tots els grups.
   const thmKey = x => String(x || '').replace(/^PRL · /, '').trim().toLowerCase();
@@ -14012,8 +14134,16 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       if (u) u.group += ', ' + i.group; else uniq.push(Object.assign({}, i));
     });
     const top = uniq.slice(0, 5);
-    const rows = top.map(i => '<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);margin-top:6px;font-size:13px"><b>' + esc(i.title) + '</b><div class="thm-mut" style="font-size:12px">' + esc(i.type) + ' · ' + esc(i.group === 'ALL' ? 'Tots els grups' : i.group) + ' · ' + esc(i.date) + (i.end && i.end !== i.date ? ' → ' + esc(i.end) : '') + '</div></div>').join('');
-    return '<section class="thm-big thm-next"><div class="thm-sec-h"><h3>Pròximes activitats i avisos</h3><span class="thm-mut">' + esc(gf === 'ALL' ? 'Tots els grups' : gf) + '</span></div>' + (rows || '<p class="thm-mut" style="margin:6px 0 0">Res pendent.</p>') + '</section>';
+    const rows = top.map(i => '<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);margin-top:6px;font-size:13px"><b>' + esc(i.title) + '</b><div class="thm-mut" style="font-size:12px">' + esc(i.type) + ' · ' + esc(i.group === 'ALL' ? 'Tots els grups' : i.group) + ' · ' + esc(formatAgendaDateCa(i.date)) + (i.end && i.end !== i.date ? ' → ' + esc(formatAgendaDateCa(i.end)) : '') + '</div></div>').join('');
+    return '<section class="thm-big thm-next"><div class="thm-sec-h"><h3>Pròximes activitats i avisos</h3><span class="thm-mut">' + esc(gf === 'ALL' ? 'Tots els grups' : gf) + '</span></div>' + (rows || '<p class="thm-mut" style="margin:6px 0 0">Res pendent.</p>') + thmNoticesHtml(gf) + '</section>';
+  }
+  // Avisos publicats al tauler de l'alumnat (els que es gestionen a Panell docent → Avisos)
+  function thmNoticesHtml(gf) {
+    const list = (teacherNoticeItems || []).filter(n => gf === 'ALL' || !n.group || n.group === 'ALL' || n.group === gf);
+    if (!list.length) return '';
+    return '<h4 style="margin:14px 0 0;font-size:14px;font-weight:700">Avisos publicats</h4>' + list.slice(0, 4).map(n =>
+      '<div style="padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);margin-top:6px;font-size:13px"><b>' + esc(n.title || String(n.body || '').slice(0, 60) || 'Imatge') + '</b><div class="thm-mut" style="font-size:12px">' + esc(!n.group || n.group === 'ALL' ? 'Tots els grups' : n.group) + (n.dateFormatted ? ' · publicat el ' + esc(n.dateFormatted) : '') + '</div></div>').join('') +
+      (list.length > 4 ? '<p class="thm-mut" style="margin:6px 0 0">I ' + (list.length - 4) + ' més a Panell docent → Avisos.</p>' : '');
   }
   function rangeDays(a, b) {
     const out = [];
@@ -14070,8 +14200,8 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     if (!teacher) { document.body.classList.remove('thm-ready'); placeAgenda(false); return; }
     const m = ensure(); if (!m) return;
     document.body.classList.add('thm-ready');
-    const tl = taskList(), gsum = groupSummary(taskList()), u = unreadTotal(), nAv = (teacherNoticeItems || []).length;
-    const s = [teacherSubject, u, tl.length, res().length, roster().length, nAv, picked || '', thmOpen.join(','), gsum.map(x => x.avg).join()].join('|');
+    const tl = taskList(), gsum = groupSummary(taskList()), u = msgBadge(), nAv = (teacherNoticeItems || []).map(n => n.id).join();
+    const s = [teacherSubject, u, tl.length, res().length, roster().length, nAv, JSON.stringify(thmTasksList()), picked || '', thmOpen.join(','), gsum.map(x => x.avg).join()].join('|');
     if (s === sig && m.childElementCount) { placeAgenda(true); return; }
     sig = s;
     const on = k => thmOpen.indexOf(k) >= 0;
@@ -14090,11 +14220,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         '<div class="thm-td thm-due">' + (t.gs.map(x => [x.g, thmDueTxt(t.name, x.g)]).filter(x => x[1]).map(x => esc(x[0] + ': ' + x[1])).join('<br>') || '—') + '</div>' +
         '<div class="thm-td"><div class="thm-prog"><i style="width:' + pr + '%;background:' + thmCol(lbl) + '"></i></div><span class="thm-mut">' + pr + ' %</span></div>' +
         '</div>';
-    }).join('') : '<p class="thm-mut">Encara no hi ha tasques amb resultats.</p>';
+    }).join('') : '<p class="thm-mut">Encara no hi ha tasques assignades ni resultats.</p>';
     const totalRoster = roster().length;
     const aulesHtml = gsum.length ? gsum.map(x => {
       return '<button type="button" class="thm-grp-row" data-nm="' + esc(x.g) + '" data-thm-act="class" data-grp="' + esc(x.g) + '">' +
-        '<span><b>' + esc(x.g) + '</b><span class="thm-mut" style="margin-left:8px">' + x.total + ' alumnes</span></span>' +
+        '<span><b>' + esc(x.g) + '</b><span class="thm-mut" style="margin-left:8px">' + x.total + (x.total === 1 ? ' alumne' : ' alumnes') + '</span></span>' +
         '<span class="thm-mut">' + x.withAny + '/' + x.total + ' han començat · mitjana ' + thmNota(x.avg) + '</span></button>';
     }).join('') : '<p class="thm-mut">Encara no hi ha cens de grups.</p>';
     const agKeep = document.getElementById('home-agenda-section');
@@ -14109,7 +14239,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
           thmMiniCal() + '<p class="thm-mut" style="margin:6px 0 0;font-size:12px;display:flex;flex-wrap:wrap;gap:8px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#B77DFF;margin-right:4px"></i>Tasca (color de l’eix)</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#5AA9FF;margin-right:4px"></i>Data límit</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FF6B6B;margin-right:4px"></i>Avís</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#9AA3B2;margin-right:4px"></i>Altres</span></p></div>' +
         '<button type="button" class="thm-msg-big" id="thm-msgs" aria-label="Obre la bústia de missatges">' +
           '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>' +
-          '<span>Missatges</span><span class="thm-badge big">' + u + ' pendents</span></button>' +
+          '<span>Missatges</span>' + (u ? '<span class="thm-badge big">' + u + '</span>' : '<span style="font-size:13px;font-weight:600;opacity:.9">Tot contestat</span>') + '</button>' +
       '</div>' +
       '<div class="thm-grid"><div class="thm-col">' +
         '<section class="thm-big thm-tasks"><div class="thm-sec-h"><h3>Seguiment de resultats per tasques</h3><button type="button" class="thm-small" data-thm-act="full">Pantalla completa</button></div>' +
@@ -14148,11 +14278,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const b = e.target.closest('[data-thm-act]'); if (!b) return;
       const a = b.dataset.thmAct;
       if (a === 'close') f.style.display = 'none';
-      else if (a === 'task') openTask(b.dataset.task);
-      else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
-      else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
-      else if (a === 'detail') openActDetail(b.dataset.st, b.dataset.task, b.dataset.grp);
-      else if (a === 'notes') openNotes(b.dataset.st, '', b.dataset.grp);
+      else thmAct(b);
     });
     document.body.appendChild(f);
     return f;
@@ -14169,8 +14295,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const groups = [...new Set(rows.map(r => r.g))];
     const trs = rows.length ? rows.map(r => '<button type="button" class="thm-frow" style="border-left:4px solid ' + thmCol(r.lbl) + '" data-thm-act="grp" data-task="' + esc(r.task) + '" data-grp="' + esc(r.g) + '" data-q="' + esc(norm(r.lbl + ' ' + r.g + ' ' + r.ax)) + '" data-cls="' + esc(r.g) + '">' +
       '<span><b>' + esc(r.lbl) + '</b></span><span style="color:' + thmCol(r.lbl) + ';font-weight:700">' + esc(r.ax) + '</span><span>' + SUBJECTS[teacherSubject] + '</span><span>' + esc(r.g) + '</span><span>' + (esc(thmDueTxt(r.task, r.g)) || '—') + '</span><span>' + r.done + '/' + r.total + '</span><span>' + thmNota(r.mean) + '</span></button>').join('') :
-      '<p style="opacity:.7">Encara no hi ha tasques amb resultats.</p>';
-    const stHits = roster().map(x => '<button type="button" class="thm-stu2" data-thm-act="notes" data-st="' + esc(x.name) + '" data-grp="' + esc(x.group || '') + '" data-q="' + esc(norm(x.name + ' ' + (x.group || ''))) + '"><span>' + esc(x.name) + '</span><span style="opacity:.7">' + esc(x.group || '') + ' · ' + new Set(res().filter(r => r.studentName === x.name).map(r => r.blockName)).size + '/' + taskList().length + ' tasques</span></button>').join('');
+      '<p style="opacity:.7">Encara no hi ha tasques assignades ni resultats.</p>';
+    const full = taskList(), ofGroup = g => full.filter(t => t.gs.some(y => y.g === g)).length;
+    const stHits = roster().map(x => '<button type="button" class="thm-stu2" data-thm-act="notes" data-st="' + esc(x.name) + '" data-grp="' + esc(x.group || '') + '" data-q="' + esc(norm(x.name + ' ' + (x.group || ''))) + '"><span>' + esc(x.name) + '</span><span style="opacity:.7">' + esc(x.group || '') + ' · ' + new Set(res().filter(r => r.studentName === x.name).map(r => r.blockName)).size + '/' + ofGroup(x.group) + ' tasques</span></button>').join('');
     f.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px">Seguiment de resultats per tasques · ' + SUBJECTS[teacherSubject] + '</h2><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
       '<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start">' +
@@ -14186,6 +14313,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     };
     const applyStudents = () => {
       const qq = norm(st.value);
+      f.querySelector('#thm-full-st-list').classList.toggle('thm-has-q', !!qq);
       f.querySelectorAll('#thm-full-st-list .thm-stu2').forEach(el => { el.style.display = (!qq || el.dataset.q.includes(qq)) ? '' : 'none'; });
     };
     q.oninput = applyRows; cls.onchange = applyRows; st.oninput = applyStudents;
@@ -14200,11 +14328,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       const b = e.target.closest('[data-thm-act]'); if (!b) return;
       const a = b.dataset.thmAct;
       if (a === 'close') f.style.display = 'none';
-      else if (a === 'task') openTask(b.dataset.task);
-      else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
-      else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
-      else if (a === 'detail') openActDetail(b.dataset.st, b.dataset.task, b.dataset.grp);
-      else if (a === 'notes') openNotes(b.dataset.st, '', b.dataset.grp);
+      else thmAct(b);
     });
     document.body.appendChild(f);
     return f;
@@ -14282,6 +14406,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const t = thmTasksList().filter(x => k(x.activitat) === k(taskName) && x.grup === grp).pop();
     return t && t.data_limit ? formatAgendaDateCa(t.data_limit) : '';
   }
+  // Què es diu d'un alumne sense nota perquè no ha començat: '' si l'activitat no està assignada al seu grup
+  function thmIdleTxt(taskName, grp) {
+    const t = thmTasksList().filter(x => thmKey(x.activitat) === thmKey(taskName) && x.grup === grp).pop();
+    if (!t) return '';
+    return t.data_assignada > getTodayIsoLocal() ? 'comença el ' + formatAgendaDateCa(t.data_assignada) : 'sense començar';
+  }
   // Què compta per a un grup en una activitat: les parts de les seues tasques ja començades (totes, si no en té cap).
   // keys: clau de part → true si la data límit de l'última tasca que la inclou ja ha passat. Buit si no es coneixen les parts.
   function thmScope(taskName, grp) {
@@ -14335,7 +14465,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     return (window.thmManualCache || []).find(m => m.alumne === nm && thmNorm(m.activitat) === thmNorm(taskName)) || null;
   }
   function thmLoadResp(cb) {
-    pushToGoogleAppsScript('sync').then(function (r) { window.thmSyncRaw = r || {}; window.thmSyncAt = Date.now(); window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
+    pushToGoogleAppsScript('sync').then(function (r) { if (!r || !r.ok) { cb(); return; } window.thmSyncRaw = r || {}; window.thmSyncAt = Date.now(); window.thmRespCache = (r && r.respostes) || []; window.thmManualCache = (r && r.notes_manuals) || []; cb(); })
       .catch(function () { cb(); });
   }
   // Nota d'un alumne en una activitat. hs: els seus registres d'eixa activitat (del més nou al més antic)
@@ -14367,13 +14497,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
   const thmNotaTxt = g => g.onlyOut ? 'encara res de la tasca' : g.pendent ? 'pendent d’audios' : 'nota ' + thmNota(g.nota);
   const thmPartsTxt = g => g.absent ? 'no començada' : g.total ? Math.round(g.compl * 100) + '% fet' : (g.manual ? Math.round(g.compl * 100) + '% fet' : g.done + (g.done === 1 ? ' apartat' : ' apartats'));
   const thmState = g => g.manual ? 'manual' : g.absent ? 'data límit passada' : (g.pendent ? 'pendent d’audios' : (g.passed ? 'definitiva' : 'provisional'));
-  function openClass(grp) {
-    // Les dades del servidor es reutilitzen 30 s: obrir un grup no ha d'esperar una sincronització completa cada vegada
-    if (!window.__thmRespFresh || Date.now() - (window.__thmRespAt || 0) > 30000) { thmLoadResp(function () { window.__thmRespFresh = true; window.__thmRespAt = Date.now(); openClass(grp); }); return; }
-    const f = classEl();
-    f.dataset.grp = grp;
-    const grpRes = res().filter(r => r.studentGroup === grp);
-    const DAY = 86400000, since = Date.now() - 60 * DAY;
+  // Columnes de la taula d'un grup: les activitats assignades o amb faena dels últims 60 dies, per ordre d'assignació
+  function thmClassTasks(grp) {
+    const grpRes = res().filter(r => r.studentGroup === grp), since = Date.now() - 60 * 86400000;
     const parseD = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
     const firstOf = t => {
       const ds = grpRes.filter(r => r.blockName === t.name).map(r => parseD(r.dateFormatted)).filter(Boolean);
@@ -14384,12 +14510,43 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const taskSince = t => thmTasksList().some(x => x.grup === grp && thmKey(x.activitat) === thmKey(t.name) && new Date((x.data_limit || x.data_assignada) + 'T12:00:00').getTime() >= since);
     const activeOf = t => grpRes.some(r => r.blockName === t.name && parseD(r.dateFormatted) >= since) || taskSince(t);
     // Activitats per ordre d'assignació; les inactives només si es demana
-    const tl = taskList().filter(t => window.thmShowInactive || activeOf(t)).sort((a, b) => firstOf(a) - firstOf(b));
-    const names = [...new Set(roster().filter(x => x.group === grp).map(x => x.name).concat(res().filter(r => r.studentGroup === grp).map(r => r.studentName)))];
-    names.sort((a, b) => a.localeCompare(b));
+    return taskList().filter(t => window.thmShowInactive || activeOf(t)).sort((a, b) => firstOf(a) - firstOf(b));
+  }
+  function thmClassNames(grp) {
+    return [...new Set(roster().filter(x => x.group === grp).map(x => x.name).concat(res().filter(r => r.studentGroup === grp).map(r => r.studentName)))].sort((a, b) => a.localeCompare(b));
+  }
+  // Notes finals (les mateixes de la taula) d'un grup, o de tots si no se n'indica cap
+  window.thmGradesCsv = async function (grp) {
+    showToast('Preparant les notes…');
+    if (!(await syncFromGoogleAppsScript(false))) { showToast('No s’han pogut carregar les notes del servidor. Torna-ho a provar.', true); return; }
+    const groups = grp ? [grp] : [...new Set(roster().map(x => x.group || '').filter(Boolean))].sort();
+    const data = groups.map(g => ({ g: g, tl: thmClassTasks(g).map(t => t.name) }));
+    const cols = [...new Set(data.reduce((a, d) => a.concat(d.tl), []))];
+    const rows = [['Alumne', 'Grup'].concat(cols.map(thmLabel), 'Mitjana')];
+    data.forEach(d => thmClassNames(d.g).forEach(nm => {
+      const rs = res().filter(r => r.studentName === nm), notes = [];
+      const cells = cols.map(c => {
+        const gr = d.tl.includes(c) ? thmGroupGrade(rs.filter(r => r.blockName === c), c, d.g, nm) : null;
+        if (!gr || gr.onlyOut) return '';
+        notes.push(gr.nota);
+        return gr.pendent ? 'pendent' : thmNota(gr.nota);
+      });
+      const mean = thmMean(notes);
+      rows.push([nm, d.g].concat(cells, mean === null ? '' : thmNota(mean)));
+    }));
+    downloadCSVFile('Notes_' + (teacherSubject === 'cas' ? 'Castellano' : 'Valencia') + (grp ? '_' + grp.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-') : '') + '_' + getTodayIsoLocal() + '.csv', rows);
+  };
+  function openClass(grp) {
+    // Les dades del servidor es reutilitzen 30 s: obrir un grup no ha d'esperar una sincronització completa cada vegada
+    if (!window.__thmRespFresh || Date.now() - (window.__thmRespAt || 0) > 30000) { thmLoadResp(function () { window.__thmRespFresh = true; window.__thmRespAt = Date.now(); openClass(grp); }); return; }
+    const f = classEl(), old = document.getElementById('thm-class-scroll');
+    const pos = old && f.style.display !== 'none' && f.dataset.grp === grp ? [old.scrollLeft, old.scrollTop] : null;
+    f.dataset.grp = grp;
+    const grpRes = res().filter(r => r.studentGroup === grp);
+    const tl = thmClassTasks(grp), names = thmClassNames(grp);
     const th = tl.map(t => {
       const lbl = thmLabel(t.name);
-      return '<th style="padding:8px 6px;min-width:110px;text-align:center;border-top:4px solid ' + thmCol(lbl) + '"><button type="button" data-thm-act="grp" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;cursor:pointer;font-weight:700;font-size:12px;text-align:center">' + esc(lbl) + '<div style="font-size:11px;color:' + thmCol(lbl) + ';font-weight:600">' + esc(THM_AX[lbl] || '') + '</div></button></th>';
+      return '<th class="thm-col-h" style="position:sticky;top:0;background:#17122b;z-index:1;padding:8px 6px;text-align:center;border-top:4px solid ' + thmCol(lbl) + '"><button type="button" data-thm-act="grp" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;cursor:pointer;font-weight:700;font-size:12px;text-align:center">' + esc(lbl) + '<div style="font-size:11px;color:' + thmCol(lbl) + ';font-weight:600">' + esc(THM_AX[lbl] || '') + '</div></button>' + (isUngraded({ blockName: t.name }) ? '<button type="button" class="thm-small thm-on" data-thm-act="posar" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="display:block;margin:6px auto 0">Posar notes</button>' : '') + '</th>';
     }).join('');
     const body = names.map(nm => {
       const rs = res().filter(r => r.studentName === nm);
@@ -14399,12 +14556,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         const lbl = thmLabel(t.name), hs = rs.filter(r => r.blockName === t.name);
         const g = thmGroupGrade(hs, t.name, grp, nm);
         if (hs.length) started++;
-        if (!g) return '<td style="padding:6px;text-align:center;opacity:.4">—</td>';
+        if (!g) { const idle = thmIdleTxt(t.name, grp); return '<td style="padding:6px;text-align:center;' + (idle ? 'font-size:11px;color:#FCD34D' : 'opacity:.4') + '">' + (idle || '—') + '</td>'; }
         notes.push(g.nota);
         return '<td style="padding:4px;text-align:center"><button type="button" data-thm-act="detail" data-st="' + esc(nm) + '" data-task="' + esc(t.name) + '" data-grp="' + esc(grp) + '" style="width:100%;border:0;border-radius:8px;padding:6px 4px;cursor:pointer;color:inherit;background:' + thmCol(lbl) + '33;font-weight:700">' + '<div style="font-size:18px;line-height:1.2">' + thmNota(g.nota) + '</div><div style="font-size:11px;opacity:.85;font-weight:500;margin-top:2px">' + (g.bonus >= 0.05 ? '1r intent ' + thmNota(g.first) + ' · millora +' + thmNota(g.bonus) + '<br>' : '') + thmPartsTxt(g) + ' · ' + thmState(g) + '</div></button></td>';
       }).join('');
       const mean = thmMean(notes);
-      return '<tr data-nm="' + esc(norm(nm)) + '" style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:8px 6px;position:sticky;left:0;background:#17122b;white-space:nowrap"><button type="button" data-thm-act="notes" data-st="' + esc(nm) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;font-weight:700;cursor:pointer">' + esc(nm) + '</button><div style="font-size:11px;opacity:.65">' + started + '/' + tl.length + ' tasques · mitjana ' + thmNota(mean) + '</div></td>' + cells + '</tr>';
+      return '<tr data-nm="' + esc(norm(nm)) + '" style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:8px 6px;position:sticky;left:0;background:#17122b" class="thm-nm"><button type="button" data-thm-act="notes" data-st="' + esc(nm) + '" data-grp="' + esc(grp) + '" style="background:none;border:0;color:inherit;font-weight:700;cursor:pointer">' + esc(nm) + '</button><div style="font-size:11px;opacity:.65">' + started + '/' + tl.length + ' tasques · mitjana ' + thmNota(mean) + '</div></td>' + cells + '</tr>';
     }).join('');
     const startedN = names.filter(nm => res().some(r => r.studentName === nm && r.studentGroup === grp)).length;
     const footCells = tl.map(t => {
@@ -14412,13 +14569,14 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         .map((hs, i) => thmNotaOf(thmGroupGrade(hs, t.name, grp, names[i]))));
       return '<td style="text-align:center;font-weight:800;padding:8px 6px;border-top:2px solid rgba(255,255,255,.2)">' + thmNota(mean) + '</td>';
     }).join('');
-    const foot = '<tfoot><tr><td style="position:sticky;left:0;background:#17122b;padding:8px 6px;font-weight:800;white-space:nowrap">Mitjana del grup (sobre 10)</td>' + footCells + '</tr></tfoot>';
+    const foot = '<tfoot><tr><td style="position:sticky;left:0;background:#17122b;padding:8px 6px;font-weight:800" class="thm-nm">Mitjana del grup (sobre 10)</td>' + footCells + '</tr></tfoot>';
     f.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:12px;opacity:.7">Classe · ' + SUBJECTS[teacherSubject] + '</div><h2 style="margin:0;font-size:24px">' + esc(grp) + '</h2></div>' +
-        '<div style="display:flex;gap:10px;align-items:center"><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input" style="width:220px"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
-      '<p style="opacity:.75;margin:8px 0 12px;font-size:13px">' + startedN + ' de ' + names.length + ' alumnes han començat · <b>Nota sobre 10</b>: encert de les parts fetes; compta el primer intent, i repetir pot sumar fins a 2 punts · <b>% fet</b>: quantes parts de la tasca (o de l’activitat, si no està assignada) ha completat; passada la data límit, les que falten compten com a 0 · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p>' +
-      '<div style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
+        '<div class="thm-class-tools"><button type="button" class="thm-small" data-thm-act="csv" data-grp="' + esc(grp) + '">Descarrega les notes</button><label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="thm-class-inact"' + (window.thmShowInactive ? ' checked' : '') + '>Mostra inactives</label><input id="thm-class-q" type="search" placeholder="Cerca un alumne" class="thm-input"><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div></div>' +
+      '<details class="thm-class-help"' + (window.matchMedia('(max-width: 640px)').matches ? '' : ' open') + '><summary>' + startedN + ' de ' + names.length + ' alumnes han començat · com es llig la taula</summary><p style="opacity:.75;margin:6px 0 0;font-size:13px"><b>Nota sobre 10</b>: encert de les parts fetes; compta el primer intent, i repetir pot sumar fins a 2 punts · <b>% fet</b>: quantes parts de la tasca (o de l’activitat, si no està assignada) ha completat; passada la data límit, les que falten compten com a 0 · toca la <b>nota</b> per veure el detall paraula a paraula · toca un <b>nom</b> per veure totes les seues notes · toca una <b>activitat</b> per veure el grup en eixa activitat.</p></details>' +
+      '<div id="thm-class-scroll" style="flex:1;overflow:auto;border-radius:14px;background:rgba(255,255,255,.03)"><table style="border-collapse:separate;border-spacing:0;font-size:13px"><thead><tr><th style="position:sticky;top:0;left:0;background:#17122b;padding:8px 6px;text-align:left;z-index:2">Alumne</th>' + th + '</tr></thead><tbody id="thm-class-body">' + (body || '<tr><td style="padding:12px">Sense alumnes en aquest grup.</td></tr>') + '</tbody>' + foot + '</table></div>';
     f.style.display = 'flex';
+    if (pos) { const sc = document.getElementById('thm-class-scroll'); sc.scrollLeft = pos[0]; sc.scrollTop = pos[1]; }
     f.querySelector('#thm-class-inact').onchange = e => { window.thmShowInactive = e.target.checked; openClass(f.dataset.grp); };
     const q = f.querySelector('#thm-class-q');
     q.oninput = () => { const qq = norm(q.value); f.querySelectorAll('#thm-class-body tr[data-nm]').forEach(el => { el.style.display = (!qq || el.dataset.nm.includes(qq)) ? '' : 'none'; }); };
@@ -14430,18 +14588,18 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     thmDetailSt = { nm: nm, task: task, grp: grp, part: null, keys: [], res: null };
     // Si les dades són recents (30 s), no cal tornar a sincronitzar amb el servidor
     if (window.thmSyncRaw && Date.now() - (window.thmSyncAt || 0) <= 30000) { thmDetailSt.res = window.thmSyncRaw; thmDetailRender(); return; }
-    thmShow('<div style="padding:24px;opacity:.8">Carregant les respostes…</div>', function () { openClass(grp); });
+    thmShow('<div style="padding:24px;opacity:.8">Carregant les respostes…</div>');
     pushToGoogleAppsScript('sync').then(function (res) {
       thmDetailSt.res = res || {};
       thmDetailRender();
     }).catch(function () {
-      thmShow('<div style="padding:16px">No s’han pogut carregar les respostes. Torna-ho a provar.</div>', function () { openClass(grp); });
+      thmShow('<div style="padding:16px">No s’han pogut carregar les respostes. Torna-ho a provar.</div>');
     });
   }
   window.thmDetailRender = thmDetailRender; // el botó «Cancel·la» de la nota manual la crida
   function thmDetailRender() {
     const st = thmDetailSt; if (!st || !st.res) return;
-    thmShow(thmDetailHtml(st), function () { openClass(st.grp); });
+    thmShow(thmDetailHtml(st));
   }
   // Obri una part (índex) o torna a la llista de parts (null)
   window.thmPartOpen = function (i) {
@@ -14490,8 +14648,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       '<label style="display:block;margin-bottom:10px;font-size:13px">Percentatge completat<input id="thm-man-pct" type="number" min="0" max="100" step="1" value="' + (man.completat != null ? man.completat : 100) + '" style="' + inp + '"></label>' +
       '<label style="display:block;margin-bottom:12px;font-size:13px">Comentari<textarea id="thm-man-com" rows="3" style="' + inp + '">' + esc(man.comentari || '') + '</textarea></label>' +
       '<p id="thm-man-msg" style="margin:0 0 10px;color:#FCA5A5;font-size:13px;min-height:16px"></p>' +
-      '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" onclick="thmDetailRender()" style="padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;cursor:pointer">Cancel·la</button><button type="button" onclick="thmManualSave()" style="padding:10px 16px;border-radius:12px;border:0;background:#6A47F0;color:#fff;font-weight:700;cursor:pointer">Desa la nota manual</button></div></div>',
-      function () { thmDetailRender(); });
+      '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" onclick="thmDetailRender()" style="padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;cursor:pointer">Cancel·la</button><button type="button" onclick="thmManualSave()" style="padding:10px 16px;border-radius:12px;border:0;background:#6A47F0;color:#fff;font-weight:700;cursor:pointer">Desa la nota manual</button></div></div>');
   };
   window.thmManualSave = function () {
     const st = thmDetailSt; if (!st) return;
@@ -14502,10 +14659,69 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     msg.textContent = 'Desant…';
     pushToGoogleAppsScript('nota_manual_save', { alumne: st.nm, grup: st.grp, activitat: thmNorm(st.task), nota: nota, completat: pct, comentari: document.getElementById('thm-man-com').value }).then(function (r) {
       if (!r || !r.ok) { msg.textContent = 'No s’ha pogut desar.'; return; }
-      window.__thmRespFresh = false;
+      window.__thmRespFresh = false; thmClassDirty = true;
       thmLoadResp(function () { thmDetailRender(); });
     }).catch(function () { msg.textContent = 'No s’ha pogut desar.'; });
   };
+  // Llista per a posar d'una vegada les notes de tot el grup en una activitat que puntua el docent (Fluïdesa).
+  // Cada nota es guarda igual que una nota manual; el comentari i el percentatge que hi haguera es conserven.
+  function openGradeList(task, grp) {
+    const t = taskList().find(x => x.name === task), g = t && t.gs.find(x => x.g === grp);
+    if (!g) return;
+    const names = [...new Set(g.members.concat(Object.keys(g.per)))].sort((a, b) => a.localeCompare(b));
+    const val = nm => { const m = thmManualOf(nm, task); return m ? String(m.nota).replace('.', ',') : ''; };
+    const rows = names.map(nm => {
+      const o = g.per[nm], gr = thmGroupGrade(res().filter(r => r.studentName === nm && r.blockName === task), task, grp, nm) || {}, falta = (gr.todo || []).length;
+      const fet = gr.absent ? 'no ha llegit res i ha passat la data límit: té un 0' : gr.onlyOut ? 'encara res de la tasca' : !o ? 'encara no ha llegit' : o.n + (o.n === 1 ? ' lectura feta' : ' lectures fetes') + (falta ? ' · de la tasca li ' + (falta === 1 ? 'falta 1 llista' : 'falten ' + falta + ' llistes') : '');
+      return '<label class="thm-gl-row"><span><b>' + esc(nm) + '</b><small>' + fet + '</small></span>' +
+        '<input type="text" inputmode="decimal" autocomplete="off" maxlength="4" data-gl="' + esc(nm) + '" data-old="' + esc(val(nm)) + '" value="' + esc(val(nm)) + '" placeholder="—" aria-label="Nota de ' + esc(nm) + ' sobre 10"></label>';
+    }).join('');
+    thmShow(thmHead(true) + '<div style="margin-top:12px;font-size:12px;opacity:.7">' + esc(grp) + '</div><h3 style="margin:2px 0 4px;font-size:20px">Notes de ' + esc(thmLabel(task)) + '</h3>' +
+      '<p style="opacity:.75;margin:0 0 8px;font-size:13px">Escriu la nota de 0 a 10. Les que deixes en blanc queden pendents.</p>' + rows +
+      '<div class="thm-gl-foot"><p id="thm-gl-msg" role="status"></p><button type="button" id="thm-gl-save" class="thm-small thm-on">Guarda les notes</button></div>');
+    const box = document.getElementById('thm-ov-box'), msg = box.querySelector('#thm-gl-msg'), save = box.querySelector('#thm-gl-save');
+    const inputs = [...box.querySelectorAll('input[data-gl]')];
+    const changed = () => inputs.filter(i => i.value.trim() !== i.dataset.old);
+    let warned = false, saving = false;
+    thmGuard = () => {
+      if (saving) return false;
+      if (warned || !changed().length) return true;
+      warned = true; msg.textContent = 'Tens notes sense guardar. Torna a tocar per a eixir sense guardar-les.';
+      return false;
+    };
+    inputs.forEach((i, k) => {
+      i.oninput = () => { warned = false; i.removeAttribute('aria-invalid'); msg.textContent = ''; };
+      i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); (inputs[k + 1] || save).focus(); } };
+    });
+    save.onclick = async () => {
+      if (saving) return;
+      const todo = changed();
+      if (!todo.length) { msg.textContent = 'No hi ha cap nota nova.'; return; }
+      const num = i => /^\d{1,2}([.,]\d{1,2})?$/.test(i.value.trim()) ? Number(i.value.trim().replace(',', '.')) : NaN;
+      const bad = todo.filter(i => !(num(i) >= 0 && num(i) <= 10));
+      if (bad.length) {
+        bad.forEach(i => i.setAttribute('aria-invalid', 'true')); bad[0].focus();
+        msg.textContent = bad.some(i => !i.value.trim()) ? 'Una nota ja posada no es pot deixar en blanc: canvia-la per una altra.' : 'Revisa les notes marcades: han d’anar de 0 a 10.';
+        return;
+      }
+      saving = true; save.disabled = true; inputs.forEach(i => { i.disabled = true; });
+      let done = 0; const failed = [];
+      for (const i of todo) {
+        msg.textContent = 'Guardant ' + (done + failed.length + 1) + ' de ' + todo.length + '…';
+        const m = thmManualOf(i.dataset.gl, task) || {};
+        let r = null;
+        try { r = await pushToGoogleAppsScript('nota_manual_save', { alumne: i.dataset.gl, grup: grp, activitat: thmNorm(task), nota: num(i), completat: m.completat != null ? m.completat : 100, comentari: m.comentari || '' }); } catch (e) {}
+        if (r && r.ok) { done++; i.dataset.old = i.value.trim(); } else failed.push(i.dataset.gl);
+      }
+      if (done) {
+        thmClassDirty = true; window.__thmRespFresh = false;
+        await new Promise(ok => thmLoadResp(ok));
+        sig = ''; render();
+      }
+      saving = false; save.disabled = false; inputs.forEach(i => { i.disabled = false; });
+      msg.textContent = (done ? (done === 1 ? '1 nota guardada.' : done + ' notes guardades.') : '') + (failed.length ? ' No s’han guardat: ' + failed.join(', ') + '. Torna-ho a provar.' : '');
+    };
+  }
   // Finestra de grup (fins a 25 alumnes) i fitxa d'alumne amb els nivells de cada tasca (demo, només lectura)
   function thmOverlay() {
     let o = document.getElementById('thm-ov');
@@ -14514,15 +14730,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     o.style.cssText = 'position:fixed;inset:0;z-index:9600;background:rgba(10,6,20,.72);display:none;align-items:center;justify-content:center;padding:16px';
     o.innerHTML = '<div id="thm-ov-box" style="background:#1E1838;color:#f5f3ff;border-radius:20px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)"></div>';
     o.addEventListener('click', e => {
-      if (e.target === o) { o.style.display = 'none'; return; }
+      if (e.target === o) { thmLeave(null, thmCloseOv); return; }
       const b = e.target.closest('[data-thm-act]'); if (!b) return;
       const a = b.dataset.thmAct;
-      if (a === 'close') o.style.display = 'none';
-      else if (a === 'back') { if (thmBackFn) thmBackFn(); }
-      else if (a === 'task') openTask(b.dataset.task);
-      else if (a === 'grp') openGroup(b.dataset.task, b.dataset.grp);
-      else if (a === 'st') openStudent(b.dataset.st, b.dataset.task, b.dataset.grp);
-      else if (a === 'notes') openNotes(b.dataset.st, b.dataset.task, b.dataset.grp);
+      if (a === 'close') thmLeave(b, thmCloseOv);
+      else if (a === 'back') thmLeave(b, thmBack);
+      else thmLeave(b, () => thmAct(b));
     });
     document.body.appendChild(o);
     return o;
@@ -14534,11 +14747,44 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     if (!b) return;
     const a = b.dataset.thmAct;
     if (a === 'class') { e.preventDefault(); e.stopPropagation(); openClass(b.dataset.grp); return; }
-    if (a === 'grp') { e.preventDefault(); e.stopPropagation(); openGroup(b.dataset.task, b.dataset.grp); }
+    if (a === 'grp' || a === 'task') { e.preventDefault(); e.stopPropagation(); thmAct(b); }
     else if (a === 'full') { e.preventDefault(); e.stopPropagation(); openFull(); }
-    else if (a === 'task') { e.preventDefault(); e.stopPropagation(); openTask(b.dataset.task); }
   }, true);
-  let thmBackFn = null;
+  // Navegació de la finestra: cada pantalla oberta es recorda i «← Tornar» obri l'anterior;
+  // si no n'hi ha cap, la finestra es tanca i queda a la vista el que hi havia davall.
+  let thmStack = [], thmCur = null, thmGuard = null, thmClassDirty = false;
+  function thmGo(fn) {
+    if (thmOverlay().style.display === 'none') { thmStack = []; thmCur = null; }
+    if (thmCur) thmStack.push(thmCur);
+    thmCur = fn; fn();
+  }
+  function thmBack() {
+    const prev = thmStack.pop();
+    if (!prev) { thmCloseOv(); return; }
+    thmCur = prev; prev();
+  }
+  function thmCloseOv() {
+    thmOverlay().style.display = 'none';
+    thmStack = []; thmCur = null; thmGuard = null;
+    const c = document.getElementById('thm-class');
+    if (thmClassDirty && c && c.style.display !== 'none') openClass(c.dataset.grp);
+    thmClassDirty = false;
+  }
+  // Si hi ha notes escrites sense guardar, el primer toc avisa i el segon ix
+  function thmLeave(b, fn) {
+    if (thmGuard && !thmGuard(b)) return;
+    fn();
+  }
+  function thmAct(b) {
+    const d = b.dataset, a = d.thmAct;
+    if (a === 'task') thmGo(() => openTask(d.task));
+    else if (a === 'grp') thmGo(() => openGroup(d.task, d.grp));
+    else if (a === 'st') thmGo(() => openStudent(d.st, d.task, d.grp));
+    else if (a === 'detail') thmGo(() => openActDetail(d.st, d.task, d.grp));
+    else if (a === 'notes') thmGo(() => openNotes(d.st, d.grp));
+    else if (a === 'posar') thmGo(() => openGradeList(d.task, d.grp));
+    else if (a === 'csv') window.thmGradesCsv(d.grp);
+  }
   const THM_AX = { 'El colp de martell': 'Llegir', 'Paraules amb arrels': 'Paraules i veu', 'A la deriva': 'Paraules i veu', 'El carnet del nom': 'Paraules i veu', 'Camps lèxics': 'Paraules i veu', 'Mural lector': 'Paraules i veu', 'Entre lletres': 'Llegir', 'Fluïdesa': 'Llegir', 'Síl·laba tònica': 'Llegir', 'Microtextos': 'Comprendre', 'Entre letras': 'Llegir', 'Fluidez': 'Llegir' };
   function thmLabel(task) { return shortActivity(task); }
   const THM_COL = { 'Paraules i veu': '#B77DFF', 'Llegir': '#FFC233', 'Comprendre': '#3DDC97', 'Gaudir': '#FF8A6B' };
@@ -14585,7 +14831,7 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
       document.body.appendChild(ov);
     }
     const box = ov.firstElementChild;
-    const items = (courseAgendaItems || []).filter(x => x && (x.tasca ? (x.date === date || x.dateEnd === date) && subjectOf(x.tasca.activitat) === teacherSubject : x.date === date));
+    const items = (courseAgendaItems || []).filter(x => x && (x.tasca ? (x.date === date || x.dateEnd === date) && subjectOf(x.tasca.activitat) === teacherSubject : x.date <= date && date <= (x.dateEnd || x.date)));
     const pretty = new Date(date + 'T12:00:00').toLocaleDateString('ca', { weekday: 'long', day: 'numeric', month: 'long' });
     const list = items.length
       ? items.map(x => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);margin-top:6px;font-size:13px"><div><b>' + esc(x.title) + '</b><span style="opacity:.7"> · ' + esc(x.type || '') + ' · ' + esc(x.group === 'ALL' ? 'Tots' : x.group) + (x.tasca && x.desc ? ' · ' + esc(x.desc) : '') + '</span></div>' + (x.id ? '<button type="button" class="thm-small" data-thm-dact="deltask" data-thm-id="' + esc(x.id) + '" data-thm-date="' + date + '" style="flex:none">Elimina</button>' : '') + '</div>').join('')
@@ -14769,9 +15015,9 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     };
     ov.style.display = 'flex';
   }
-  function thmShow(html, back) {
+  function thmShow(html) {
     const o = thmOverlay();
-    thmBackFn = back || null;
+    thmGuard = null;
     document.getElementById('thm-ov-box').innerHTML = html;
     o.style.display = 'flex';
   }
@@ -14803,19 +15049,21 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
     const t = taskList().find(x => x.name === task);
     const g = t && t.gs.find(x => x.g === grp);
     if (!g) return;
-    const rows = g.members.length ? g.members.map(nm => {
+    // Primer, qui encara no ha començat
+    const rows = g.members.length ? g.members.slice().sort((x, y) => (g.per[x] ? 1 : 0) - (g.per[y] ? 1 : 0)).map(nm => {
       const st = thmTryTxt(thmRecs(g, nm), task, grp, nm);
       return '<button type="button" class="thm-row" data-thm-act="st" data-st="' + esc(nm) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span>' + esc(nm) + '</span><span style="opacity:.75">' + st + '</span></button>';
     }).join('') : '<p style="opacity:.7">Sense alumnes al cens d’aquest grup.</p>';
-    thmShow('<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12px;opacity:.7">Tasca · grup</div><h3 style="margin:2px 0 0;font-size:20px">' + esc(thmLabel(task)) + ' · ' + esc(grp) + '</h3></div><button type="button" class="thm-small" data-thm-act="close">Tanca</button></div>' +
-      '<p style="opacity:.7;margin:10px 0 4px">' + g.done + ' de ' + g.total + ' alumnes han començat</p>' + rows, () => openTask(task));
+    const posar = isUngraded({ blockName: task }) ? '<button type="button" class="thm-small thm-on" data-thm-act="posar" data-task="' + esc(task) + '" data-grp="' + esc(grp) + '">Posar notes</button>' : '';
+    thmShow(thmHead(true, posar) + '<div style="margin-top:12px"><div style="font-size:12px;opacity:.7">Tasca · grup</div><h3 style="margin:2px 0 0;font-size:20px">' + esc(thmLabel(task)) + ' · ' + esc(grp) + '</h3></div>' +
+      '<p style="opacity:.7;margin:10px 0 4px">' + g.done + ' de ' + g.total + ' alumnes han començat</p>' + rows);
   }
   function openStudent(name, task, grp) {
     const rs = res().filter(r => r.studentName === name && r.blockName === task);
     const head = thmHead(true, '<button type="button" class="thm-small" data-thm-act="notes" data-st="' + esc(name) + '" data-task="' + esc(task) + '" data-grp="' + esc(grp || '') + '">Notes de l’alumne</button>') +
       '<h3 style="margin:12px 0 2px;font-size:20px">' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + esc(thmLabel(task)) + ' · ' + esc(grp || (rs[0] && rs[0].studentGroup) || '') + '</div>';
     const g0 = rs.length ? null : thmGroupGrade([], task, grp, name);
-    if (!rs.length) { thmShow(head + '<p style="opacity:.7">' + (g0 && g0.absent ? 'No ha començat aquesta tasca i la data límit ja ha passat: nota 0.' : 'Encara no ha començat aquesta tasca.' + (g0 ? ' Nota manual: ' + thmNota(g0.nota) + '.' : '')) + '</p>', () => openTask(task)); return; }
+    if (!rs.length) { thmShow(head + '<p style="opacity:.7">' + (g0 && g0.absent ? 'No ha començat aquesta tasca i la data límit ja ha passat: nota 0.' : 'Encara no ha començat aquesta tasca.' + (g0 ? ' Nota manual: ' + thmNota(g0.nota) + '.' : '')) + '</p>'); return; }
     const gr = thmGroupGrade(rs, task, grp || rs[0].studentGroup);
     const list = rs.slice().sort((a, b) => String(a.dateFormatted).localeCompare(String(b.dateFormatted))).map(r =>
       '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.08)"><span>' + esc(r.detail) + '</span><span style="white-space:nowrap;opacity:.85">' + (isUngraded(r) ? 'Feta · ' : esc(r.score) + '/' + esc(r.total) + ' · ' + pct(Number(r.percentage) || 0) + ' · ') + esc(r.dateFormatted || '') + '</span></div>').join('');
@@ -14837,12 +15085,12 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         '</tbody></table></div>' +
         '<details style="margin-top:12px"><summary style="cursor:pointer;opacity:.8">Tots els registres</summary>' + list + '</details>';
     } else { grid = list; }
-    thmShow(head + '<p style="opacity:.7;margin:0 0 6px">' + rs.length + (rs.length === 1 ? ' registre' : ' registres') + ' · ' + thmNotaTxt(gr) + (gr.bonus >= 0.05 ? ' (primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + ')' : '') + '</p>' + grid, () => openTask(task));
+    thmShow(head + '<p style="opacity:.7;margin:0 0 6px">' + rs.length + (rs.length === 1 ? ' registre' : ' registres') + ' · ' + thmNotaTxt(gr) + (gr.bonus >= 0.05 ? ' (primer intent ' + thmNota(gr.first) + ' · millora +' + thmNota(gr.bonus) + ')' : '') + '</p>' + grid);
   }
-  function openNotes(name, task, grp) {
+  function openNotes(name, grp) {
     const rs = res().filter(r => r.studentName === name);
     const g = grp || ((roster().find(x => x.name === name) || {}).group) || ((rs[0] && rs[0].studentGroup) || '');
-    const all = taskList().map(t => t.name);
+    const all = taskList().filter(t => t.gs.some(x => x.g === g) || rs.some(r => r.blockName === t.name)).map(t => t.name);
     const started = all.filter(tn => rs.some(r => r.blockName === tn)).length;
     const notes = [];
     const per = all.map(tn => {
@@ -14853,12 +15101,11 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         '<div style="display:flex;justify-content:space-between;gap:10px"><span>' + esc(thmLabel(tn)) + '</span><span style="opacity:.8">' + thmTryTxt(hs, tn, g, name) + '</span></div>' +
         '<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden"><div style="width:' + Math.round((gr && gr.nota || 0) * 10) + '%;height:6px;background:#8B5CF6"></div></div></button>';
     }).join('');
-    thmShow(thmHead(!!task, '') +
+    thmShow(thmHead(true, '') +
       '<h3 style="margin:12px 0 2px;font-size:20px">Notes de ' + esc(name) + '</h3><div style="opacity:.7;margin-bottom:10px">' + SUBJECTS[teacherSubject] + ' · ' + esc(g) + '</div>' +
-      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + thmNota(thmMean(notes)) + '</div><div style="opacity:.7;font-size:12px">mitjana de totes les tasques</div></div></div>' + per,
-      task ? () => openStudent(name, task, g) : null);
+      '<div style="display:flex;gap:22px;margin:8px 0 14px"><div><div style="font-size:30px;font-weight:600">' + started + ' de ' + all.length + '</div><div style="opacity:.7;font-size:12px">tasques començades</div></div><div><div style="font-size:30px;font-weight:600">' + thmNota(thmMean(notes)) + '</div><div style="opacity:.7;font-size:12px">mitjana de totes les tasques</div></div></div>' + per);
   }
-  // Panell docent: només gestió tècnica (cens, activitats, bot, dades i còpies, configuració). La resta ja és a la pàgina d'inici.
+  // Panell docent: només gestió tècnica (cens, avisos i dades). La resta ja és a la pàgina d'inici.
   (function () {
     const HIDE = /^(Resum|Notes|Resultats|Avaluació|Comentaris)/;
     const tidy = () => {

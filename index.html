@@ -8024,21 +8024,14 @@ function migrarCens_(generarNoves) {
 
 
     // --- ASSIGNATURA: pantalla inicial, selector i ajuda del docent ---
-    let tsGuideOpen = false;
     function tsSwitchHtml() {
       return '<div class="ts-seg" role="group" aria-label="Assignatura">' + Object.keys(SUBJECTS).map(k =>
         '<button type="button" class="ts-b ts-' + k + '" aria-pressed="' + (k === teacherSubject) + '" onclick="setTeacherSubject(\'' + k + '\')">' + SUBJECTS[k] + '</button>').join('') + '</div>';
     }
     function tsBarHtml() {
       return '<div class="ts-bar"><div class="ts-l"><span class="ts-t">Assignatura</span>' + tsSwitchHtml() + '</div>' +
-        '<button type="button" class="ts-help" aria-expanded="' + tsGuideOpen + '" onclick="tsToggleGuide()">? Com mire els resultats</button></div>' +
-        (tsGuideOpen ? '<ol class="ts-guide">' +
-          '<li><b>Tria l’assignatura.</b> Les tasques, les mitjanes i les notes són només d’eixa assignatura.</li>' +
-          '<li><b>Tria el grup.</b> A «Resultats per grup» veus tota la classe, amb una columna per activitat.</li>' +
-          '<li><b>Obri l’alumne o l’activitat.</b> Toca un nom per a veure les seues notes, o una activitat per a veure com la porta el grup.</li>' +
-          '</ol>' : '');
+        '<button type="button" class="tut-open-btn" onclick="openTutorial()">Com es fa…?</button></div>';
     }
-    function tsToggleGuide() { tsGuideOpen = !tsGuideOpen; window.thmRefresh(); }
     function tsRenderPanel() {
       const head = document.querySelector('#teacher-panel-content .tp-head > div');
       if (!head) return;
@@ -14031,6 +14024,66 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
 #thm-day-ov .thm-small.thm-on:disabled, #thm-task-ov .thm-small.thm-on:disabled { opacity: .55; cursor: default; }
 #thm-mods .thm-small { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: transparent; border: 1px solid rgba(127,127,127,.4); color: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 </style>
+<style id="tut-css">
+.tut-open-btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; border:0; background:#FFC233; color:#1A1030; font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+.tut-open-btn:focus-visible, #tut-s button:focus-visible, #tut-c button:focus-visible { outline:3px solid #C9B3FF; outline-offset:2px; }
+#tut-s { position:fixed; inset:0; z-index:2147482000; display:flex; justify-content:center; align-items:flex-start; padding:16px; background:rgba(10,6,20,.78); color:#F5F3FF; font-family:inherit; box-sizing:border-box; }
+#tut-s * , #tut-c * { box-sizing:border-box; }
+.tut-box { width:100%; max-width:640px; max-height:calc(100dvh - 32px); display:flex; flex-direction:column; background:#1E1838; border:1px solid #4B3F7A; border-radius:20px; overflow:hidden; }
+.tut-top { padding:16px 16px 12px; border-bottom:1px solid #3A3160; }
+.tut-tt { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.tut-tt h2 { margin:0; font-size:20px; font-weight:800; line-height:1.2; color:#F5F3FF; }
+.tut-x { flex:none; min-width:44px; min-height:44px; border-radius:999px; border:1px solid #5A4D8C; background:transparent; color:#F5F3FF; font:inherit; font-size:14px; font-weight:700; cursor:pointer; padding:0 14px; }
+#tut-q { width:100%; min-height:48px; padding:10px 14px; border-radius:14px; border:2px solid #6A5BA8; background:#120E24; color:#F5F3FF; font:inherit; font-size:16px; }
+#tut-q::placeholder { color:#A79FCB; }
+#tut-q:focus { outline:none; border-color:#FFC233; }
+.tut-tops { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.tut-tops button { min-height:40px; padding:0 13px; border-radius:999px; border:1px solid #5A4D8C; background:transparent; color:#F5F3FF; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+.tut-tops button[aria-pressed="true"] { background:#FFC233; border-color:#FFC233; color:#1A1030; }
+.tut-list { overflow:auto; padding:6px 12px 14px; overscroll-behavior:contain; }
+.tut-list h3 { margin:14px 4px 4px; font-size:13px; font-weight:700; color:#B9B0DB; }
+.tut-list p { margin:14px 4px 4px; font-size:15px; line-height:1.5; color:#D9D3F2; }
+.tut-row { display:flex; width:100%; justify-content:space-between; align-items:center; gap:12px; min-height:48px; padding:9px 12px; margin-top:4px; border:0; border-radius:12px; background:#2A2350; color:#F5F3FF; font:inherit; font-size:15px; font-weight:600; text-align:left; cursor:pointer; }
+.tut-row:hover { background:#372E66; }
+#tut-r { position:fixed; z-index:2147481000; pointer-events:none; border:3px solid #FFC233; border-radius:14px; box-shadow:0 0 0 9999px rgba(8,5,18,.6); }
+#tut-r.none { border-color:transparent; }
+#tut-c { position:fixed; z-index:2147481001; left:50%; transform:translateX(-50%); width:min(460px, calc(100vw - 20px)); padding:12px 14px 14px; border-radius:18px; background:#FFF8E6; color:#1A1030; border:2px solid #FFC233; box-shadow:0 14px 40px rgba(0,0,0,.5); font-family:inherit; }
+.tut-ch { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.tut-ch span { font-size:13px; font-weight:700; color:#5B4A1E; }
+.tut-ch button { min-height:44px; min-width:44px; margin:-6px -8px -4px 0; border:0; background:transparent; color:#5B4A1E; font:inherit; font-size:14px; font-weight:700; text-decoration:underline; cursor:pointer; }
+.tut-pr { height:4px; border-radius:9px; background:#EADDB6; overflow:hidden; margin:2px 0 10px; }
+.tut-pr i { display:block; height:100%; background:#6A47F0; }
+#tut-c p { margin:0; font-size:16px; line-height:1.45; color:#1A1030; }
+#tut-c p.tut-n { margin-top:6px; font-size:14px; color:#5B4A1E; }
+.tut-bs { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:12px; }
+.tut-bs:empty { display:none; }
+.tut-bs button { min-height:44px; padding:0 16px; border-radius:12px; border:2px solid #6A47F0; background:transparent; color:#4527B8; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.tut-bs button.main { background:#6A47F0; color:#fff; }
+/* Alumnat: dibuixos grans, lletra gran i poques paraules */
+.tut-al-btn { gap:7px; font-size:15px; } .tut-al-btn b { font-size:18px; font-weight:900; }
+#student-login-modal .tut-al-btn { width:100%; justify-content:center; margin-top:10px; }
+#tut-al-grp { min-height:40px; margin-right:8px; flex:none; }
+#tut-al-hdr { display:none; min-height:40px; margin-left:8px; flex:none; }
+body.role-student:not(.thm-preview) #tut-al-hdr { display:inline-flex; }
+.tut-al .tut-tt h2 { font-size:24px; }
+.tut-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; padding:8px 2px; }
+.tut-cell { position:relative; display:flex; }
+.tut-al .tut-row { flex-direction:column; justify-content:center; gap:6px; margin:0; min-height:124px; padding:14px 10px; border-radius:18px; font-size:17px; font-weight:700; line-height:1.25; text-align:center; }
+.tut-al .tut-i { font-size:38px; line-height:1.1; }
+.tut-say { flex:none; width:44px; height:44px; padding:0; border-radius:999px; border:2px solid #6A47F0; background:#fff; font-size:20px; line-height:1; cursor:pointer; }
+.tut-say.on { background:#FFC233; }
+.tut-cell .tut-say { position:absolute; top:4px; right:4px; border:0; background:rgba(255,255,255,.14); } .tut-cell .tut-say.on { background:#FFC233; }
+#tut-c.tut-al .tut-ch > span { display:flex; align-items:center; gap:8px; font-size:15px; } #tut-c.tut-al .tut-ch .tut-i { font-size:26px; }
+#tut-c.tut-al .tut-m { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#tut-c.tut-al .tut-m p { font-size:21px; line-height:1.35; }
+#tut-c.tut-al .tut-n { font-size:16px; }
+#tut-c.tut-al .tut-bs button { min-height:48px; font-size:17px; padding:0 20px; }
+@media (min-width:640px) { .tut-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+/* El menú de la rodeta del grup s'eixia per la dreta al mòbil: no es podia tocar ni l'ull ni el botó d'eixir */
+@media (max-width:640px) { #grp-menu { left:auto !important; right:10px; } }
+/* A l'ordinador, el grup es quedava sense rodeta (era dins d'un requadre només per al mòbil) i no podia eixir */
+@media (min-width:768px) { body.grp-on #header-home-controls div:has(> #grp-gear) { display:flex !important; } }
+</style>
 <script id="thm-js">
 (function () {
   const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -16476,6 +16529,591 @@ body.role-teacher #thm-cal-ov button[data-thm-tog="cal"] { background: #EFE8FF !
         } catch (e) { console.warn('eq', e); }
       }, 400);
     })();
+</script>
+<script id="tut-js">
+(function () {
+  // ===== TUTORIAL AMB CERCADOR (docent i alumnat) =====
+  // Tot passa dins de la pàgina: el que s'escriu al cercador no s'envia ni es guarda enlloc.
+  // El tutorial assenyala els botons de veritat, però mai no toca un botó que guarda, envia o elimina: això ho fa sempre el docent.
+  // Afegir una guia: una entrada més a GUIDES. Si canvia l'id d'un botó del panell, cal canviar-lo també ací.
+  const TOPICS = [['tasques', 'Tasques i calendari'], ['notes', 'Resultats i notes'], ['alumnat', 'Alumnat i grups'], ['missatges', 'Missatges i avisos'], ['app', 'Aspecte i sessió']];
+
+  const vis = el => { if (!el || !el.checkVisibility()) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const find = t => { try { return (typeof t === 'function' ? [t()] : [...document.querySelectorAll(t)]).find(vis) || null; } catch (e) { return null; } };
+  const val = id => (document.getElementById(id) || {}).value || '';
+  const PSEUDO = () => !!document.getElementById('pseudo-gen-word'); // el formulari d'alumnat va amb pseudònims
+  const gone = sel => () => !find(sel);
+
+  // Els textos agafen el nom del botó que hi ha en pantalla: {Desa} es canvia pel text real del botó (o «Desa» si no en té).
+  // Un pas «opt» només ix si fa falta: per a obrir una pantalla que està tancada o, amb «first», si eixe camp existix en esta versió.
+  // «mob» és només per al mòbil i «if» diu si el pas toca en esta versió del panell.
+  // Tipus de pas: tap (tocar), pick (triar dins d'una zona), field (omplir o triar un camp), info (mirar), save (guarda, envia o elimina)
+  const tap = (t, m, o) => Object.assign({ k: 'tap', t: t, m: m }, o);
+  const pick = (t, hit, m, o) => Object.assign({ k: 'pick', t: t, hit: hit, m: m }, o);
+  const field = (t, m, o) => Object.assign({ k: 'field', t: t, m: m }, o);
+  const info = (t, m, o) => Object.assign({ k: 'info', t: t, m: m }, o);
+  const save = (t, m, until, o) => Object.assign({ k: 'save', t: t, m: m, until: until }, o);
+
+  // Passos que es repetixen
+  const PANEL = tap('div[onclick="openTeacherPanel()"]', 'Obri el <b>Panell docent</b>: és el botó de la ploma, dalt de tot.');
+  const TAB_AL = tap('#teacher-subtab-roster', 'Toca <b>{Alumnat}</b>.');
+  const FORMS = tap('#tp-add-toggle', 'Toca <b>{Afegir alumnat o grup}</b> per a obrir els formularis.', { opt: true });
+  const TAB_AV = tap('#teacher-subtab-agenda', 'Toca <b>{Avisos}</b>.');
+  const GRUP = pick('#thm-aules', '[data-thm-act="class"]', 'Toca el <b>grup</b> que vols mirar. Si en tens molts, escriu el nom a «Cerca un grup».');
+  const DIA = m => pick('.thm-mini', '[data-thm-day]', m);
+  const DOTS = pick('#teacher-view-roster .tp-roster-row', '.tp-dots', 'Toca els <b>tres punts</b> de l’alumne.', { none: 'No ix cap alumne amb eixe nom. Esborra el que has escrit a la cerca i torna-ho a provar.' });
+  const CERCA = field('#roster-search-input', () => 'Escriu el ' + (PSEUDO() ? 'pseudònim' : 'nom') + ' de l’alumne per a trobar-lo.', { need: 'Abans de seguir, escriu qui és o obri el seu grup en la llista.' });
+  const GEAR = tap('#th-gear', 'Toca la <b>rodeta</b>, dalt a la dreta.');
+
+  const GUIDES = [
+    { id: 'assignar', c: 'tasques', q: 'Assignar una tasca a un grup', w: 'posar encarregar manar deures activitat exercici faena treball data limit termini assignacio tarea',
+      s: [DIA('Toca el <b>dia</b> en què comença la tasca. Per a canviar de mes, usa les fletxes.'),
+        tap('#thm-day-ov [data-thm-dact="task"]', 'Toca <b>{Assignar tasca a un grup}</b>.'),
+        field('#thm-task-group, #thm-task-ov .thm-gp', 'Tria a quin <b>grup</b> l’assignes.'),
+        field('#thm-task-act', 'Tria l’<b>activitat</b>. Només ixen les de l’assignatura que tens triada.'),
+        field('#thm-task-parts [role="group"], #thm-task-bloc:not(:disabled)', 'Tria <b>què compta</b>: totes les parts de l’activitat o només les que vols.', { opt: true, first: true }),
+        field('#thm-task-date', 'Comprova la <b>data assignada</b>. És el dia que has tocat, però ací la pots canviar.'),
+        field('#thm-task-limit', 'Posa la <b>data límit</b> si en vols. Quan passe, el que no estiga fet comptarà com un 0.'),
+        save('#thm-task-save', 'Si està tot bé, toca <b>{Desa la tasca}</b>. L’alumnat del grup la veurà.', gone('#thm-task-save'))],
+      end: 'La tasca ja està assignada i ix al calendari. L’alumnat la veu al botó de tasques de la seua pantalla.' },
+    { id: 'esborrar-tasca', c: 'tasques', q: 'Eliminar una tasca o un avís del calendari', w: 'esborrar llevar traure cancel·lar anul·lar borrar quitar eliminar deures agenda entrada prova examen entrega altres tarea',
+      s: [DIA('Toca el <b>dia</b> que té el que vols eliminar. Per a canviar de mes, usa les fletxes.'),
+        pick(() => document.querySelector('#thm-day-ov [data-thm-dact="deltask"]').parentElement.parentElement, '[data-thm-dact="deltask"]', 'Busca-ho en la llista i toca <b>Elimina</b>. Encara et demanarà confirmació.', { none: 'Este dia no té res per a eliminar. Toca <b>Tanca</b> i tria’n un altre.' }),
+        save('#app-dialog div button:last-child', 'Confirma amb <b>{Elimina}</b>. L’alumnat deixarà de veure-ho, però els resultats no s’esborren.', gone('#app-dialog'))],
+      end: 'Mira que ja no isca en la llista del dia. Els resultats de l’alumnat es conserven.' },
+    { id: 'prova', c: 'tasques', q: 'Posar un avís o un examen al calendari', w: 'prova control data agenda apuntar afegir esdeveniment programar entrega recordatori altres eixida fecha calendario',
+      s: [DIA('Toca el <b>dia</b>. Per a canviar de mes, usa les fletxes.'),
+        pick(() => document.querySelector('#thm-day-ov [data-thm-dact="new"]').parentElement, '[data-thm-dact="new"]', 'Tria <b>Avís</b> per a un recordatori, o <b>Altres</b> per a un examen, una entrega o qualsevol cosa de fora de l’app.'),
+        field('#thm-day-title', 'Escriu un <b>títol</b> breu. Per exemple: «Examen de prefixos».'),
+        field('#thm-day-group, #thm-day-ov .thm-gp', 'Tria el <b>grup</b>, o «Tots els grups».'),
+        save('#thm-day-ov [data-thm-dact="save"]', 'Toca <b>{Desa}</b>. L’alumnat ho veurà al calendari.', gone('#thm-day-ov'))],
+      end: 'El dia queda marcat amb el color que li toca, segons la llegenda de davall del calendari.' },
+    { id: 'filtre-cal', c: 'tasques', q: 'Veure el calendari d’un sol grup', w: 'filtrar classe agenda proximes activitats calendario',
+      s: [field('#thm-group-sel', 'Tria el <b>grup</b> en este desplegable.'),
+        info('.thm-next', 'Ací ixen les <b>pròximes activitats i avisos</b> d’eixe grup.')],
+      end: 'Per a tornar a veure-ho tot, tria «Tots els grups».' },
+
+    { id: 'resultats-grup', c: 'notes', q: 'Mirar els resultats d’un grup', w: 'veure notes classe taula mitjana qualificacions com van resultados clase',
+      s: [field('.ts-seg', 'Tria l’<b>assignatura</b>. Les notes de valencià i de castellà van separades.'), GRUP,
+        info('#thm-class-scroll', 'Cada fila és un <b>alumne</b> i cada columna, una <b>activitat</b>. La nota és sobre 10 i davall diu quant n’ha fet.')],
+      end: 'Toca una nota per a veure’n el detall, o un nom per a veure totes les notes de l’alumne.' },
+    { id: 'detall', c: 'notes', q: 'Saber per què un alumne té una nota', w: 'com es calcula calcul nota detall respostes errades encerts intents primer intent millora zero falla explicacio',
+      s: [GRUP, pick('#thm-class-scroll', '[data-thm-act="detail"]', 'Toca la <b>nota</b> que vols entendre.', { none: 'Este grup encara no té cap nota.' }),
+        info('#thm-ov-box', 'Compta el <b>primer intent</b>. Repetir pot sumar fins a 2 punts. Passada la data límit, el que no ha fet compta com un 0.'),
+        info('#thm-ov-box table', 'Cada fila és un apartat. Toca’n un per a veure què ha contestat en cada paraula.', { opt: true })],
+      end: 'Si la nota no és justa, la pots canviar: busca «nota a mà».' },
+    { id: 'nota-manual', c: 'notes', q: 'Posar o canviar una nota a mà', w: 'nota manual una alumne corregir modificar justificar falta qualificar avaluar cambiar',
+      s: [GRUP, pick('#thm-class-scroll', '[data-thm-act="detail"]', 'Toca la casella de l’<b>alumne</b> en l’<b>activitat</b> que vols canviar.', { none: 'Este grup encara no té cap activitat amb notes.' }),
+        tap('#thm-ov button[onclick="thmManualOpen()"]', 'Toca <b>{Nota manual}</b>.'),
+        field('#thm-man-nota', 'Escriu la <b>nota</b>, de 0 a 10.'),
+        field('#thm-man-pct', 'Indica quina part ha <b>completat</b>. Si ho ha fet tot, deixa 100.'),
+        field('#thm-man-com', 'Si vols, escriu-te un <b>comentari</b>. Per exemple: «Falta justificada».'),
+        save('#thm-ov button[onclick="thmManualSave()"]', 'Toca <b>{Desa la nota manual}</b>. Esta nota passa per davant de la que calcula l’app.', gone('#thm-man-nota'))],
+      end: 'La nota nova ja ix al detall i a la taula del grup.' },
+    { id: 'fluidesa', c: 'notes', q: 'Posar les notes de Fluïdesa', w: 'lectura veu alta audio oral llegir puntuar qualificar fluidez posar notes',
+      s: [pick(() => [...document.querySelectorAll('.thm-tasks [data-thm-act="task"]')].find(x => /Flu(ï|i)de/.test(x.dataset.task)), '[data-thm-act="grp"]', 'En la fila de Fluïdesa, toca el <b>grup</b>.', { none: 'En esta assignatura encara no hi ha cap lectura ni cap tasca de Fluïdesa. Quan n’hi haja, eixirà una fila en el seguiment de tasques.' }),
+        tap('#thm-ov [data-thm-act="posar"]', 'Toca <b>{Posar notes}</b>.'),
+        field('#thm-ov .thm-gl-row', 'Escriu la <b>nota</b> de cada alumne, de 0 a 10. Les que deixes en blanc queden pendents.'),
+        save('#thm-gl-save', 'Quan acabes, toca <b>{Guarda les notes}</b>.', null)],
+      end: 'Mira el missatge de davall de la llista: diu si s’han guardat totes les notes.' },
+    { id: 'activitat', c: 'notes', q: 'Veure com porta un grup una activitat', w: 'seguiment tasca progres qui ha fet qui falta començat acabat entregat pendent',
+      s: [pick('.thm-tasks', '[data-thm-act="grp"]', 'Busca l’activitat i toca el <b>grup</b>. El número diu quants alumnes l’han començada.', { none: 'Encara no hi ha cap tasca ni cap resultat.' }),
+        info('#thm-ov-box', 'Ací tens tots els alumnes: qui ha començat, quants intents ha fet i quina nota té.')],
+      end: 'Toca un alumne per a veure’n el detall.' },
+    { id: 'buscar-alumne', c: 'notes', q: 'Buscar les notes d’un alumne', w: 'trobar cercar nom fitxa informe resultats estudiant buscar notas',
+      s: [tap('.thm-tasks [data-thm-act="full"]', 'Toca <b>{Pantalla completa}</b>.'),
+        field('#thm-full-st', () => 'Escriu el <b>' + (PSEUDO() ? 'pseudònim' : 'nom') + '</b> de l’alumne.'),
+        pick('#thm-full-st-list', '[data-thm-act="notes"]', 'Toca’l en la llista.', { none: 'No ix cap alumne amb eixe nom. Revisa com l’has escrit.' }),
+        info('#thm-ov-box', 'Estes són totes les seues <b>notes</b> en l’assignatura triada.')],
+      end: 'Toca una activitat per a veure’n els intents.' },
+    { id: 'csv', c: 'notes', q: 'Descarregar les notes', w: 'exportar excel full calcul csv baixar imprimir acta avaluacio trimestre guardar descargar notas',
+      s: [GRUP, tap('#thm-class [data-thm-act="csv"]', 'Toca <b>{Descarrega les notes}</b>. Es baixa un fitxer que s’obri amb Excel.', { noauto: true })],
+      end: 'El fitxer és a la carpeta de baixades. Si vols les de tots els grups juntes, busca «notes de tots els grups».' },
+    { id: 'csv-tots', c: 'notes', q: 'Descarregar les notes de tots els grups', w: 'exportar excel full calcul csv baixar totes juntes copia seguretat guardar dades backup descargar notas',
+      s: [PANEL, tap('#teacher-subtab-sync', 'Toca <b>{Dades}</b>.'), tap('#teacher-view-sync button[onclick="thmGradesCsv()"]', 'Toca <b>{Descarrega les notes finals}</b>. Es baixa un fitxer que s’obri amb Excel.', { noauto: true })],
+      end: 'El fitxer és a la carpeta de baixades. Guarda’l en un lloc privat, perquè porta les notes de tot l’alumnat.' },
+    { id: 'assignatura', c: 'notes', q: 'Canviar entre valencià i castellà', w: 'assignatura materia llengua castellano idioma separar',
+      s: [field('.ts-seg', 'Toca <b>Valencià</b> o <b>Castellano</b>. Canvien les tasques, les notes i les mitjanes.')],
+      end: 'L’alumnat i els grups són els mateixos en les dos assignatures.' },
+
+    { id: 'alumne', c: 'alumnat', q: 'Afegir un alumne', w: 'nou alta pseudonim crear usuari compte donar estudiant matricula añadir alumno',
+      s: [PANEL, TAB_AL, FORMS,
+        field('#roster-new-name', () => PSEUDO() ? 'Escriu el <b>pseudònim</b>, mai el nom real. Serà també l’usuari amb què entrarà.' : 'Escriu el <b>nom</b>. No pot ser igual que el d’un altre alumne.'),
+        field('#roster-new-group', 'Tria el <b>grup</b>. Si encara no existix, primer busca la guia «Crear un grup».'),
+        field('#roster-new-username', 'Escriu l’<b>usuari</b> amb què entrarà. En minúscules i sense espais.', { if: () => !PSEUDO() }),
+        field('#roster-new-password', 'Escriu una <b>contrasenya</b> d’almenys 6 caràcters. Apunta-la: després no es pot tornar a veure.'),
+        save('button[onclick="addStudentToRoster()"]', 'Toca <b>{Afig al cens i desa}</b>.', () => !val('roster-new-name'))],
+      end: 'L’alumne ja és a la llista i pot entrar amb el seu usuari i la contrasenya.' },
+    { id: 'llista', c: 'alumnat', q: 'Afegir una classe sencera de colp', w: 'importar pseudonims generar onedrive llista massiva excel csv molts alumnes copiar enganxar alta grup importar lista',
+      s: [PANEL, TAB_AL, FORMS,
+        field('#pseudo-gen-word', 'Escriu un <b>nom genèric</b> per al grup. Amb «roure», l’app farà roure1, roure2, roure3…', { if: PSEUDO }),
+        field('#pseudo-gen-group', 'Tria el <b>grup</b>.', { if: PSEUDO }),
+        field('#pseudo-gen-n', 'Escriu <b>quants alumnes</b> són.', { if: PSEUDO }),
+        tap('button[onclick="pseudoGenera()"]', 'Toca <b>{Genera}</b>.', { if: PSEUDO }),
+        field('#roster-bulk-textarea', () => PSEUDO() ? 'Ací tens la <b>llista</b> amb els pseudònims i les contrasenyes. Revisa-la.' : 'Enganxa una línia per alumne: <b>Nom;Grup;Usuari;Contrasenya</b>. També pots copiar les quatre columnes des d’Excel.'),
+        tap('button[onclick="pseudoCopia()"]', 'Abans d’importar, toca <b>{Copia}</b> i enganxa-la al teu fitxer d’OneDrive. El nom real s’escriu només allí.', { if: PSEUDO, noauto: true }),
+        save('button[onclick="importBulkRoster()"]', 'Toca <b>{Importa llista}</b>.', () => !val('roster-bulk-textarea'))],
+      end: 'L’alumnat nou ja és a la llista. Si alguna línia tenia un error, l’app t’ha dit quina no s’ha importat.' },
+    { id: 'grup', c: 'alumnat', q: 'Crear un grup', w: 'classe nova nou curs afegir crear grupo',
+      s: [PANEL, TAB_AL, FORMS,
+        field('#roster-new-group-name', 'Escriu el <b>nom del grup</b>. Per exemple: «1r ESO A».'),
+        save('button[onclick="createClassGroup()"]', 'Toca <b>{Crea grup}</b>.', () => !val('roster-new-group-name'))],
+      end: 'El grup ja ix en els desplegables d’este dispositiu. Afig-hi un alumne perquè isca també en els altres.' },
+    { id: 'contrasenya', c: 'alumnat', q: 'Canviar la contrasenya d’un alumne', w: 'clau password oblidat oblidada perdut no pot entrar no recorda restablir contraseña',
+      s: [PANEL, TAB_AL, CERCA, DOTS, tap('.tp-pop button:first-child', 'Toca <b>{Canvia contrasenya}</b>.'),
+        field('#app-dialog input', 'Escriu la contrasenya nova. Almenys 6 caràcters.'),
+        save('#app-dialog div button:last-child', 'Toca <b>{Canvia-la}</b>.', gone('#app-dialog'))],
+      end: 'Si s’ha guardat, ix l’avís «Contrasenya canviada». Des d’ara, l’alumne entra amb la nova.' },
+    { id: 'eliminar-alumne', c: 'alumnat', q: 'Eliminar un alumne', w: 'esborrar llevar traure baixa borrar quitar alumno',
+      s: [PANEL, TAB_AL, CERCA, DOTS, tap('.tp-pop .danger', 'Toca <b>{Elimina}</b>. Encara et demanarà confirmació.', { noauto: true }),
+        save('#app-dialog div button:last-child', 'Comprova el nom i toca <b>{Elimina}</b>. No podrà tornar a entrar, però els seus resultats es conserven.', gone('#app-dialog'))],
+      end: 'Mira que l’alumne ja no isca en la llista.' },
+    { id: 'qr', c: 'alumnat', q: 'Mostrar el codi QR perquè l’alumnat entre', w: 'mobil enllaç accedir instal·lar projectar compartir adreça entrar movil',
+      s: [PANEL, TAB_AL, tap('#tp-qr-btn', 'Toca <b>{Mostrar QR de l’app per als mòbils}</b>.')],
+      end: 'Projecta el codi. L’alumnat l’enfoca amb la càmera i entra amb el seu usuari.' },
+
+    { id: 'contestar', c: 'missatges', q: 'Contestar un missatge d’un alumne', w: 'respondre resposta dubte bustia correu llegir pregunta responder mensaje',
+      s: [tap('#thm-msgs', 'Toca <b>Missatges</b>.'),
+        pick('#tm-list', '[data-u]', 'Toca l’<b>alumne</b>. Els que esperen resposta porten l’etiqueta «Sense contestar».'),
+        field('#tm-rtopic', 'Este alumne encara no té cap conversa. Escriu de què va: és el <b>tema</b>.', { opt: true, first: true }),
+        field('#tm-reply', 'Escriu la <b>resposta</b>.'),
+        save('#tm-reply-go', 'Toca <b>{Envia}</b>.', () => !val('tm-reply'))],
+      end: 'La resposta ja és a la conversa. Si no s’haguera pogut enviar, el text tornaria al quadre.' },
+    { id: 'missatge', c: 'missatges', q: 'Escriure un missatge a un alumne o a un grup', w: 'enviar nou comunicar avisar bustia mensaje tots',
+      s: [tap('#thm-msgs', 'Toca <b>Missatges</b>.'), tap('#tm-new', 'Toca <b>{Nou missatge}</b>.'),
+        field(() => (document.getElementById('tm-addg') || {}).parentElement, 'Tria a qui l’envies: un <b>alumne</b> o un <b>grup</b> sencer. En pots afegir més d’un.'),
+        field('#tm-topic', 'Escriu el <b>tema</b>. És obligatori.'),
+        field('#tm-body', 'Escriu el <b>missatge</b>.'),
+        save('#tm-go', 'Comprova quants alumnes el rebran i toca <b>{Envia}</b>.', gone('#tm-go'))],
+      end: 'El missatge ja està enviat. Cada alumne el rep per separat i no veu les respostes dels altres.' },
+    { id: 'avis', c: 'missatges', q: 'Publicar un avís per a l’alumnat', w: 'consell tauler anunci noticia portada imatge informar aviso',
+      s: [PANEL, TAB_AV,
+        field('#notice-new-group', 'Tria el <b>grup</b> que el veurà.'),
+        field('#notice-new-title', 'Escriu un <b>títol</b>.'),
+        field('#notice-new-body', 'Escriu el <b>text</b> de l’avís.'),
+        save('button[onclick="addTeacherNoticeItem()"]', 'Toca <b>{Publica}</b>. Eixirà a la portada de l’alumnat.', () => !val('notice-new-body'))],
+      end: 'L’avís ix en la llista d’avisos publicats i a la portada de l’alumnat.' },
+    { id: 'esborrar-avis', c: 'missatges', q: 'Llevar un avís publicat', w: 'eliminar esborrar traure consell anunci borrar quitar aviso',
+      s: [PANEL, TAB_AV,
+        save('#teacher-notices-admin-list', 'Busca l’avís i toca <b>Elimina</b>. Compte: s’elimina de seguida, sense tornar a preguntar.', null, { hit: 'button', none: 'No hi ha cap avís publicat.' })],
+      end: 'Mira que l’avís ja no isca en la llista.' },
+
+    { id: 'vista', c: 'app', q: 'Veure l’app com la veu un alumne', w: 'previsualitzar provar activitats jocs explorar materies eixos vista previa',
+      s: [tap('#thm-subj', 'Toca <b>{Obre les matèries}</b>.'),
+        info('#sh-list, #sh-select', 'Així ho veu l’alumnat. Pots entrar en les activitats i provar-les: no es guarda cap resultat.'),
+        tap('#thm-preview-exit', 'Per a acabar, toca <b>{Torna al docent}</b>.')],
+      end: 'Ja tornes a ser a la portada docent.' },
+    { id: 'mode', c: 'app', q: 'Canviar entre mode clar i mode fosc', w: 'color fons pantalla llum tema brillantor nit modo claro oscuro',
+      s: [GEAR, tap('#th-menu button[title^="Mode"]', 'Toca el <b>sol</b> o la <b>lluna</b>.')], end: 'Per a tornar arrere, repetix els mateixos passos.' },
+    { id: 'lletra', c: 'app', q: 'Fer la lletra més gran', w: 'tipografia mida grandaria lectura llegir millor accessibilitat dislexia letra tamaño',
+      s: [GEAR, tap('#th-menu button[title="Lectura"]', 'Toca l’<b>ull</b> per a obrir les opcions de lectura.')], end: 'Tria la lletra i la grandària que et vagen millor.' },
+    { id: 'eixir', c: 'app', q: 'Tancar la sessió', w: 'eixir desconnectar sortir apagar cerrar sesion salir',
+      s: [GEAR, tap('#th-menu button[title="Desconnectar"]', 'Toca el botó roig d’<b>apagar</b>.', { noauto: true, quiet: true })], end: '' }
+  ];
+
+  // ---------- Guies de l'alumnat ----------
+  // Poques, amb frases molt curtes, un dibuix i veu. No n'hi ha cap de Síl·laba tònica, Mural lector ni Microtextos.
+  // «on» diu on ixen: out (pantalla d'entrada), in (un alumne ha entrat) i grp (han entrat com a grup). Si no diu res, in.
+  const ROLE_T = () => document.body.classList.contains('role-teacher');
+  const LOGGED = () => { try { return !!currentStudent; } catch (e) { return false; } };
+  const IN_GROUP = () => { try { return !!grpSession; } catch (e) { return false; } };
+  const HOME_BTN = f => '#sh-select button[onclick*="' + f + '"]';
+  const GEAR_A = tap('#ma-hdr-gear, #grp-gear', 'Toca la <b>rodeta</b>.');
+  const COMM = tap('#ma-hdr-comm', 'Toca el <b>sobre blau</b>.');
+  const ALU = [
+    { id: 'a-entrar', on: 'out', i: '🔑', q: 'Entrar', w: 'usuari contrasenya clau obrir començar iniciar sessio entrar contraseña clave usuario empezar login',
+      s: [field('#input-student-username', 'Escriu el teu <b>usuari</b>.', { need: 'Falta l’usuari.', full: 1 }),
+        field('#input-student-password', 'Escriu la <b>contrasenya</b>.', { need: 'Falta la contrasenya.', full: 1 }),
+        save('button[onclick="saveStudentProfile()"]', 'Toca <b>Entra</b>.', LOGGED, { fail: 'No entra? Mira si està ben escrit. Si no, demana-ho al docent.' })],
+      end: 'Ja has entrat!' },
+    { id: 'a-grup', on: 'out', i: '👥', q: 'Entrar amb companys', w: 'grup junts parella equip compartir mobil amics amigos grupo compañeros juntos pareja',
+      s: [tap('#grp-open-btn', 'Toca <b>Entrar com a grup</b>.'),
+        field('#grp-rows', 'Cada u escriu el seu <b>usuari</b> i la <b>contrasenya</b>.'),
+        info('button[onclick="grpAddRow()"]', 'Sou més? Toca ací i escriviu-ho també.'),
+        save('button[onclick="grpEnter()"]', 'Toca <b>Entra al grup</b>.', IN_GROUP, { fail: 'No entra? Mireu si està ben escrit. Si no, demaneu-ho al docent.' })],
+      end: 'Ja heu entrat!' },
+
+    { id: 'a-tasca', i: '📝', q: 'Fer una tasca', w: 'tasques deures faena treball calendari data exercici tarea tareas deberes trabajo calendario fecha',
+      s: [tap(HOME_BTN('openHomeCalPopup'), 'Toca el botó de <b>tasques</b>.', { none: 'Ara no tens cap tasca.' }),
+        pick(() => document.querySelector('#home-tasks [data-task]:not([disabled])').parentElement, '[data-task]:not([disabled])', 'Toca una <b>tasca</b>.', { none: 'Ara no tens cap tasca.' })],
+      end: 'Ja la pots fer!' },
+    { id: 'a-activitat', i: '🎮', q: 'Buscar una activitat', w: 'joc jocs jugar practicar exercici paraules llegir valencia activitats juego juegos jugar actividad actividades ejercicio palabras leer',
+      s: [tap('#sh-select .subj-val', 'Toca <b>Valencià</b>.'),
+        pick('.ax-cards', 'button.ax-card', 'Toca un <b>color</b>.'),
+        pick('.sh-rows', '.sh-row', 'Toca una <b>activitat</b>.')],
+      end: 'Ja pots començar!' },
+    { id: 'a-jugar', on: 'grp', i: '🎲', q: 'Jugar en grup', w: 'joc dau equip companys torn activitat començar juego jugar dado equipo',
+      s: [tap('#eq-subj-val', 'Toqueu <b>Valencià</b>.'), tap('#eq-open', 'Toqueu <b>Entre lletres</b>.')], end: 'Ja podeu començar!' },
+    { id: 'a-notes', i: '⭐', q: 'Veure les meues notes', w: 'nota notes resultats punts progres com vaig compte notas nota resultados puntos ver',
+      s: [tap('#student-badge-btn', 'Toca el <b>teu nom</b>.'),
+        tap(() => document.querySelector('#my-account-body details:not([open]) > summary'), 'Toca <b>Consulta de resultats i notes</b>.', { opt: true }),
+        info('#my-account-body details[open] > summary', '<b>%</b> és el que has fet. La <b>nota</b> és sobre 10.', { none: 'Encara no hi ha notes.' })],
+      end: 'Toca un color. Voràs la nota de cada activitat.' },
+    { id: 'a-avisos', i: '📢', q: 'Llegir els avisos', w: 'avis noticia informacio nou missatge docent classe avisos noticias aviso',
+      s: [tap(HOME_BTN('homeAvisosPopup'), 'Toca el botó d’<b>avisos</b>.', { none: 'Ara no hi ha cap avís.' }),
+        info('#home-avisos-box', 'Llig els avisos.')],
+      end: 'Per a tancar, toca <b>Tanca</b>.' },
+    { id: 'a-escriure', i: '✉️', q: 'Escriure al docent', w: 'missatge preguntar dubte ajuda professor professora mestre enviar comentari no entenc mensaje duda pregunta escribir profesor profesora ayuda entiendo no entiendo',
+      s: [COMM, tap('#ma-comms-send', 'Toca <b>Nou missatge</b>.'),
+        field('#comment-topic-select', 'Tria de què vols parlar.'),
+        field('#comment-textarea', 'Escriu el <b>missatge</b>.', { need: 'Falta el missatge.', full: 1 }),
+        save('#send-comment-modal-btn', 'Toca <b>Envia</b>.', () => !val('comment-textarea'), { fail: 'No s’envia? Torna-ho a provar.' })],
+      end: 'Enviat! La resposta eixirà al sobre blau.' },
+    { id: 'a-resposta', i: '💬', q: 'Llegir la resposta del docent', w: 'missatge contestar respondre rebut sobre bustia respuesta mensaje leer contestar profesor',
+      s: [COMM, pick(() => document.querySelector('#msg-thread [data-do]').parentElement, '[data-do]', 'Toca un <b>missatge</b>.', { none: 'Encara no tens cap missatge.' }),
+        info('#msg-thread', 'Llig la <b>resposta</b>.')],
+      end: 'Vols contestar? Escriu baix i toca <b>Envia la resposta</b>.' },
+    { id: 'a-lletra', on: 'in grp', i: '🔎', q: 'Fer la lletra més gran', w: 'mida gran xicoteta no veig llegir dislexia ull letra grande tamaño pequeña leer ver',
+      s: [GEAR_A, tap('#ma-hdr-menu button[title="Lectura"], #grp-menu button[title="Lectura"]', 'Toca l’<b>ull</b>.'),
+        field(() => document.querySelector('#read-prefs-body [onclick^="rpSet(\'size\'"]').parentElement, 'Tria la <b>mida</b>.')],
+      end: 'Fet! Ho pots canviar quan vulgues.' },
+    { id: 'a-color', on: 'in grp', i: '🌙', q: 'Canviar el fons', w: 'mode clar fosc color sol lluna blanc negre pantalla llum fondo claro oscuro luna',
+      s: [GEAR_A, tap('#ma-hdr-menu button[title^="Mode"], #grp-menu button[title^="Mode"]', 'Toca el <b>sol</b> o la <b>lluna</b>.')], end: 'Fet! Per a tornar, fes el mateix.' },
+    { id: 'a-eixir', on: 'in grp', i: '🚪', q: 'Eixir', w: 'tancar sessio desconnectar acabar apagar plegar salir cerrar sesion terminar',
+      s: [GEAR_A, tap('#ma-hdr-menu button[title="Desconnectar"], #grp-menu button[title="Desconnectar"]', 'Toca el botó <b>roig</b>.', { quiet: true })], end: '' }
+  ];
+  const guides = () => ROLE_T() ? GUIDES : ALU.filter(g => (g.on || 'in').includes(IN_GROUP() ? 'grp' : LOGGED() ? 'in' : 'out'));
+
+  // ---------- Veu ----------
+  // Només amb una veu catalana o valenciana instal·lada en el dispositiu: una veu castellana ho llegiria malament.
+  // Només llig les frases del tutorial. Mai no escolta ni grava res.
+  let talk = false;
+  function voice() {
+    try { const v = speechSynthesis.getVoices().filter(x => /^ca([-_]|$)/i.test(x.lang)); return v.find(x => /ES[-_]VC|valenci/i.test(x.lang + x.name)) || v.find(x => x.localService) || v[0] || null; } catch (e) { return null; }
+  }
+  function say(html, b) {
+    const v = voice(); if (!v) return;
+    const d = document.createElement('div'); d.innerHTML = html;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(d.textContent.replace(/%/g, 'El percentatge')); u.voice = v; u.lang = v.lang.replace('_', '-'); u.rate = .85;
+    if (b) { document.querySelectorAll('.tut-say.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); u.onend = u.onerror = () => b.classList.remove('on'); }
+    speechSynthesis.speak(u);
+  }
+  const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+  const sayBtn = (a, l) => voice() ? '<button type="button" class="tut-say"' + a + ' aria-label="' + l + '">🔊</button>' : '';
+
+  // ---------- Cercador ----------
+  const plain = t => String(t || '').toLowerCase().replace(/l·l|l\.l/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const STOP = new Set('a al als amb com de del dels el els em en es et fa faig fas fer ha he hi i jo l la les li lo m me meu meua meus meues mes ne no o on per que puc pot pots quan qui s se si son t te tinc tots un una uns unes vull cap como hago para mi mis los las con quiero puedo donde hacer d'.split(' '));
+  // Arrel aproximada: «notes» i «nota», «tasques» i «tasca», «missatges» i «missatge»
+  const stem = w => { w = w.replace(/qu(?=[ei])/g, 'c').replace(/gu(?=[ei])/g, 'g').replace(/ny|n~/g, 'n'); const c = w.replace(/(?:aments?|ar|er|ir|re|es|os|as|s|a|e|o)$/, ''); return c.length >= 3 ? c : w; };
+  const words = t => plain(t).split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+  // Quantes lletres separen dos paraules, per a acceptar errades en teclejar
+  function dist(a, b) {
+    let row = Array.from({ length: b.length + 1 }, (x, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const prev = row; row = [i];
+      for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return row[b.length];
+  }
+  const hits = (w, v) => {
+    const a = stem(w), b = stem(v);
+    if (w === v) return 1.1;
+    if (a === b) return 1;
+    if (w.length >= 3 && v.startsWith(w) || a.length >= 4 && b.startsWith(a) || b.length >= 4 && a.startsWith(b)) return .8;
+    const n = Math.min(w.length, v.length);
+    return n >= 5 && Math.abs(w.length - v.length) < 3 && dist(w, v) <= (n >= 7 ? 2 : 1) ? .6 : 0;
+  };
+  const top = (w, list) => list.reduce((m, v) => Math.max(m, hits(w, v)), 0);
+  GUIDES.concat(ALU).forEach(g => { g.wq = words(g.q); g.ww = words(g.w).concat(g.c ? words(TOPICS.find(t => t[0] === g.c)[1]) : []); });
+  function search(text, topics) {
+    const qs = words(text), all = guides(), pool = all.filter(g => !topics.length || topics.includes(g.c));
+    if (!qs.length) return pool;
+    // Una paraula que ix en poques guies («examen») pesa més que una que ix en moltes («nota»)
+    const rare = qs.map(w => 1 + Math.log(all.length / Math.max(1, all.filter(g => top(w, g.wq) || top(w, g.ww)).length)));
+    const r = pool.map(g => {
+      const pts = qs.map((w, i) => Math.max(top(w, g.wq) * 3, top(w, g.ww) * 2) * rare[i]);
+      return { g: g, n: pts.filter(Boolean).length, p: pts.reduce((a, b) => a + b, 0) - g.wq.length * .05 };
+    }).filter(x => x.n);
+    const best = Math.max(0, ...r.map(x => x.n));
+    return r.filter(x => x.n >= Math.max(1, best - 1) && x.n * 2 >= best).sort((a, b) => b.n - a.n || b.p - a.p).slice(0, 8).map(x => x.g);
+  }
+
+  let sel = [];
+  function closeSearch() { const s = document.getElementById('tut-s'); if (s) { s.remove(); if (!ROLE_T()) hush(); } }
+  // L'alumnat tria amb dibuixos; el cercador és a dalt per a qui vulga escriure
+  function openPupil() {
+    stop(); closeSearch();
+    const s = document.createElement('div'); s.id = 'tut-s'; s.className = 'tut-al';
+    s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'tut-h');
+    s.innerHTML = '<div class="tut-box"><div class="tut-top"><div class="tut-tt"><h2 id="tut-h">Què vols fer?</h2><button type="button" class="tut-x" data-x>Tanca</button></div>' +
+      '<input id="tut-q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Busca" placeholder="🔍 Busca"></div><div class="tut-list" id="tut-list" aria-live="polite"></div></div>';
+    document.body.appendChild(s);
+    const q = s.querySelector('#tut-q'), list = s.querySelector('#tut-list');
+    const draw = () => {
+      const r = search(q.value, []), l = r.length ? r : guides();
+      list.innerHTML = (r.length ? '' : '<p>No ho trobe. Tria un dibuix:</p>') + '<div class="tut-grid">' + l.map(g => '<div class="tut-cell"><button type="button" class="tut-row" data-g="' + g.id + '"><span class="tut-i" aria-hidden="true">' + g.i + '</span><span>' + g.q + '</span></button>' + sayBtn(' data-say="' + g.id + '"', 'Escolta: ' + g.q) + '</div>').join('') + '</div>';
+      list.scrollTop = 0;
+    };
+    q.oninput = draw; s.redraw = draw;
+    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); } };
+    wireDialog(s);
+    s.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button');
+      if (e.target === s || b && b.hasAttribute('data-x')) { closeSearch(); return; }
+      if (b && b.dataset.say) { if (b.classList.contains('on')) hush(); else { talk = true; say(ALU.find(g => g.id === b.dataset.say).q, b); } }
+      else if (b && b.dataset.g) { closeSearch(); start(b.dataset.g); }
+    });
+    draw();
+    s.querySelector('[data-x]').focus({ preventScroll: true });
+  }
+  function wireDialog(s) {
+    s.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { closeSearch(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...s.querySelectorAll('button,input')], a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+  }
+  function openSearch() {
+    if (!ROLE_T()) { if (!window.__thmPreview) openPupil(); return; }
+    stop(); closeSearch();
+    const s = document.createElement('div'); s.id = 'tut-s';
+    s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'tut-h');
+    s.innerHTML = '<div class="tut-box"><div class="tut-top"><div class="tut-tt"><h2 id="tut-h">Què vols fer?</h2><button type="button" class="tut-x" data-x>Tanca</button></div>' +
+      '<input id="tut-q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Escriu què vols fer" placeholder="Per exemple: posar una nota">' +
+      '<div class="tut-tops" role="group" aria-label="Temes">' + TOPICS.map(t => '<button type="button" data-t="' + t[0] + '" aria-pressed="' + sel.includes(t[0]) + '">' + t[1] + '</button>').join('') + '</div></div>' +
+      '<div class="tut-list" id="tut-list" aria-live="polite"></div></div>';
+    document.body.appendChild(s);
+    const q = s.querySelector('#tut-q'), list = s.querySelector('#tut-list');
+    const row = g => '<button type="button" class="tut-row" data-g="' + g.id + '"><span>' + g.q + '</span></button>';
+    const byTopic = l => TOPICS.map(t => { const x = l.filter(g => g.c === t[0]); return x.length ? '<h3>' + t[1] + '</h3>' + x.map(row).join('') : ''; }).join('');
+    const draw = () => {
+      const has = words(q.value).length, r = search(q.value, sel);
+      list.innerHTML = !has ? byTopic(r) : r.length ? r.map(row).join('')
+        : '<p>No trobe cap funció amb estes paraules. Prova-ho amb una de sola, com «nota» o «grup», o mira la llista:</p>' + byTopic(sel.length ? GUIDES.filter(g => sel.includes(g.c)) : GUIDES);
+      list.scrollTop = 0;
+    };
+    q.oninput = draw;
+    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); const f = list.querySelector('.tut-row'); if (f) f.focus(); } };
+    wireDialog(s);
+    s.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('button');
+      if (e.target === s || b && b.hasAttribute('data-x')) { closeSearch(); return; }
+      if (!b) return;
+      if (b.dataset.t) {
+        sel = sel.includes(b.dataset.t) ? sel.filter(x => x !== b.dataset.t) : sel.concat(b.dataset.t);
+        b.setAttribute('aria-pressed', sel.includes(b.dataset.t)); draw();
+      } else if (b.dataset.g) { closeSearch(); start(b.dataset.g); }
+    });
+    draw();
+    // Al mòbil no s'obri el teclat tot sol: taparia els temes i la llista
+    (matchMedia('(pointer: coarse)').matches ? s.querySelector('[data-x]') : q).focus({ preventScroll: true });
+  }
+
+  // ---------- Guia pas a pas ----------
+  let G = null; // { g, steps, i, clicked, since, el, timer, ended }
+  function goHomePupil() {
+    if (IN_GROUP()) { closeReadPrefs(); ['eq-ov', 'grp-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); const e = document.getElementById('eq-back'); if (e) e.click(); return; }
+    if (!LOGGED()) { closeGroupPanel(); return; }
+    closeHomeCalPopup(); closeCommentModal(); closeMyAccount(); closeReadPrefs();
+    ['home-avisos-ov', 'ma-comms', 'ma-hdr-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    showCoursesHome(); subjBack(); window.scrollTo({ top: 0 });
+  }
+  function goHome() {
+    if (!ROLE_T() && !window.__thmPreview) { goHomePupil(); return; }
+    const ex = document.getElementById('thm-preview-exit'); if (ex) ex.click();
+    // La taula del grup, primer: si no, en tancar la finestra de notes es torna a obrir amb les notes noves
+    ['thm-class', 'thm-full', 'thm-day-ov', 'thm-task-ov', 'thm-cal-ov', 'tmsg-modal', 'th-menu'].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+    // La finestra de notes es tanca amb el seu botó, perquè pose a zero la navegació (dos tocs si hi ha notes sense guardar)
+    for (let n = 0; n < 2; n++) { const b = find('#thm-ov [data-thm-act="close"]'); if (b) b.click(); }
+    if (typeof closeMobileQrModal === 'function') closeMobileQrModal();
+    if (typeof closeReadPrefs === 'function') closeReadPrefs();
+    if (typeof tpMoreToggle === 'function') tpMoreToggle(false);
+    closeTeacherPanel();
+    window.scrollTo({ top: 0 });
+  }
+  function stop() {
+    if (!G) return;
+    if (G.al) hush();
+    clearInterval(G.timer); G = null;
+    ['tut-r', 'tut-c'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  }
+  function start(id) {
+    const g = guides().find(x => x.id === id); if (!g) return;
+    stop(); goHome();
+    const r = document.createElement('div'); r.id = 'tut-r'; r.className = 'none';
+    const c = document.createElement('div'); c.id = 'tut-c'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Tutorial');
+    c.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
+    ['mousedown', 'pointerdown', 'touchstart'].forEach(n => c.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    document.body.append(r, c);
+    if (g.i) c.className = 'tut-al';
+    G = { g: g, al: !!g.i, steps: g.s.filter(x => (!x.if || x.if()) && !(x.mob && innerWidth > 639)), i: 0 };
+    G.timer = setInterval(tick, 120);
+    go(0);
+  }
+  function go(i) { G.i = i; G.clicked = 0; G.msg = ''; G.hint = ''; G.el = null; G.bad = 0; G.enter = Date.now(); card(); if (G.al && talk) say(text(G.steps[i])); tick(); }
+  // Busca el pas següent que es pot fer ara, i lleva de la guia els opcionals que no toquen
+  function nextReady() {
+    const from = G.i + 1; let r = from; while (G.steps[r] && G.steps[r].opt) r++;
+    const req = G.steps[r], reqOk = req && find(req.t);
+    let j = from; while (j < r && !((G.steps[j].first || !reqOk) && find(G.steps[j].t))) j++;
+    if (j === r && req && !reqOk) return false;
+    G.steps.splice(from, j - from);
+    return true;
+  }
+  // Text del pas, amb els noms dels botons tal com ixen ara en pantalla
+  function text(st) {
+    return (typeof st.m === 'function' ? st.m() : st.m).replace(/\{([^}]+)\}/g, (x, d) => {
+      const e = find(st.t), l = e && (e.querySelector('.tp-lbl') || e).innerText.replace(/\s+/g, ' ').replace(/^[^\p{L}]+/u, '').replace(/[^\p{L}\p{N}.)]+$/u, '');
+      return (l || d).replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';');
+    });
+  }
+  // Targeta de l'alumnat: dibuix, una frase curta, la veu i, com a molt, un botó principal
+  function cardPupil() {
+    const c = document.getElementById('tut-c'), st = G.steps[G.i], n = G.steps.length, p = G.steps[G.i - 1];
+    const btn = (a, l, main) => '<button type="button" data-a="' + a + '"' + (main ? ' class="main"' : '') + '>' + l + '</button>';
+    const m = G.ended ? G.g.end : G.msg || text(st);
+    let bs = '';
+    if (G.ended) bs = btn('search', 'Més ajuda') + btn('stop', 'D’acord', true);
+    else if (G.msg) bs = G.msg === st.none || (G.steps[G.i + 1] || {}).none === G.msg ? btn('stop', 'D’acord', true) : btn('restart', 'Torna a començar', true);
+    else bs = (p && /field|info/.test(p.k) && find(p.t) ? btn('back', 'Enrere') : '') + (/field|info/.test(st.k) ? btn('next', G.i === n - 1 ? 'Fet' : 'Següent', true) : '');
+    c.innerHTML = '<div class="tut-ch"><span><span class="tut-i" aria-hidden="true">' + (G.ended ? '✅' : G.g.i) + '</span>' + (G.ended ? 'Ja està' : 'Pas ' + (G.i + 1) + ' de ' + n) + '</span>' + (G.ended ? '' : btn('stop', 'Ix')) + '</div>' +
+      '<div class="tut-pr"><i style="width:' + (G.ended ? 100 : Math.round(G.i / n * 100)) + '%"></i></div><div class="tut-m"><p aria-live="polite">' + m + '</p>' + sayBtn(' data-a="say"', 'Escolta') + '</div>' +
+      (G.hint && !G.ended ? '<p class="tut-n" role="alert"><b>' + G.hint + '</b></p>' : '') + '<div class="tut-bs">' + bs + '</div>';
+    G.now = m;
+  }
+  function card() {
+    if (G.al) { cardPupil(); return; }
+    const c = document.getElementById('tut-c'), st = G.steps[G.i], n = G.steps.length;
+    const btn = (a, l, main) => '<button type="button" data-a="' + a + '"' + (main ? ' class="main"' : '') + '>' + l + '</button>';
+    let body, bs = '';
+    if (G.ended) { body = '<p>' + G.g.end + '</p>'; bs = btn('search', 'Una altra pregunta') + btn('stop', 'Acaba', true); }
+    else if (G.msg) { body = '<p role="alert">' + G.msg + '</p>'; bs = btn('restart', 'Torna a començar', true); }
+    else {
+      body = '<p>' + text(st) + '</p>';
+      if (G.clicked && (st.k === 'tap' || st.k === 'pick')) body += '<p class="tut-n">Obrint…</p>';
+      if (G.hint) body += '<p class="tut-n" role="alert"><b>' + G.hint + '</b></p>';
+      if (st.k === 'save') body += '<p class="tut-n">' + (G.clicked ? 'Un moment… Si no acaba, mira si l’app t’ha dit que falta alguna dada i torna a tocar el botó.' : 'Fins que no el toques, no canvia res.') + '</p>';
+      const p = G.steps[G.i - 1];
+      if (p && /field|info/.test(p.k) && find(p.t)) bs += btn('back', 'Enrere');
+      if (st.k === 'field' || st.k === 'info') bs += btn('next', G.i === n - 1 ? 'Acaba' : 'Següent', true);
+      if (st.k === 'tap' && !st.noauto && !G.clicked) bs += btn('do', 'Obri-ho per mi');
+      if (st.k === 'save' && !G.clicked) bs += btn('quit', 'Ix sense fer-ho');
+    }
+    c.innerHTML = '<div class="tut-ch"><span>' + (G.ended ? 'Ja està' : 'Pas ' + (G.i + 1) + ' de ' + n) + ' · ' + G.g.q + '</span>' + (G.ended ? '' : btn('stop', 'Ix')) + '</div>' +
+      '<div class="tut-pr"><i style="width:' + (G.ended ? 100 : Math.round(G.i / n * 100)) + '%"></i></div><div aria-live="polite">' + body + '</div><div class="tut-bs">' + bs + '</div>';
+  }
+  function act(a) {
+    if (!G) return;
+    const st = G.steps[G.i];
+    if (a === 'stop') stop();
+    else if (a === 'say') { const b = document.querySelector('#tut-c .tut-say'); if (b.classList.contains('on')) { talk = false; hush(); } else { talk = true; say(G.hint && !G.ended ? G.now + '. ' + G.hint : G.now, b); } }
+    else if (a === 'search') { goHome(); openSearch(); }
+    else if (a === 'restart') start(G.g.id);
+    else if (a === 'back') go(G.i - 1);
+    else if (a === 'quit') {
+      G.steps.forEach(x => { if (x.k !== 'field' || typeof x.t !== 'string') return; const e = document.querySelector(x.t); if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName)) e.value = ''; });
+      const no = find('#app-dialog div button:first-child'); if (no) no.click();
+      goHome(); stop(); showToast('No s’ha canviat res.');
+    }
+    else if (a === 'next') { if (st.full && !String((find(st.t) || {}).value || '').trim()) { G.hint = st.need; card(); if (talk) say(G.hint); return; } if (G.i === G.steps.length - 1) end(); else if (!nextReady()) { G.hint = st.need || 'Falta alguna cosa en este pas. Revisa’l i torna a tocar «Següent».'; card(); } else if (G.i === G.steps.length - 1) end(); else go(G.i + 1); }
+    else if (a === 'do') { const e = find(st.t); if (e) e.click(); }
+  }
+  function end() {
+    if (G.steps[G.i].quiet) { stop(); return; }
+    G.ended = true; G.hint = ''; card(); if (G.al && talk) say(G.g.end); place(null);
+  }
+  // El toc de veritat, fet per la persona o per «Obri-ho per mi»
+  // En «window», perquè alguns botons canvien la pantalla abans que el toc arribe ací
+  window.addEventListener('click', e => {
+    if (!G || G.ended || !e.target.closest || e.target.closest('#tut-c')) return;
+    const st = G.steps[G.i]; if (!/tap|pick|save/.test(st.k)) return;
+    const zone = find(st.t), hit = st.hit ? e.target.closest(st.hit) : e.target;
+    if (!hit || !(zone && zone.contains(hit) || typeof st.t === 'string' && hit.closest(st.t))) return;
+    G.clicked = Date.now(); G.msg = '';
+  }, true);
+  function tick() {
+    if (!G) return;
+    if (G.al ? ROLE_T() || G.g.on !== 'out' && !LOGGED() && !IN_GROUP() : !ROLE_T() && !window.__thmPreview) { stop(); return; }
+    if (G.ended) { place(null); return; }
+    const st = G.steps[G.i], now = Date.now();
+    if (G.clicked) {
+      const t = now - G.clicked, last = G.i === G.steps.length - 1;
+      if (st.k === 'save') { if (t > 900 && (!st.until || st.until()) && (st.until || t > 1500)) { end(); return; } }
+      else if (last) { if (t > 250) { end(); return; } }
+      else if (t > 60 && nextReady()) { go(G.i + 1); return; }
+      const nx = G.steps[G.i + 1];
+      if (t > 2500 && nx && nx.none && !find(nx.t) && !G.msg && !document.querySelector('#thm-ov-box')?.textContent.startsWith('Carregant')) { G.msg = nx.none; card(); }
+      if (Math.abs(t - 700) < 121 && !G.al) card();
+      if (t > 4000 && st.fail && G.hint !== st.fail) { G.hint = st.fail; card(); if (talk) say(st.fail); }
+      if (t > 20000) { G.clicked = 0; card(); }
+    }
+    const el = find(st.t);
+    if (el !== G.el) {
+      G.el = el;
+      if (el) {
+        const room = innerHeight - document.getElementById('tut-c').offsetHeight - 30;
+        el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        // Si la targeta no cap ni damunt ni davall, la zona es posa dalt de tot i la targeta va davall
+        const r = el.getBoundingClientRect();
+        if (r.top - 6 < innerHeight - room && innerHeight - r.bottom - 6 < innerHeight - room) { el.scrollIntoView({ block: 'start', inline: 'nearest' }); nudge(el); }
+      }
+    }
+    // Si el que cal tocar no hi és, o una altra finestra ho tapa, es diu
+    const ok = el && !covered(el);
+    if (ok) { G.bad = 0; if (G.msg && !G.clicked) { G.msg = ''; card(); } }
+    else if (!G.clicked) {
+      G.bad = G.bad || now;
+      if (now - G.bad > 1800 && !G.msg) { G.msg = !el && st.none || 'Esta pantalla ja no és la d’este pas. Torna arrere o comença de nou.'; card(); }
+    }
+    place(ok ? el : null);
+  }
+  // Una zona alta queda davall de la capçalera fixa si es posa dalt de tot
+  function nudge(el) { const y = el.getBoundingClientRect().top; if (y < 70 && !el.closest('#thm-class')) window.scrollBy(0, y - 80); }
+  function clip(el) {
+    const r = el.getBoundingClientRect();
+    return { l: Math.max(4, r.left - 6), t: Math.max(4, r.top - 6), r: Math.min(innerWidth - 4, r.right + 6), b: Math.min(innerHeight - 4, r.bottom + 6) };
+  }
+  function covered(el) {
+    const k = clip(el); if (k.b - k.t < 8 || k.r - k.l < 8) return false; // fora de la pantalla: només cal desplaçar-se
+    const c = document.getElementById('tut-c').getBoundingClientRect();
+    const pts = [.5, .25, .75, .1, .9].map(f => [(k.l + k.r) / 2, k.t + (k.b - k.t) * f]).filter(p => !(p[1] >= c.top && p[1] <= c.bottom && p[0] >= c.left && p[0] <= c.right));
+    return pts.length > 0 && !pts.some(p => { const e = document.elementFromPoint(p[0], p[1]); return e && (el.contains(e) || e.contains(el)); });
+  }
+  function place(el) {
+    const r = document.getElementById('tut-r'), c = document.getElementById('tut-c'); if (!r || !c) return;
+    const k = el && clip(el), seen = k && k.b - k.t > 8 && k.r - k.l > 8;
+    r.classList.toggle('none', !seen);
+    // Sense res a assenyalar no s'enfosquix la pantalla
+    r.style.display = seen ? 'block' : 'none';
+    if (seen) { r.style.left = k.l + 'px'; r.style.top = k.t + 'px'; r.style.width = (k.r - k.l) + 'px'; r.style.height = (k.b - k.t) + 'px'; }
+    const h = c.offsetHeight, st = G.steps[G.i];
+    let y = innerHeight - h - 12;
+    if (seen) {
+      const above = k.t - 10 - h, below = k.b + 10;
+      // En els camps de text la targeta va damunt, perquè el teclat del mòbil no la tape
+      if (st.k === 'field' && above >= 6) y = above;
+      else if (below + h <= innerHeight - 6) y = below;
+      else if (above >= 6) y = above;
+    }
+    c.style.top = y + 'px';
+  }
+
+  // ---------- Botó d'entrada ----------
+  window.openTutorial = openSearch;
+  // Alumnat: dalt, al costat de la rodeta, i a la pantalla d'entrada
+  const pupilBtn = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tut-open-btn tut-al-btn'; b.innerHTML = '<b aria-hidden="true">?</b> Ajuda'; b.onclick = openSearch; return b; };
+  // La capçalera i el botó de grup els crea l'app una estona després de carregar-se
+  const seat = (near, id) => { const g = document.getElementById(near); if (g && !document.getElementById(id)) { const b = pupilBtn(); b.id = id; g.insertAdjacentElement('afterend', b); } return !!g; };
+  setInterval(() => {
+    // La rodeta del grup es crea i es lleva cada vegada que un grup entra o ix
+    const g = document.getElementById('grp-gear'), b = document.getElementById('tut-al-grp');
+    if (g && !b) { const n = pupilBtn(); n.id = 'tut-al-grp'; g.insertAdjacentElement('beforebegin', n); } else if (!g && b) b.remove();
+  }, 500);
+  const wait = setInterval(() => { const a = seat('grp-open-btn', 'tut-al-in'), h = seat('ma-hdr-gear', 'tut-al-hdr'); if (a && h) clearInterval(wait); }, 300);
+  // Les veus del dispositiu poden tardar a carregar-se
+  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', () => { const s = document.getElementById('tut-s'); if (s && s.redraw) s.redraw(); if (G && G.al) card(); }); } catch (e) {}
+  const head = document.querySelector('#teacher-panel-content .tp-head > div:last-child');
+  if (head) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tut-open-btn'; b.textContent = 'Ajuda'; b.onclick = openSearch;
+    head.insertBefore(b, head.firstChild);
+  }
+})();
 </script>
 </body>
 </html>
